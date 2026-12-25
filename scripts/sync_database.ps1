@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Syncs Allied Railways (AR) lines, stations, and interchanges from the server's Supabase railway database
   into data/ar_network.json.
