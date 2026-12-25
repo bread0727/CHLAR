@@ -1,50 +1,29 @@
-# 聯合鐵路 Allied Railways — Signage Repository
+# 聯合鐵路 Allied Railways — Signage Control Dashboard (`CHLAR`)
 
-Permanent GitHub-hosted signage assets and generator for **Allied Railways (AR)** on the Shared Railway Network (Minecraft Java 1.21.4 Paper, **PictureSign / SignPicServer**).
+Permanent GitHub-hosted signage assets, **auto-updating `live/` links**, and a 4-tab **PictureSign Control Dashboard** for **Allied Railways (AR)** on the Shared Railway Network (Minecraft Java 1.21.4 Paper, **PictureSign / SignPicServer**).
 
-## What’s Included
-* **49 Allied Railways lines** (`A1`–`A52`, `α1`–`α8`, `β1`–`β2`, `δ1`–`δ4`; integrated corridor `CO` excluded).
-* **3 Sign Families (rendered at 2× resolution — crisp on PictureSign):**
-  1. **Platform Overhead Wayfinding (`signs/<LINE>/overhead/`):**
-     * `<LINE>_P<N>.png` (`2×1`) — Line circle badge + line names + platform number
-     * `<LINE>_To_<Station>.png` (`1×1`) — Trilingual destination (`To` / `往` / `行`)
-     * `<LINE>_Via_<L|R>_<Station>.png` & `<LINE>_Via_<L|R>.png` (`1×1`) — Trilingual via + directional chevrons
-     * `<LINE>_NS.png` (`1×1`) — `Next Station :` / `下一站：` / `次は：`
-     * `<LINE>_NS_<Station>.png` (`1×1`) — Trilingual next station name
-     * `<LINE>_Interchange_<Station>.png` (`2×1`) — Color-coded interchange badges (auto-pulled from server DB)
-     * `Blank_<LINE>.png` (`1×1`) — Spacer tile
-  2. **Station Pillar Nameboards (`signs/<LINE>/pillar/`):**
-     * `<Station>_<LINE>.png` (`1×2`) — Left line-color stripe + vertical Traditional Chinese & Hiragana + English (custom per-station background colors via `data/station_styles.json`)
-  3. **Platform Track-Wall Next Station Boards (`signs/<LINE>/trackwall/`):**
-     * `<LINE>_<Station>_to_<Next>_<R|L>.png` (`6×1`) — 45° chevron running-in board in both Right (`R`) and Left (`L`) directions (left-aligned text on both), plus `<LINE>_<Station>_Terminus_<R|L>.png`
-* **Interactive Builder (`index.html`):** Enable **GitHub Pages** (`Settings → Pages → Deploy from branch: main / root`) to browse all lines, preview assembled platforms, copy PictureSign URLs, and generate `/signpic replaceall` / `/signpic refresh` commands in one click.
+## Live Dashboard
+Open **`https://bread0727.github.io/CHLAR/`** (after enabling GitHub Pages under **Settings → Pages → Branch: `main` / `/ (root)`**) to:
+1. **Platform Sign Builder:** Visually assemble 8×1 modular overhead strips, 6×1 track-wall boards, and 1×2 pillar nameboards, toggle **Auto-Updating (`live/`) vs Fixed Station** links, and copy as plain URL, `#WxH` tag, or `/signpic setall`.
+2. **Line Explorer & Global Search:** Search all 180 AR stations in English, Traditional Chinese, or Hiragana, and copy links for an entire line on one screen.
+3. **SignPicServer Bulk Tools & Pins:** Build `/signpic replaceall` & `/signpic refresh` commands and pin your favorite sign links.
+4. **Live Database Recheck & Visual Editor:** Compare the live railway database against this repo (using browser-only `localStorage` keys — zero secrets in GitHub), copy an update prompt, or visually edit Hiragana readings and `1×2` pillar colors.
 
-## Easy Destination / Sign Replacement (PictureSign + SignPicServer)
-* **Swap a destination across an entire line in one command:**
-  ```text
-  /signpic replaceall <old-To-URL> <new-To-URL>
-  ```
-* **Update text/color/interchanges in place:** Edit `data/hiragana.json` or `data/station_styles.json` (or sync the DB), regenerate, push to GitHub, then run:
-  ```text
-  /signpic refresh <group>
-  ```
+## Auto-Updating Links (`signs/<LINE>/live/`) vs Fixed Links
+* **Auto-Updating (`live/`) — Recommended for standard platforms:**
+  * `<LINE>_To_Forward.png` / `<LINE>_To_Backward.png` — Always points to the line’s current termini.
+  * `<LINE>_<Station>_NS_Forward.png` / `_Interchange_Forward.png` / `_TrackWall_Forward_R.png` (and `Backward` / `L`) — Always points to the current next station.
+  * **When a new station or terminus is added to the database and re-synced**, the image at the **same exact URL** is overwritten automatically — run `/signpic refresh <group>` in-game and every sign updates with zero link changes!
+* **Fixed Station (`overhead/` & `trackwall/`):**
+  * Station-named links (e.g., `A16_To_LuminarisHarbour.png`) stay locked to that exact station — ideal for short-turns or custom intermediate destinations.
 
 ## Regenerating Locally (Windows PowerShell)
 ```powershell
-# Preview sheet only
-powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -PreviewOnly
-
-# Regenerate specific line(s)
-powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -Lines A1,A16
-
-# Regenerate all 49 AR lines + manifest.json
-powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -AllLines
-```
-
-## Syncing from the Railway Database
-Credentials are never stored in this repo. Set them in your local shell session before syncing:
-```powershell
+# Re-sync from railway database (set credentials in local shell only — never commit keys!)
 $env:AR_SUPABASE_URL = "https://<project>.supabase.co"
 $env:AR_SUPABASE_ANON_KEY = "<anon-key>"
 powershell -ExecutionPolicy Bypass -File .\scripts\sync_database.ps1
+
+# Re-render all 49 AR lines (fixed + live/ auto-updating + manifest.json)
+powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -AllLines
 ```

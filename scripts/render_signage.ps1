@@ -685,7 +685,8 @@ foreach ($ln in $targetLines) {
   $ovDir = Join-Path $baseLineDir 'overhead'
   $piDir = Join-Path $baseLineDir 'pillar'
   $twDir = Join-Path $baseLineDir 'trackwall'
-  New-Item -ItemType Directory -Force -Path $ovDir, $piDir, $twDir | Out-Null
+  $lvDir = Join-Path $baseLineDir 'live'
+  New-Item -ItemType Directory -Force -Path $ovDir, $piDir, $twDir, $lvDir | Out-Null
 
   # Shared line overhead tiles
   Render-BlankTile   $ln (Join-Path $ovDir "Blank_$lineFolder.png") $Scale; $totalFiles++
@@ -711,6 +712,14 @@ foreach ($ln in $targetLines) {
   $seenStation = @{}
   $stopList = @()
 
+  # Auto-updating line terminus destination links (live/ — SAME URL even when line extends!)
+  if ($stops.Count -ge 1) {
+    $firstSt = $stops[0]
+    $lastSt  = $stops[$stops.Count - 1]
+    Render-ToTile $ln ([string]$lastSt.name_en)  ([string]$lastSt.name_zh)  (Get-Hira ([string]$lastSt.name_en))  (Join-Path $lvDir "${lineFolder}_To_Forward.png")  $Scale; $totalFiles++
+    Render-ToTile $ln ([string]$firstSt.name_en) ([string]$firstSt.name_zh) (Get-Hira ([string]$firstSt.name_en)) (Join-Path $lvDir "${lineFolder}_To_Backward.png") $Scale; $totalFiles++
+  }
+
   for ($idx = 0; $idx -lt $stops.Count; $idx++) {
     $st = $stops[$idx]
     $en = [string]$st.name_en
@@ -730,6 +739,30 @@ foreach ($ln in $targetLines) {
       # 1x2 Vertical Station Nameboard
       $bgHex = Get-PillarBg $en
       Render-StationPillar $ln $en $zh $hi $bgHex (Join-Path $piDir "${stSlug}_${lineFolder}.png") $Scale; $totalFiles++
+
+      # Auto-updating per-station NEXT STATION & TRACK-WALL links (live/ — SAME URL even if a new station is inserted!)
+      if ($idx + 1 -lt $stops.Count) {
+        $fwd = $stops[$idx + 1]
+        $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
+        Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++
+        Render-InterchangeTile $ln $fwd.interchanges (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
+        Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
+        Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
+      } else {
+        Render-TrackWallSign   $ln $en $zh $hi '' '' '' 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
+        Render-TrackWallSign   $ln $en $zh $hi '' '' '' 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
+      }
+      if ($idx - 1 -ge 0) {
+        $bwd = $stops[$idx - 1]
+        $bEn = [string]$bwd.name_en; $bZh = [string]$bwd.name_zh; $bHi = Get-Hira $bEn
+        Render-NSStationTile   $ln $bEn $bZh $bHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Backward.png") $Scale; $totalFiles++
+        Render-InterchangeTile $ln $bwd.interchanges (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Backward.png") $Scale; $totalFiles++
+        Render-TrackWallSign   $ln $en $zh $hi $bEn $bZh $bHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
+        Render-TrackWallSign   $ln $en $zh $hi $bEn $bZh $bHi 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_L.png") $Scale; $totalFiles++
+      } else {
+        Render-TrackWallSign   $ln $en $zh $hi '' '' '' 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
+        Render-TrackWallSign   $ln $en $zh $hi '' '' '' 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_L.png") $Scale; $totalFiles++
+      }
     }
 
     # 6x1 Track-Wall Next Station signs (forward, backward, and terminus where applicable — both R and L!)
@@ -780,6 +813,7 @@ foreach ($ln in $targetLines) {
 $manifest = [PSCustomObject]@{
   generatedAt = (Get-Date).ToString('o')
   scale = $Scale
+  hasLiveAliases = $true
   lineCount = $manifestLines.Count
   totalPngs = $totalFiles
   lines = $manifestLines

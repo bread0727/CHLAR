@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Allied Railways — PictureSign Signage Builder</title>
+  <title>Allied Railways — Signage Control Dashboard</title>
   <style>
     :root {
-      --bg: #15171c;
-      --panel: #1f222a;
-      --panel2: #282c36;
-      --border: #343947;
-      --text: #eef1f7;
-      --muted: #9aa3b2;
+      --bg: #0f1116;
+      --sidebar: #161922;
+      --panel: #1c202b;
+      --panel2: #242937;
+      --border: #303748;
+      --text: #eef2f8;
+      --muted: #96a0b5;
       --accent: #587f59;
+      --blue: #4c8dff;
+      --green: #2cb67d;
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
@@ -20,387 +25,630 @@
       font-family: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      display: flex;
+      min-height: 100vh;
     }
-    header {
-      padding: 18px 24px;
+
+    /* Sidebar */
+    aside {
+      width: 264px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 16px;
       border-bottom: 1px solid var(--border);
-      background: #1a1d24;
+      margin-bottom: 14px;
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, #587f59, #2cb67d);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem; color: #fff; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1rem; line-height: 1.2; }
+    .brand small { color: var(--muted); font-size: 0.74rem; }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--panel); color: var(--text); }
+    .nav-btn.active {
+      background: var(--panel2);
+      color: #fff;
+      border-color: var(--border);
+    }
+
+    .side-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .side-section h3 {
+      margin: 0 0 8px 4px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .stat-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.82rem; padding: 4px 6px; color: var(--muted);
+    }
+    .stat-row strong { color: var(--text); }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 26px 56px;
+      max-width: 1440px;
+    }
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
-    header h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
-    header .sub { color: var(--muted); font-size: 0.88rem; }
-    .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; }
+    .line-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 13px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .pill-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px 18px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .card h2 {
       margin: 0 0 12px;
-      font-size: 1rem;
-      color: #fff;
+      font-size: 0.98rem;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
     }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    select, input {
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    select, input, textarea {
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--panel2);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
+      font-family: inherit;
     }
+    select:focus, input:focus, textarea:focus { outline: 2px solid var(--blue); border-color: transparent; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 6px 11px; border-radius: 6px; cursor: pointer;
+      font-size: 0.8rem; font-weight: 600; white-space: nowrap;
+    }
+    .seg-btn.active { background: var(--blue); color: #fff; }
+    .seg-btn.live-active { background: var(--green); color: #081c14; }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #31384b; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); }
+    .btn-primary:hover { background: #3a7be8; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #062116; }
+    .btn-green:hover { background: #25a36f; }
+    .btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+
     .strip-wrap {
       overflow-x: auto;
-      background: #111318;
+      background: #101218;
       border-radius: 10px;
       padding: 14px;
       border: 1px solid var(--border);
     }
-    .overhead-strip {
-      display: inline-flex;
-      align-items: stretch;
-      gap: 0;
-      min-height: 128px;
+    .overhead-strip { display: inline-flex; align-items: stretch; min-height: 128px; }
+    .tile-btn {
+      position: relative; border: 0; padding: 0; margin: 0;
+      background: transparent; cursor: pointer; display: block;
     }
-    .overhead-strip .tile-btn {
-      position: relative;
-      border: 0;
-      padding: 0;
-      margin: 0;
-      background: transparent;
-      cursor: pointer;
-      display: block;
+    .tile-btn img { display: block; height: 128px; width: auto; }
+    .tile-btn:hover::after {
+      content: "Click to Copy";
+      position: absolute; inset: 0;
+      background: rgba(0, 0, 0, 0.62); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.82rem;
+      outline: 2px solid #fff; outline-offset: -2px;
     }
-    .overhead-strip .tile-btn img {
-      display: block;
-      height: 128px;
-      width: auto;
+
+    .two-col { display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; }
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: static; }
+      .two-col { grid-template-columns: 1fr; }
     }
-    .overhead-strip .tile-btn:hover::after {
-      content: "Copy URL";
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 600;
-      font-size: 0.85rem;
-      outline: 2px solid #fff;
-      outline-offset: -2px;
-    }
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 220px;
-      gap: 18px;
-      align-items: start;
-    }
-    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
     .preview-img {
-      max-width: 100%;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      display: block;
-      background: #111;
+      max-width: 100%; border-radius: 6px; border: 1px solid var(--border);
+      display: block; background: #111;
     }
-    .url-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-    .url-table th, .url-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-    .url-table th { color: var(--muted); font-weight: 600; }
+
     .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: #2f3545;
-      color: #d6deed;
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      font-size: 0.74rem; font-weight: 700; background: #2c3345; color: #d6deed;
       white-space: nowrap;
     }
+    .badge-live { background: rgba(44, 182, 125, 0.2); color: #5ef0b1; border: 1px solid rgba(44, 182, 125, 0.45); }
+    .badge-fixed { background: rgba(76, 141, 255, 0.18); color: #9ec0ff; border: 1px solid rgba(76, 141, 255, 0.4); }
+
+    .url-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .url-table th, .url-table td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border);
+      text-align: left; vertical-align: middle;
+    }
+    .url-table th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
     .code {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.8rem;
-      color: #b9e3ff;
-      word-break: break-all;
+      font-size: 0.79rem; color: #b9e3ff; word-break: break-all;
     }
-    button.copy-btn {
-      padding: 6px 11px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: #2c3344;
-      color: #fff;
-      cursor: pointer;
-      font-size: 0.8rem;
-      white-space: nowrap;
+    .cmd-box {
+      background: #101218; border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; margin-top: 8px;
     }
-    button.copy-btn:hover { background: #3b445b; }
-    .line-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
+    .note { color: var(--muted); font-size: 0.81rem; margin-top: 8px; }
+    .callout {
+      padding: 11px 14px; border-radius: 9px; font-size: 0.84rem; margin-bottom: 14px;
+      background: rgba(44, 182, 125, 0.1); border: 1px solid rgba(44, 182, 125, 0.35); color: #c7f7e0;
     }
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      display: inline-block;
+    .callout.warn {
+      background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.35); color: #fde6b4;
     }
+
+    /* Route Diagram */
+    .route-list { display: flex; flex-direction: column; gap: 6px; }
+    .route-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 9px 12px; border-radius: 9px;
+      background: var(--panel2); border: 1px solid var(--border);
+    }
+    .route-left { display: flex; align-items: center; gap: 11px; }
+    .route-dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; flex-shrink: 0; }
+    .route-names strong { font-size: 0.92rem; }
+    .route-names span { color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
+    .route-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    /* Diff report */
+    .diff-item {
+      padding: 8px 11px; border-radius: 8px; margin-bottom: 6px; font-size: 0.84rem;
+      border: 1px solid var(--border); background: var(--panel2);
+    }
+    .diff-add { border-left: 4px solid var(--green); }
+    .diff-mod { border-left: 4px solid var(--amber); }
+    .diff-del { border-left: 4px solid var(--red); }
+
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #1f7a4c;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
+      position: fixed; bottom: 22px; right: 22px;
+      background: var(--green); color: #052014;
+      padding: 10px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 999;
     }
     .toast.show { opacity: 1; }
-    .cmd-box {
-      background: #111318;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .note { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>聯合鐵路 Allied Railways — PictureSign Signage Builder</h1>
-      <div class="sub">Pick any AR line, station, platform, destination, and direction to preview &amp; copy direct GitHub PNG URLs for PictureSign / SignPicServer.</div>
-    </div>
-    <div id="linePill" class="line-pill"></div>
-  </header>
-
-  <div class="container">
-    <div class="card">
-      <h2>1. GitHub URL Settings</h2>
-      <div class="grid">
-        <div>
-          <label for="ghUser">GitHub Username</label>
-          <input id="ghUser" value="bread0727" placeholder="bread0727" />
-        </div>
-        <div>
-          <label for="ghRepo">Repository Name</label>
-          <input id="ghRepo" value="CHLAR" placeholder="CHLAR" />
-        </div>
-        <div>
-          <label for="ghBranch">Branch</label>
-          <input id="ghBranch" value="main" />
-        </div>
-        <div>
-          <label for="urlMode">URL Format</label>
-          <select id="urlMode">
-            <option value="raw">GitHub Raw (raw.githubusercontent.com)</option>
-            <option value="pages">GitHub Pages (&lt;user&gt;.github.io/&lt;repo&gt;)</option>
-            <option value="local">Local Relative (./signs/...)</option>
-          </select>
-        </div>
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">AR</div>
+      <div>
+        <h1>Allied Railways</h1>
+        <small>PictureSign Control Dashboard</small>
       </div>
-      <div class="note">Preview images load from local <code>./signs/...</code> automatically when hosted on GitHub Pages or opened locally; copied URLs use your selected GitHub URL format above.</div>
     </div>
 
-    <div class="card">
-      <h2>2. Select Line, Station &amp; Platform</h2>
-      <div class="grid">
-        <div>
-          <label for="lineSel">Allied Railway Line</label>
-          <select id="lineSel"></select>
-        </div>
-        <div>
-          <label for="stationSel">Current Station</label>
-          <select id="stationSel"></select>
-        </div>
-        <div>
-          <label for="platSel">Platform #</label>
-          <select id="platSel"></select>
-        </div>
-        <div>
-          <label for="dirSel">Direction (Chevrons &amp; Track-Wall)</label>
-          <select id="dirSel">
-            <option value="R">Right (&gt;&gt;&gt; / Pointing Right)</option>
-            <option value="L">Left (&lt;&lt;&lt; / Pointing Left)</option>
-          </select>
-        </div>
-        <div>
-          <label for="destSel">Destination (To / 往)</label>
-          <select id="destSel"></select>
-        </div>
-        <div>
-          <label for="viaSel">Via Station (Optional)</label>
-          <select id="viaSel"></select>
-        </div>
-        <div>
-          <label for="nextSel">Next Station</label>
-          <select id="nextSel"></select>
+    <button class="nav-btn active" data-tab="builder">Platform Sign Builder</button>
+    <button class="nav-btn" data-tab="explorer">Line Explorer &amp; Search</button>
+    <button class="nav-btn" data-tab="signpic">SignPic Bulk Tools &amp; Pins</button>
+    <button class="nav-btn" data-tab="sync">Database Recheck &amp; Editor</button>
+
+    <div class="side-section">
+      <h3>Quick Settings</h3>
+      <div style="margin-bottom:8px;">
+        <label for="ghUser">GitHub User</label>
+        <input id="ghUser" value="bread0727" />
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="ghRepo">Repository</label>
+        <input id="ghRepo" value="CHLAR" />
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="urlMode">Base URL Host</label>
+        <select id="urlMode">
+          <option value="raw">raw.githubusercontent.com</option>
+          <option value="pages">GitHub Pages (github.io)</option>
+          <option value="local">Local (./signs)</option>
+        </select>
+      </div>
+      <div>
+        <label for="copyFmt">Copy Format</label>
+        <select id="copyFmt">
+          <option value="url">Plain Direct URL (.png)</option>
+          <option value="size">URL + Size Tag (#WxH)</option>
+          <option value="setall">/signpic setall &lt;group&gt; &lt;url&gt;</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <h3>Repository Stats</h3>
+      <div class="stat-row"><span>AR Lines</span><strong id="stLines">—</strong></div>
+      <div class="stat-row"><span>Total PNGs</span><strong id="stPngs">—</strong></div>
+      <div class="stat-row"><span>Pinned Links</span><strong id="stPins">0</strong></div>
+      <div class="stat-row"><span>Last Sync</span><strong id="stDate">—</strong></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div id="linePill" class="line-pill">Loading manifest...</div>
+      <div class="pill-controls">
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">Link Mode:</span>
+        <div class="seg-group">
+          <button id="modeLiveBtn" class="seg-btn live-active" title="Role-based URLs: automatically update to new terminuses / inserted stations at the SAME link!">Auto-Updating (live/)</button>
+          <button id="modeFixedBtn" class="seg-btn" title="Fixed station-named URLs: always stay on the exact chosen station name.">Fixed Station</button>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <h2>
-        <span>3. Platform Overhead Wayfinding — Modular 8×1 Strip</span>
-        <span class="badge">Click any tile to copy its PictureSign URL</span>
-      </h2>
-      <div class="strip-wrap">
-        <div id="overheadStrip" class="overhead-strip"></div>
+    <!-- ==================== TAB 1: SIGN BUILDER ==================== -->
+    <section id="tab-builder" class="tab-pane active">
+      <div id="modeBanner" class="callout">
+        <strong>Auto-Updating Link Mode (<code>live/</code>) ON:</strong> Terminus (<code>To_Forward</code> / <code>To_Backward</code>), Next Station (<code>NS_Forward</code>), Interchanges, and <code>6×1</code> Track-Wall URLs stay at the <strong>exact same link</strong> even if new stations or new terminuses are added to the database later—just re-sync &amp; run <code>/signpic refresh &lt;group&gt;</code>!
       </div>
-    </div>
 
-    <div class="two-col">
+      <div class="card">
+        <h2>Select Line, Station &amp; Platform</h2>
+        <div class="grid">
+          <div>
+            <label for="lineSel">Allied Railway Line (49)</label>
+            <select id="lineSel"></select>
+          </div>
+          <div>
+            <label for="stationSel">Current Station</label>
+            <select id="stationSel"></select>
+          </div>
+          <div>
+            <label for="platSel">Platform #</label>
+            <select id="platSel"></select>
+          </div>
+          <div>
+            <label for="travelDirSel">Travel Direction on Line</label>
+            <select id="travelDirSel">
+              <option value="Forward">Forward (towards last stop)</option>
+              <option value="Backward">Backward (towards first stop)</option>
+            </select>
+          </div>
+          <div>
+            <label for="arrowDirSel">Visual Arrow / Chevron Side</label>
+            <select id="arrowDirSel">
+              <option value="R">Pointing Right (&gt;&gt;&gt;)</option>
+              <option value="L">Pointing Left (&lt;&lt;&lt;)</option>
+            </select>
+          </div>
+          <div id="destWrap">
+            <label for="destSel">Destination (To / 往)</label>
+            <select id="destSel"></select>
+          </div>
+          <div>
+            <label for="viaSel">Via Station (Optional)</label>
+            <select id="viaSel"></select>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h2>
-          <span>4. Platform Track-Wall Next Station Board</span>
-          <span class="badge">6×1 blocks</span>
+          <span>Platform Overhead Wayfinding — Modular 8×1 Strip</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="modeBadge" class="badge badge-live">Auto-Updating</span>
+            <button id="copyAllOverheadBtn" class="btn btn-primary btn-sm">Copy All Overhead Links</button>
+          </div>
         </h2>
-        <img id="twImg" class="preview-img" alt="Track-wall preview" />
-        <div class="cmd-box">
-          <span id="twUrl" class="code"></span>
-          <button class="copy-btn" data-copy="twUrl">Copy URL</button>
+        <div class="strip-wrap">
+          <div id="overheadStrip" class="overhead-strip"></div>
         </div>
       </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>
+            <span>Platform Track-Wall Next Station Board</span>
+            <span class="badge">6×1 blocks</span>
+          </h2>
+          <img id="twImg" class="preview-img" alt="Track-wall preview" />
+          <div class="cmd-box">
+            <span id="twUrl" class="code"></span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" id="pinTwBtn">Pin</button>
+              <button class="btn btn-primary btn-sm" id="copyTwBtn">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>
+            <span>Station Nameboard</span>
+            <span class="badge">1×2 blocks</span>
+          </h2>
+          <img id="pillarImg" class="preview-img" style="max-height:270px;margin:0 auto;" alt="Pillar preview" />
+          <div class="cmd-box">
+            <span id="pillarUrl" class="code" style="font-size:0.71rem;"></span>
+            <button class="btn btn-primary btn-sm" id="copyPillarBtn">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>All Ready-to-Copy PictureSign Links for This Platform</h2>
+        <table class="url-table">
+          <thead>
+            <tr><th>Sign Tile</th><th>Size</th><th>Mode</th><th>Link / Command</th><th></th></tr>
+          </thead>
+          <tbody id="urlRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LINE EXPLORER & SEARCH ==================== -->
+    <section id="tab-explorer" class="tab-pane">
+      <div class="card">
+        <h2>Global Station Search (English / 中文 / Hiragana)</h2>
+        <input id="globalSearch" placeholder="Type a station name, e.g. Origin, 原點, 上野, Silverveil..." />
+        <div id="searchResults" style="margin-top:12px;"></div>
+      </div>
+
       <div class="card">
         <h2>
-          <span>5. Station Nameboard</span>
-          <span class="badge">1×2 blocks</span>
+          <span id="routeTitle">Full Line Route &amp; Quick Copy</span>
+          <select id="explorerLineSel" style="width:auto;min-width:260px;"></select>
         </h2>
-        <img id="pillarImg" class="preview-img" style="max-height: 280px; margin: 0 auto;" alt="Pillar preview" />
+        <div id="routeList" class="route-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SIGNPIC BULK TOOLS & PINS ==================== -->
+    <section id="tab-signpic" class="tab-pane">
+      <div class="card">
+        <h2>SignPicServer Group &amp; Bulk Destination Swap</h2>
+        <div class="grid">
+          <div>
+            <label for="spLineSel">Line</label>
+            <select id="spLineSel"></select>
+          </div>
+          <div>
+            <label for="spOldDest">Old Destination (Fixed URL)</label>
+            <select id="spOldDest"></select>
+          </div>
+          <div>
+            <label for="spNewDest">New Destination (Fixed URL)</label>
+            <select id="spNewDest"></select>
+          </div>
+          <div>
+            <label for="spGroup">SignPic Group Name</label>
+            <input id="spGroup" value="ar_signs" placeholder="e.g. a16_origin_p11" />
+          </div>
+        </div>
         <div class="cmd-box">
-          <span id="pillarUrl" class="code" style="font-size:0.72rem;"></span>
-          <button class="copy-btn" data-copy="pillarUrl">Copy</button>
+          <span id="spReplaceCmd" class="code"></span>
+          <button class="btn btn-primary btn-sm" data-copy="spReplaceCmd">Copy /signpic replaceall</button>
         </div>
+        <div class="cmd-box">
+          <span id="spRefreshCmd" class="code"></span>
+          <button class="btn btn-green btn-sm" data-copy="spRefreshCmd">Copy /signpic refresh</button>
+        </div>
+        <div class="note">Tip: If your platform signs use <strong>Auto-Updating (<code>live/</code>)</strong> links, you don't even need <code>replaceall</code> when a line extends—just re-sync the repo and run <code>/signpic refresh &lt;group&gt;</code>!</div>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>6. All PictureSign URLs for This Platform</h2>
-      <table class="url-table">
-        <thead>
-          <tr><th>Sign Tile</th><th>Size</th><th>Direct PictureSign URL</th><th></th></tr>
-        </thead>
-        <tbody id="urlRows"></tbody>
-      </table>
-    </div>
+      <div class="card">
+        <h2>
+          <span>Pinned / Bookmarked Sign Links</span>
+          <button id="clearPinsBtn" class="btn btn-sm">Clear All Pins</button>
+        </h2>
+        <div id="pinsList" class="note">No pinned links yet. Click <strong>Pin</strong> on any sign in the Builder to save it here for instant access.</div>
+      </div>
+    </section>
 
-    <div class="card">
-      <h2>7. Easy Destination / Sign Replacement Helper (SignPicServer)</h2>
-      <div class="grid">
-        <div>
-          <label for="oldDestSel">Old Destination Tile (to replace)</label>
-          <select id="oldDestSel"></select>
+    <!-- ==================== TAB 4: DATABASE RECHECK & EDITOR ==================== -->
+    <section id="tab-sync" class="tab-pane">
+      <div class="callout warn">
+        <strong>Privacy &amp; Security:</strong> Your database URL &amp; anon key are stored <strong>only in your own browser's <code>localStorage</code></strong>—never saved into GitHub.
+      </div>
+
+      <div class="card">
+        <h2>1. Live Railway Database Recheck (Compare Live DB vs This Repo)</h2>
+        <div class="grid">
+          <div>
+            <label for="sbUrl">Supabase Project URL</label>
+            <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div>
+            <label for="sbKey">Supabase Anon Key (read-only)</label>
+            <input id="sbKey" type="password" placeholder="eyJ..." />
+          </div>
         </div>
-        <div>
-          <label for="newDestSel">New Destination Tile</label>
-          <select id="newDestSel"></select>
+        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="checkDbBtn" class="btn btn-green">Check Live Database for Updates</button>
+          <button id="copyRecheckPromptBtn" class="btn btn-primary" disabled>Copy Update Prompt for AI</button>
+          <button id="clearDbCredsBtn" class="btn">Clear Saved Key</button>
         </div>
-        <div>
-          <label for="groupInput">SignPic Group Name (for refresh/setall)</label>
-          <input id="groupInput" value="ar_signs" placeholder="e.g. a16_origin_p11" />
+        <div id="diffOutput" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>2. Visual Hiragana &amp; Pillar Color Editor</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="dlHiraBtn" class="btn btn-sm">Download hiragana.json</button>
+            <button id="dlStyleBtn" class="btn btn-sm">Download station_styles.json</button>
+            <button id="copyEditPromptBtn" class="btn btn-primary btn-sm">Copy Edits for AI to Apply</button>
+          </div>
+        </h2>
+        <input id="editorSearch" placeholder="Filter stations to edit Hiragana or pillar background color..." style="margin-bottom:10px;" />
+        <div style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+          <table class="url-table">
+            <thead>
+              <tr><th>Station (EN / 中文)</th><th>Japanese Hiragana</th><th>1×2 Pillar Color</th></tr>
+            </thead>
+            <tbody id="editorRows"></tbody>
+          </table>
         </div>
       </div>
-      <div class="cmd-box">
-        <span id="replaceCmd" class="code"></span>
-        <button class="copy-btn" data-copy="replaceCmd">Copy /signpic replaceall</button>
-      </div>
-      <div class="cmd-box">
-        <span id="refreshCmd" class="code"></span>
-        <button class="copy-btn" data-copy="refreshCmd">Copy /signpic refresh</button>
-      </div>
-      <div class="note">Because every destination is its own 1×1 modular tile, changing a line's terminus only needs one <code>/signpic replaceall &lt;old-url&gt; &lt;new-url&gt;</code> command across the server!</div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <div id="toast" class="toast">Copied!</div>
 
   <script>
     let manifest = null;
+    let hiraData = {};
+    let styleData = { _default: { pillarBg: '#545454' } };
+    let editedHira = {};
+    let editedStyles = {};
+    let lastDiffSummary = '';
+    let linkMode = localStorage.getItem('ar_linkMode') || 'live'; // 'live' | 'fixed'
+    let pins = JSON.parse(localStorage.getItem('ar_pins') || '[]');
+
     const $ = id => document.getElementById(id);
 
     function showToast(msg) {
       const t = $('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1600);
+      setTimeout(() => t.classList.remove('show'), 1800);
     }
 
-    function copyText(txt) {
-      navigator.clipboard.writeText(txt).then(() => showToast('Copied to clipboard!'));
+    function copyText(txt, label = 'Copied to clipboard!') {
+      navigator.clipboard.writeText(txt).then(() => showToast(label));
     }
 
     function getBaseUrl() {
       const mode = $('urlMode').value;
       const user = ($('ghUser').value || 'bread0727').trim();
       const repo = ($('ghRepo').value || 'CHLAR').trim();
-      const branch = ($('ghBranch').value || 'main').trim();
       if (mode === 'local') return './signs';
       if (mode === 'pages') return `https://${user}.github.io/${repo}/signs`;
-      return `https://raw.githubusercontent.com/${user}/${repo}/${branch}/signs`;
+      return `https://raw.githubusercontent.com/${user}/${repo}/main/signs`;
+    }
+
+    function formatCopyOutput(url, size) {
+      const fmt = $('copyFmt').value;
+      if (fmt === 'size') return `${url}#${size.replace('×','x')}`;
+      if (fmt === 'setall') {
+        const grp = ($('spGroup').value || 'ar_signs').trim();
+        return `/signpic setall ${grp} ${url}`;
+      }
+      return url;
     }
 
     function saveSettings() {
       localStorage.setItem('ar_ghUser', $('ghUser').value);
       localStorage.setItem('ar_ghRepo', $('ghRepo').value);
-      localStorage.setItem('ar_ghBranch', $('ghBranch').value);
       localStorage.setItem('ar_urlMode', $('urlMode').value);
+      localStorage.setItem('ar_copyFmt', $('copyFmt').value);
+      localStorage.setItem('ar_linkMode', linkMode);
     }
 
     function loadSettings() {
-      // Auto-detect GitHub Pages host if opened on *.github.io
       if (location.hostname.endsWith('.github.io')) {
         const u = location.hostname.replace('.github.io', '');
         const r = (location.pathname.split('/').filter(Boolean)[0]) || 'CHLAR';
         $('ghUser').value = localStorage.getItem('ar_ghUser') || u;
         $('ghRepo').value = localStorage.getItem('ar_ghRepo') || r;
-        $('urlMode').value = localStorage.getItem('ar_urlMode') || 'pages';
+        $('urlMode').value = localStorage.getItem('ar_urlMode') || 'raw';
       } else {
         $('ghUser').value = localStorage.getItem('ar_ghUser') || 'bread0727';
         $('ghRepo').value = localStorage.getItem('ar_ghRepo') || 'CHLAR';
         $('urlMode').value = localStorage.getItem('ar_urlMode') || 'raw';
       }
-      $('ghBranch').value = localStorage.getItem('ar_ghBranch') || 'main';
+      $('copyFmt').value = localStorage.getItem('ar_copyFmt') || 'url';
+      $('sbUrl').value = localStorage.getItem('ar_sbUrl') || '';
+      $('sbKey').value = localStorage.getItem('ar_sbKey') || '';
+      updateModeButtons();
+    }
+
+    function updateModeButtons() {
+      const isLive = linkMode === 'live';
+      $('modeLiveBtn').className = 'seg-btn' + (isLive ? ' live-active' : '');
+      $('modeFixedBtn').className = 'seg-btn' + (!isLive ? ' active' : '');
+      $('modeBadge').className = 'badge ' + (isLive ? 'badge-live' : 'badge-fixed');
+      $('modeBadge').textContent = isLive ? 'Auto-Updating (live/)' : 'Fixed Station';
+      $('modeBanner').innerHTML = isLive
+        ? `<strong>Auto-Updating Link Mode (<code>live/</code>) ON:</strong> Terminus (<code>To_Forward</code> / <code>To_Backward</code>), Next Station, Interchanges, and <code>6×1</code> Track-Wall URLs stay at the <strong>exact same link</strong> even if new stations or new terminuses are added later—just re-sync &amp; run <code>/signpic refresh &lt;group&gt;</code>!`
+        : `<strong>Fixed Station Link Mode ON:</strong> Uses exact station-named URLs (e.g. <code>A16_To_LuminarisHarbour.png</code>)—ideal for short-turn services or custom intermediate destinations.`;
+      $('destWrap').style.opacity = isLive ? '0.55' : '1';
+      $('destSel').disabled = isLive;
     }
 
     function currentLine() {
@@ -410,174 +658,535 @@
     function populateLineSelectors() {
       const l = currentLine();
       $('linePill').innerHTML = `<span class="dot" style="background:${l.color}"></span><strong>${l.code}</strong> ${l.name} · ${l.name_zh}`;
-
-      // Platforms
       $('platSel').innerHTML = l.platforms.map(p => `<option value="${p}">Platform ${p}</option>`).join('');
 
-      // Stations
       const stops = l.stops || [];
       if (stops.length === 0) {
-        ['stationSel','destSel','viaSel','nextSel','oldDestSel','newDestSel'].forEach(id => {
-          $(id).innerHTML = '<option value="">(No stops in DB yet)</option>';
-        });
-        renderView();
+        ['stationSel','destSel','viaSel'].forEach(id => $(id).innerHTML = '<option value="">(No stops in DB yet)</option>');
+        renderBuilder();
         return;
       }
 
-      const optHtml = stops.map((s, i) => `<option value="${i}">${s.en} (${s.zh})</option>`).join('');
+      const optHtml = stops.map((s, i) => `<option value="${i}">${i+1}. ${s.en} (${s.zh})</option>`).join('');
       $('stationSel').innerHTML = optHtml;
       $('destSel').innerHTML = optHtml;
-      $('oldDestSel').innerHTML = optHtml;
-      $('newDestSel').innerHTML = optHtml;
       $('viaSel').innerHTML = `<option value="">(None — chevrons only)</option>` + optHtml;
 
       $('stationSel').value = Math.min(1, stops.length - 1);
       $('destSel').value = stops.length - 1;
-      $('oldDestSel').value = stops.length - 1;
-      $('newDestSel').value = 0;
 
-      updateNextOptions();
-      renderView();
+      // Update travel direction labels with actual termini names
+      $('travelDirSel').options[0].textContent = `Forward → ${stops[stops.length - 1].en} (${stops[stops.length - 1].zh})`;
+      $('travelDirSel').options[1].textContent = `Backward → ${stops[0].en} (${stops[0].zh})`;
+
+      renderBuilder();
     }
 
-    function updateNextOptions() {
-      const l = currentLine();
-      const stops = l.stops || [];
-      if (stops.length === 0) return;
-      const idx = parseInt($('stationSel').value || '0', 10);
-      const opts = [];
-      if (idx + 1 < stops.length) opts.push({ val: `stop:${idx+1}`, label: `${stops[idx+1].en} (${stops[idx+1].zh}) [Next →]` });
-      if (idx - 1 >= 0) opts.push({ val: `stop:${idx-1}`, label: `${stops[idx-1].en} (${stops[idx-1].zh}) [Prev ←]` });
-      if (idx === 0 || idx === stops.length - 1) opts.push({ val: 'terminus', label: '(Terminus — no next station)' });
-      $('nextSel').innerHTML = opts.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+    function addPin(label, size, url) {
+      if (!pins.some(p => p.url === url)) {
+        pins.unshift({ label, size, url });
+        localStorage.setItem('ar_pins', JSON.stringify(pins));
+        renderPins();
+        showToast('Pinned link!');
+      } else {
+        showToast('Already pinned!');
+      }
     }
 
-    function renderView() {
+    function renderPins() {
+      $('stPins').textContent = pins.length;
+      if (pins.length === 0) {
+        $('pinsList').innerHTML = 'No pinned links yet. Click <strong>Pin</strong> on any sign in the Builder to save it here for instant access.';
+        return;
+      }
+      $('pinsList').innerHTML = `<table class="url-table">
+        <thead><tr><th>Label</th><th>Size</th><th>URL</th><th></th></tr></thead>
+        <tbody>${pins.map((p, idx) => `
+          <tr>
+            <td><strong>${p.label}</strong></td>
+            <td><span class="badge">${p.size}</span></td>
+            <td class="code">${p.url}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-primary btn-sm" data-pin-copy="${idx}">Copy</button>
+              <button class="btn btn-sm" data-pin-del="${idx}">×</button>
+            </td>
+          </tr>`).join('')}
+        </tbody></table>`;
+      $('pinsList').querySelectorAll('[data-pin-copy]').forEach(b => {
+        b.addEventListener('click', () => {
+          const p = pins[+b.dataset.pinCopy];
+          copyText(formatCopyOutput(p.url, p.size));
+        });
+      });
+      $('pinsList').querySelectorAll('[data-pin-del]').forEach(b => {
+        b.addEventListener('click', () => {
+          pins.splice(+b.dataset.pinDel, 1);
+          localStorage.setItem('ar_pins', JSON.stringify(pins));
+          renderPins();
+        });
+      });
+    }
+
+    let currentOverheadUrls = [];
+
+    function renderBuilder() {
       saveSettings();
       const l = currentLine();
       const base = getBaseUrl();
       const localBase = './signs';
       const lf = l.folder;
       const p = $('platSel').value || '1';
-      const dir = $('dirSel').value || 'R';
+      const tDir = $('travelDirSel').value; // 'Forward' | 'Backward'
+      const aDir = $('arrowDirSel').value;  // 'R' | 'L'
+      const isLive = linkMode === 'live';
       const stops = l.stops || [];
 
       const headerRel = `${lf}/overhead/${lf}_P${p}.png`;
       const blankRel  = `${lf}/overhead/Blank_${lf}.png`;
       const nsRel     = `${lf}/overhead/${lf}_NS.png`;
 
-      const tiles = [{ label: `Platform ${p} Header`, size: '2×1', rel: headerRel }];
+      const tiles = [{ label: `${l.code} Platform ${p} Header`, size: '2×1', mode: 'Static', rel: headerRel }];
 
       if (stops.length > 0) {
-        const curIdx  = parseInt($('stationSel').value || '0', 10);
-        const destIdx = parseInt($('destSel').value || '0', 10);
-        const viaVal  = $('viaSel').value;
-        const nextVal = $('nextSel').value || '';
+        const curIdx = parseInt($('stationSel').value || '0', 10);
+        const cur = stops[curIdx];
+        const nextIdx = tDir === 'Forward' ? curIdx + 1 : curIdx - 1;
+        const next = (nextIdx >= 0 && nextIdx < stops.length) ? stops[nextIdx] : null;
+        const autoDest = tDir === 'Forward' ? stops[stops.length - 1] : stops[0];
+        const fixedDest = stops[parseInt($('destSel').value || '0', 10)];
+        const viaVal = $('viaSel').value;
+        const via = viaVal !== '' ? stops[parseInt(viaVal, 10)] : null;
 
-        const cur  = stops[curIdx];
-        const dest = stops[destIdx];
-        const via  = viaVal !== '' ? stops[parseInt(viaVal, 10)] : null;
-        const next = nextVal.startsWith('stop:') ? stops[parseInt(nextVal.split(':')[1], 10)] : null;
-
-        tiles.push({ label: `To ${dest.en}`, size: '1×1', rel: `${lf}/overhead/${lf}_To_${dest.slug}.png` });
+        // Destination tile
+        const toRel = isLive
+          ? `${lf}/live/${lf}_To_${tDir}.png`
+          : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
         tiles.push({
-          label: via ? `Via ${via.en} (${dir})` : `Direction Chevrons (${dir})`,
+          label: isLive ? `${l.code} To ${tDir} Terminus (${autoDest.en})` : `${l.code} To ${fixedDest.en}`,
           size: '1×1',
-          rel: via ? `${lf}/overhead/${lf}_Via_${dir}_${via.slug}.png` : `${lf}/overhead/${lf}_Via_${dir}.png`
+          mode: isLive ? 'Auto' : 'Fixed',
+          rel: toRel
         });
+
+        // Via / Chevrons tile
+        tiles.push({
+          label: via ? `Via ${via.en} (${aDir})` : `Chevrons (${aDir})`,
+          size: '1×1',
+          mode: 'Static',
+          rel: via ? `${lf}/overhead/${lf}_Via_${aDir}_${via.slug}.png` : `${lf}/overhead/${lf}_Via_${aDir}.png`
+        });
+
+        // Next Station + Interchange tiles
         if (next) {
-          tiles.push({ label: 'Next Station Label', size: '1×1', rel: nsRel });
-          tiles.push({ label: `Next: ${next.en}`, size: '1×1', rel: `${lf}/overhead/${lf}_NS_${next.slug}.png` });
-          tiles.push({ label: `Interchanges at ${next.en}`, size: '2×1', rel: `${lf}/overhead/${lf}_Interchange_${next.slug}.png` });
+          tiles.push({ label: 'Next Station Label', size: '1×1', mode: 'Static', rel: nsRel });
+          const nsStRel = isLive
+            ? `${lf}/live/${lf}_${cur.slug}_NS_${tDir}.png`
+            : `${lf}/overhead/${lf}_NS_${next.slug}.png`;
+          const icRel = isLive
+            ? `${lf}/live/${lf}_${cur.slug}_Interchange_${tDir}.png`
+            : `${lf}/overhead/${lf}_Interchange_${next.slug}.png`;
+          tiles.push({ label: `Next: ${next.en}`, size: '1×1', mode: isLive ? 'Auto' : 'Fixed', rel: nsStRel });
+          tiles.push({ label: `Interchanges at ${next.en}`, size: '2×1', mode: isLive ? 'Auto' : 'Fixed', rel: icRel });
         } else {
-          tiles.push({ label: 'Blank Spacer', size: '1×1', rel: blankRel });
+          tiles.push({ label: 'Blank Spacer (Terminus)', size: '1×1', mode: 'Static', rel: blankRel });
         }
 
-        // Track-wall 6x1
-        const twRel = next
-          ? `${lf}/trackwall/${lf}_${cur.slug}_to_${next.slug}_${dir}.png`
-          : `${lf}/trackwall/${lf}_${cur.slug}_Terminus_${dir}.png`;
+        // Track-Wall 6x1
+        const twRel = isLive
+          ? `${lf}/live/${lf}_${cur.slug}_TrackWall_${tDir}_${aDir}.png`
+          : (next ? `${lf}/trackwall/${lf}_${cur.slug}_to_${next.slug}_${aDir}.png` : `${lf}/trackwall/${lf}_${cur.slug}_Terminus_${aDir}.png`);
         $('twImg').src = `${localBase}/${twRel}`;
-        $('twUrl').textContent = `${base}/${twRel}`;
+        const twFull = `${base}/${twRel}`;
+        $('twUrl').textContent = formatCopyOutput(twFull, '6×1');
+        $('copyTwBtn').onclick = () => copyText(formatCopyOutput(twFull, '6×1'));
+        $('pinTwBtn').onclick = () => addPin(`${l.code} ${cur.en} TrackWall (${tDir}/${aDir})`, '6×1', twFull);
 
         // Pillar 1x2
         const piRel = `${lf}/pillar/${cur.slug}_${lf}.png`;
         $('pillarImg').src = `${localBase}/${piRel}`;
-        $('pillarUrl').textContent = `${base}/${piRel}`;
-
-        // Replacement helper
-        const oldD = stops[parseInt($('oldDestSel').value || '0', 10)];
-        const newD = stops[parseInt($('newDestSel').value || '0', 10)];
-        const grp  = ($('groupInput').value || 'ar_signs').trim();
-        $('replaceCmd').textContent = `/signpic replaceall ${base}/${lf}/overhead/${lf}_To_${oldD.slug}.png ${base}/${lf}/overhead/${lf}_To_${newD.slug}.png`;
-        $('refreshCmd').textContent = `/signpic refresh ${grp}`;
+        const piFull = `${base}/${piRel}`;
+        $('pillarUrl').textContent = formatCopyOutput(piFull, '1×2');
+        $('copyPillarBtn').onclick = () => copyText(formatCopyOutput(piFull, '1×2'));
       } else {
-        tiles.push({ label: `Direction Chevrons (${dir})`, size: '1×1', rel: `${lf}/overhead/${lf}_Via_${dir}.png` });
-        tiles.push({ label: 'Next Station Label', size: '1×1', rel: nsRel });
-        tiles.push({ label: 'Blank Spacer', size: '1×1', rel: blankRel });
-        $('twImg').src = ''; $('twUrl').textContent = '(Add stops to ar_network.json first)';
+        tiles.push({ label: `Chevrons (${aDir})`, size: '1×1', mode: 'Static', rel: `${lf}/overhead/${lf}_Via_${aDir}.png` });
+        tiles.push({ label: 'Next Station Label', size: '1×1', mode: 'Static', rel: nsRel });
+        tiles.push({ label: 'Blank Spacer', size: '1×1', mode: 'Static', rel: blankRel });
+        $('twImg').src = ''; $('twUrl').textContent = '(No stops in database yet)';
         $('pillarImg').src = ''; $('pillarUrl').textContent = '(No stops yet)';
       }
 
+      currentOverheadUrls = tiles.map(t => formatCopyOutput(`${base}/${t.rel}`, t.size));
+
       // Render overhead strip
-      $('overheadStrip').innerHTML = tiles.map(t => `
-        <button class="tile-btn" title="Click to copy URL: ${base}/${t.rel}" data-url="${base}/${t.rel}">
+      $('overheadStrip').innerHTML = tiles.map((t, i) => `
+        <button class="tile-btn" title="Copy: ${base}/${t.rel}" data-idx="${i}">
           <img src="${localBase}/${t.rel}" alt="${t.label}" />
         </button>
       `).join('');
       $('overheadStrip').querySelectorAll('.tile-btn').forEach(btn => {
-        btn.addEventListener('click', () => copyText(btn.dataset.url));
+        btn.addEventListener('click', () => {
+          const t = tiles[+btn.dataset.idx];
+          copyText(formatCopyOutput(`${base}/${t.rel}`, t.size), `Copied ${t.label}!`);
+        });
       });
 
-      // Render URL table (including Track-wall, Pillar, and Blank tile)
-      const allRows = [...tiles, { label: 'Blank Spacer', size: '1×1', rel: blankRel }];
+      // Render table
+      const allRows = [...tiles, { label: 'Blank Spacer', size: '1×1', mode: 'Static', rel: blankRel }];
       if (stops.length > 0) {
-        allRows.push({ label: 'Platform Track-Wall Board', size: '6×1', rel: $('twUrl').textContent.replace(base + '/', '') });
-        allRows.push({ label: 'Station Pillar Nameboard', size: '1×2', rel: $('pillarUrl').textContent.replace(base + '/', '') });
+        const cur = stops[parseInt($('stationSel').value || '0', 10)];
+        const twRel = $('twImg').getAttribute('src').replace(`${localBase}/`, '');
+        allRows.push({ label: `${l.code} ${cur.en} Track-Wall`, size: '6×1', mode: isLive ? 'Auto' : 'Fixed', rel: twRel });
+        allRows.push({ label: `${l.code} ${cur.en} Pillar Nameboard`, size: '1×2', mode: 'Auto', rel: `${lf}/pillar/${cur.slug}_${lf}.png` });
       }
-      $('urlRows').innerHTML = allRows.map(r => {
-        const full = `${base}/${r.rel}`;
+      $('urlRows').innerHTML = allRows.map((r, i) => {
+        const rawUrl = `${base}/${r.rel}`;
+        const out = formatCopyOutput(rawUrl, r.size);
+        const mCls = r.mode === 'Auto' ? 'badge-live' : 'badge-fixed';
         return `<tr>
           <td>${r.label}</td>
           <td><span class="badge">${r.size}</span></td>
-          <td class="code">${full}</td>
-          <td><button class="copy-btn" data-url="${full}">Copy URL</button></td>
+          <td><span class="badge ${mCls}">${r.mode}</span></td>
+          <td class="code">${out}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" data-row-pin="${i}">Pin</button>
+            <button class="btn btn-primary btn-sm" data-row-copy="${i}">Copy</button>
+          </td>
         </tr>`;
       }).join('');
-      $('urlRows').querySelectorAll('.copy-btn').forEach(btn => {
-        btn.addEventListener('click', () => copyText(btn.dataset.url));
+      $('urlRows').querySelectorAll('[data-row-copy]').forEach(b => {
+        b.addEventListener('click', () => {
+          const r = allRows[+b.dataset.rowCopy];
+          copyText(formatCopyOutput(`${base}/${r.rel}`, r.size));
+        });
       });
+      $('urlRows').querySelectorAll('[data-row-pin]').forEach(b => {
+        b.addEventListener('click', () => {
+          const r = allRows[+b.dataset.rowPin];
+          addPin(r.label, r.size, `${base}/${r.rel}`);
+        });
+      });
+    }
+
+    // ---- Tab 2: Explorer & Global Search ----
+    function renderRouteExplorer() {
+      const code = $('explorerLineSel').value;
+      const l = manifest.lines.find(x => x.code === code) || manifest.lines[0];
+      const base = getBaseUrl();
+      const lf = l.folder;
+      $('routeTitle').innerHTML = `<span class="dot" style="background:${l.color};vertical-align:middle;margin-right:8px;"></span>[${l.code}] ${l.name} · ${l.name_zh} (${l.stops.length} stops)`;
+      if (!l.stops.length) {
+        $('routeList').innerHTML = '<div class="note">No stops configured in the railway database for this line yet.</div>';
+        return;
+      }
+      $('routeList').innerHTML = l.stops.map((s, idx) => `
+        <div class="route-row">
+          <div class="route-left">
+            <span class="route-dot" style="background:${l.color}"></span>
+            <div class="route-names">
+              <strong>${idx+1}. ${s.en}</strong>
+              <span>${s.zh} · ${s.hira || ''}</span>
+              ${s.xchCount > 0 ? `<span class="badge">${s.xchCount} interchanges</span>` : ''}
+            </div>
+          </div>
+          <div class="route-actions">
+            <button class="btn btn-sm" data-ex-open="${l.code}|${idx}">Open in Builder</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/overhead/${lf}_To_${s.slug}.png|1×1">To</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/pillar/${s.slug}_${lf}.png|1×2">Pillar</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/live/${lf}_${s.slug}_TrackWall_Forward_R.png|6×1">Wall Fwd→</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/live/${lf}_${s.slug}_TrackWall_Backward_L.png|6×1">Wall ←Bwd</button>
+          </div>
+        </div>
+      `).join('');
+
+      $('routeList').querySelectorAll('[data-ex-copy]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [u, sz] = b.dataset.exCopy.split('|');
+          copyText(formatCopyOutput(u, sz));
+        });
+      });
+      $('routeList').querySelectorAll('[data-ex-open]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [lc, idx] = b.dataset.exOpen.split('|');
+          $('lineSel').value = lc;
+          populateLineSelectors();
+          $('stationSel').value = idx;
+          renderBuilder();
+          switchTab('builder');
+        });
+      });
+    }
+
+    function renderGlobalSearch() {
+      const q = ($('globalSearch').value || '').trim().toLowerCase();
+      if (!q) { $('searchResults').innerHTML = ''; return; }
+      const hits = [];
+      manifest.lines.forEach(l => {
+        l.stops.forEach((s, idx) => {
+          if (s.en.toLowerCase().includes(q) || (s.zh && s.zh.includes(q)) || (s.hira && s.hira.includes(q))) {
+            hits.push({ line: l, stop: s, idx });
+          }
+        });
+      });
+      if (!hits.length) {
+        $('searchResults').innerHTML = '<div class="note">No matching Allied Railways station found.</div>';
+        return;
+      }
+      $('searchResults').innerHTML = hits.slice(0, 24).map(h => `
+        <button class="btn btn-sm" style="margin:3px;" data-jump="${h.line.code}|${h.idx}">
+          <span class="dot" style="background:${h.line.color};width:10px;height:10px;"></span>
+          <strong>${h.line.code}</strong> ${h.stop.en} (${h.stop.zh})
+        </button>
+      `).join('');
+      $('searchResults').querySelectorAll('[data-jump]').forEach(b => {
+        b.addEventListener('click', () => {
+          const [lc, idx] = b.dataset.jump.split('|');
+          $('lineSel').value = lc;
+          populateLineSelectors();
+          $('stationSel').value = idx;
+          renderBuilder();
+          switchTab('builder');
+        });
+      });
+    }
+
+    // ---- Tab 3: SignPic Bulk Tools ----
+    function populateSpSelectors() {
+      const l = manifest.lines.find(x => x.code === $('spLineSel').value) || manifest.lines[0];
+      const stops = l.stops || [];
+      if (!stops.length) {
+        $('spOldDest').innerHTML = '<option value="">(No stops)</option>';
+        $('spNewDest').innerHTML = '<option value="">(No stops)</option>';
+      } else {
+        const html = stops.map((s, i) => `<option value="${s.slug}">${s.en} (${s.zh})</option>`).join('');
+        $('spOldDest').innerHTML = html;
+        $('spNewDest').innerHTML = html;
+        $('spOldDest').selectedIndex = 0;
+        $('spNewDest').selectedIndex = stops.length - 1;
+      }
+      updateSpCommands();
+    }
+
+    function updateSpCommands() {
+      const l = manifest.lines.find(x => x.code === $('spLineSel').value) || manifest.lines[0];
+      const base = getBaseUrl();
+      const lf = l.folder;
+      const oldS = $('spOldDest').value;
+      const newS = $('spNewDest').value;
+      const grp = ($('spGroup').value || 'ar_signs').trim();
+      $('spReplaceCmd').textContent = oldS && newS
+        ? `/signpic replaceall ${base}/${lf}/overhead/${lf}_To_${oldS}.png ${base}/${lf}/overhead/${lf}_To_${newS}.png`
+        : '(Select a line with stops)';
+      $('spRefreshCmd').textContent = `/signpic refresh ${grp}`;
+    }
+
+    // ---- Tab 4: Live Database Recheck & Hiragana/Pillar Editor ----
+    async function checkLiveDatabase() {
+      const sbUrl = ($('sbUrl').value || '').trim().replace(/\/$/, '');
+      const sbKey = ($('sbKey').value || '').trim();
+      if (!sbUrl || !sbKey) {
+        showToast('Enter Supabase URL and Anon Key first');
+        return;
+      }
+      localStorage.setItem('ar_sbUrl', sbUrl);
+      localStorage.setItem('ar_sbKey', sbKey);
+      $('diffOutput').innerHTML = '<div class="note">Querying live railway database...</div>';
+
+      try {
+        const hdr = { apikey: sbKey, Authorization: `Bearer ${sbKey}`, Accept: 'application/json' };
+        const fetchAll = async tbl => {
+          let rows = [], off = 0;
+          while (true) {
+            const r = await fetch(`${sbUrl}/rest/v1/${tbl}?select=*&order=id&offset=${off}&limit=1000`, { headers: hdr });
+            if (!r.ok) throw new Error(`${tbl} HTTP ${r.status}`);
+            const p = await r.json();
+            rows = rows.concat(p);
+            if (p.length < 1000) break;
+            off += 1000;
+          }
+          return rows;
+        };
+
+        const [companies, lines, stations, ls] = await Promise.all([
+          fetchAll('companies'), fetchAll('lines'), fetchAll('stations'), fetchAll('line_stations')
+        ]);
+
+        const arComp = companies.find(c => c.short_code === 'AR');
+        if (!arComp) throw new Error('AR company not found in database');
+        const stMap = Object.fromEntries(stations.map(s => [s.id, s]));
+        const liveArLines = lines.filter(l => l.company_id === arComp.id && l.line_code !== 'CO');
+        const localMap = Object.fromEntries(manifest.lines.map(l => [l.code, l]));
+
+        const diffs = [];
+        liveArLines.forEach(ll => {
+          const loc = localMap[ll.line_code];
+          const liveStops = ls.filter(r => r.line_id === ll.id).sort((a,b) => (a.sequence||0)-(b.sequence||0))
+            .map(r => stMap[r.station_id]).filter(Boolean);
+
+          if (!loc) {
+            diffs.push({ type: 'add', text: `New AR line: [${ll.line_code}] ${ll.name} (${ll.name_zh}) — ${liveStops.length} stops` });
+            return;
+          }
+          if ((loc.color||'').toUpperCase() !== (ll.colour_hex||'').toUpperCase()) {
+            diffs.push({ type: 'mod', text: `[${ll.line_code}] Color changed: ${loc.color} → ${ll.colour_hex}` });
+          }
+          if (loc.name !== ll.name || loc.name_zh !== ll.name_zh) {
+            diffs.push({ type: 'mod', text: `[${ll.line_code}] Line renamed: ${loc.name}/${loc.name_zh} → ${ll.name}/${ll.name_zh}` });
+          }
+          const locNames = loc.stops.map(s => s.en);
+          const liveNames = liveStops.map(s => s.name_en);
+          if (JSON.stringify(locNames) !== JSON.stringify(liveNames)) {
+            const added = liveNames.filter(n => !locNames.includes(n));
+            const removed = locNames.filter(n => !liveNames.includes(n));
+            let detail = `[${ll.line_code}] Stops updated (${locNames.length} → ${liveNames.length})`;
+            if (added.length) detail += ` | Added: ${added.join(', ')}`;
+            if (removed.length) detail += ` | Removed: ${removed.join(', ')}`;
+            if (!added.length && !removed.length) detail += ` | Stop order changed`;
+            diffs.push({ type: added.length ? 'add' : 'mod', text: detail });
+          }
+        });
+
+        if (diffs.length === 0) {
+          $('diffOutput').innerHTML = `<div class="callout"><strong>Up to date!</strong> Live database matches your CHLAR repository across all ${liveArLines.length} AR lines.</div>`;
+          $('copyRecheckPromptBtn').disabled = true;
+          lastDiffSummary = '';
+        } else {
+          $('diffOutput').innerHTML = `<div style="margin-bottom:8px;font-weight:700;">Found ${diffs.length} change(s) in the live database:</div>` +
+            diffs.map(d => `<div class="diff-item diff-${d.type}">${d.text}</div>`).join('');
+          lastDiffSummary = `Please re-sync CHLAR from the server database and push updated AR signage PNGs. Detected changes:\n` +
+            diffs.map(d => `- ${d.text}`).join('\n');
+          $('copyRecheckPromptBtn').disabled = false;
+        }
+      } catch (err) {
+        $('diffOutput').innerHTML = `<div class="diff-item diff-del">Database check failed: ${err.message}</div>`;
+      }
+    }
+
+    function renderStationEditor() {
+      const q = ($('editorSearch').value || '').trim().toLowerCase();
+      const unique = new Map();
+      manifest.lines.forEach(l => l.stops.forEach(s => { if (!unique.has(s.en)) unique.set(s.en, s); }));
+      const list = [...unique.values()].sort((a,b) => a.en.localeCompare(b.en))
+        .filter(s => !q || s.en.toLowerCase().includes(q) || (s.zh && s.zh.includes(q)));
+
+      $('editorRows').innerHTML = list.map(s => {
+        const hi = (editedHira[s.en] !== undefined ? editedHira[s.en] : (hiraData[s.en] || ''));
+        const bg = (editedStyles[s.en] !== undefined ? editedStyles[s.en] : (styleData[s.en]?.pillarBg || styleData._default?.pillarBg || '#545454'));
+        return `<tr>
+          <td><strong>${s.en}</strong> <span style="color:var(--muted)">${s.zh}</span></td>
+          <td><input data-ed-hira="${s.en}" value="${hi}" style="padding:5px 8px;" /></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="color" data-ed-col="${s.en}" value="${bg}" style="width:38px;height:30px;padding:2px;" />
+              <span class="code">${bg}</span>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      $('editorRows').querySelectorAll('[data-ed-hira]').forEach(inp => {
+        inp.addEventListener('input', () => { editedHira[inp.dataset.edHira] = inp.value; });
+      });
+      $('editorRows').querySelectorAll('[data-ed-col]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          editedStyles[inp.dataset.edCol] = inp.value.toUpperCase();
+          inp.nextElementSibling.textContent = inp.value.toUpperCase();
+        });
+      });
+    }
+
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
     }
 
     async function init() {
       loadSettings();
-      const res = await fetch('./data/manifest.json');
-      manifest = await res.json();
+      const [mRes, hRes, sRes] = await Promise.all([
+        fetch('./data/manifest.json'),
+        fetch('./data/hiragana.json').catch(() => null),
+        fetch('./data/station_styles.json').catch(() => null)
+      ]);
+      manifest = await mRes.json();
+      if (hRes && hRes.ok) hiraData = await hRes.json();
+      if (sRes && sRes.ok) styleData = await sRes.json();
 
-      $('lineSel').innerHTML = manifest.lines.map(l =>
+      $('stLines').textContent = manifest.lineCount;
+      $('stPngs').textContent = manifest.totalPngs.toLocaleString();
+      $('stDate').textContent = (manifest.generatedAt || '').slice(0, 10);
+
+      const lineOpts = manifest.lines.map(l =>
         `<option value="${l.code}">[${l.code}] ${l.name} — ${l.name_zh} (${l.stops.length} stops)</option>`
       ).join('');
-      // Default to A16 if present
-      if (manifest.lines.some(l => l.code === 'A16')) $('lineSel').value = 'A16';
+      $('lineSel').innerHTML = lineOpts;
+      $('explorerLineSel').innerHTML = lineOpts;
+      $('spLineSel').innerHTML = lineOpts;
+      if (manifest.lines.some(l => l.code === 'A16')) {
+        $('lineSel').value = 'A16';
+        $('explorerLineSel').value = 'A16';
+        $('spLineSel').value = 'A16';
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      $('modeLiveBtn').addEventListener('click', () => { linkMode = 'live'; updateModeButtons(); renderBuilder(); });
+      $('modeFixedBtn').addEventListener('click', () => { linkMode = 'fixed'; updateModeButtons(); renderBuilder(); });
 
       $('lineSel').addEventListener('change', populateLineSelectors);
-      $('stationSel').addEventListener('change', () => { updateNextOptions(); renderView(); });
-      ['platSel','dirSel','destSel','viaSel','nextSel','oldDestSel','newDestSel','ghUser','ghRepo','ghBranch','urlMode','groupInput']
-        .forEach(id => $(id).addEventListener('change', renderView));
-      ['ghUser','ghRepo','ghBranch','groupInput']
-        .forEach(id => $(id).addEventListener('input', renderView));
+      ['stationSel','platSel','travelDirSel','arrowDirSel','destSel','viaSel','ghUser','ghRepo','urlMode','copyFmt']
+        .forEach(id => $(id).addEventListener('change', () => { renderBuilder(); renderRouteExplorer(); updateSpCommands(); }));
+      ['ghUser','ghRepo'].forEach(id => $(id).addEventListener('input', () => { renderBuilder(); updateSpCommands(); }));
 
-      document.querySelectorAll('[data-copy]').forEach(btn => {
-        btn.addEventListener('click', () => copyText($(btn.dataset.copy).textContent));
+      $('copyAllOverheadBtn').addEventListener('click', () => copyText(currentOverheadUrls.join('\n'), `Copied all ${currentOverheadUrls.length} overhead links!`));
+      $('explorerLineSel').addEventListener('change', renderRouteExplorer);
+      $('globalSearch').addEventListener('input', renderGlobalSearch);
+
+      $('spLineSel').addEventListener('change', populateSpSelectors);
+      ['spOldDest','spNewDest','spGroup'].forEach(id => $(id).addEventListener('input', updateSpCommands));
+      document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText($(b.dataset.copy).textContent)));
+
+      $('clearPinsBtn').addEventListener('click', () => { pins = []; localStorage.setItem('ar_pins','[]'); renderPins(); });
+
+      $('checkDbBtn').addEventListener('click', checkLiveDatabase);
+      $('copyRecheckPromptBtn').addEventListener('click', () => copyText(lastDiffSummary, 'Copied update prompt for AI!'));
+      $('clearDbCredsBtn').addEventListener('click', () => {
+        localStorage.removeItem('ar_sbUrl'); localStorage.removeItem('ar_sbKey');
+        $('sbUrl').value = ''; $('sbKey').value = '';
+        showToast('Cleared saved credentials');
+      });
+
+      $('editorSearch').addEventListener('input', renderStationEditor);
+      $('dlHiraBtn').addEventListener('click', () => downloadJson({ ...hiraData, ...editedHira }, 'hiragana.json'));
+      $('dlStyleBtn').addEventListener('click', () => {
+        const merged = JSON.parse(JSON.stringify(styleData));
+        Object.entries(editedStyles).forEach(([k,v]) => { merged[k] = { pillarBg: v }; });
+        downloadJson(merged, 'station_styles.json');
+      });
+      $('copyEditPromptBtn').addEventListener('click', () => {
+        const lines = [];
+        Object.entries(editedHira).forEach(([k,v]) => lines.push(`- Hiragana for ${k}: ${v}`));
+        Object.entries(editedStyles).forEach(([k,v]) => lines.push(`- Pillar color for ${k}: ${v}`));
+        if (!lines.length) { showToast('No edits made yet'); return; }
+        copyText(`Please apply these Allied Railways signage updates, regenerate affected lines, and push to CHLAR:\n` + lines.join('\n'), 'Copied edits for AI!');
       });
 
       populateLineSelectors();
+      renderRouteExplorer();
+      populateSpSelectors();
+      renderPins();
+      renderStationEditor();
     }
 
     init().catch(err => {
       document.body.innerHTML = `<div style="padding:32px;color:#ff8a8a;font-family:sans-serif">
         <h2>Could not load data/manifest.json</h2>
-        <p>If opening locally from disk, serve this folder over HTTP or enable GitHub Pages on your repository.</p>
+        <p>Enable GitHub Pages on <code>bread0727/CHLAR</code> (Settings → Pages → Branch: main / root) or serve locally over HTTP.</p>
         <pre>${err}</pre>
       </div>`;
     });
