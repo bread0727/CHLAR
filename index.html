@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Allied Railways — PictureSign Signage Builder</title>
+  <style>
+    :root {
+      --bg: #15171c;
+      --panel: #1f222a;
+      --panel2: #282c36;
+      --border: #343947;
+      --text: #eef1f7;
+      --muted: #9aa3b2;
+      --accent: #587f59;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #1a1d24;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+    header .sub { color: var(--muted); font-size: 0.88rem; }
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .strip-wrap {
+      overflow-x: auto;
+      background: #111318;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .overhead-strip {
+      display: inline-flex;
+      align-items: stretch;
+      gap: 0;
+      min-height: 128px;
+    }
+    .overhead-strip .tile-btn {
+      position: relative;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      display: block;
+    }
+    .overhead-strip .tile-btn img {
+      display: block;
+      height: 128px;
+      width: auto;
+    }
+    .overhead-strip .tile-btn:hover::after {
+      content: "Copy URL";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      outline: 2px solid #fff;
+      outline-offset: -2px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+    .preview-img {
+      max-width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+      background: #111;
+    }
+    .url-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .url-table th, .url-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .url-table th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #2f3545;
+      color: #d6deed;
+      white-space: nowrap;
+    }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #b9e3ff;
+      word-break: break-all;
+    }
+    button.copy-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #2c3344;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    button.copy-btn:hover { background: #3b445b; }
+    .line-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1f7a4c;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .toast.show { opacity: 1; }
+    .cmd-box {
+      background: #111318;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .note { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>聯合鐵路 Allied Railways — PictureSign Signage Builder</h1>
+      <div class="sub">Pick any AR line, station, platform, destination, and direction to preview &amp; copy direct GitHub PNG URLs for PictureSign / SignPicServer.</div>
+    </div>
+    <div id="linePill" class="line-pill"></div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. GitHub URL Settings</h2>
+      <div class="grid">
+        <div>
+          <label for="ghUser">GitHub Username</label>
+          <input id="ghUser" value="bread0727" placeholder="bread0727" />
+        </div>
+        <div>
+          <label for="ghRepo">Repository Name</label>
+          <input id="ghRepo" value="CHLAR" placeholder="CHLAR" />
+        </div>
+        <div>
+          <label for="ghBranch">Branch</label>
+          <input id="ghBranch" value="main" />
+        </div>
+        <div>
+          <label for="urlMode">URL Format</label>
+          <select id="urlMode">
+            <option value="raw">GitHub Raw (raw.githubusercontent.com)</option>
+            <option value="pages">GitHub Pages (&lt;user&gt;.github.io/&lt;repo&gt;)</option>
+            <option value="local">Local Relative (./signs/...)</option>
+          </select>
+        </div>
+      </div>
+      <div class="note">Preview images load from local <code>./signs/...</code> automatically when hosted on GitHub Pages or opened locally; copied URLs use your selected GitHub URL format above.</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Select Line, Station &amp; Platform</h2>
+      <div class="grid">
+        <div>
+          <label for="lineSel">Allied Railway Line</label>
+          <select id="lineSel"></select>
+        </div>
+        <div>
+          <label for="stationSel">Current Station</label>
+          <select id="stationSel"></select>
+        </div>
+        <div>
+          <label for="platSel">Platform #</label>
+          <select id="platSel"></select>
+        </div>
+        <div>
+          <label for="dirSel">Direction (Chevrons &amp; Track-Wall)</label>
+          <select id="dirSel">
+            <option value="R">Right (&gt;&gt;&gt; / Pointing Right)</option>
+            <option value="L">Left (&lt;&lt;&lt; / Pointing Left)</option>
+          </select>
+        </div>
+        <div>
+          <label for="destSel">Destination (To / 往)</label>
+          <select id="destSel"></select>
+        </div>
+        <div>
+          <label for="viaSel">Via Station (Optional)</label>
+          <select id="viaSel"></select>
+        </div>
+        <div>
+          <label for="nextSel">Next Station</label>
+          <select id="nextSel"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>3. Platform Overhead Wayfinding — Modular 8×1 Strip</span>
+        <span class="badge">Click any tile to copy its PictureSign URL</span>
+      </h2>
+      <div class="strip-wrap">
+        <div id="overheadStrip" class="overhead-strip"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>
+          <span>4. Platform Track-Wall Next Station Board</span>
+          <span class="badge">6×1 blocks</span>
+        </h2>
+        <img id="twImg" class="preview-img" alt="Track-wall preview" />
+        <div class="cmd-box">
+          <span id="twUrl" class="code"></span>
+          <button class="copy-btn" data-copy="twUrl">Copy URL</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>
+          <span>5. Station Nameboard</span>
+          <span class="badge">1×2 blocks</span>
+        </h2>
+        <img id="pillarImg" class="preview-img" style="max-height: 280px; margin: 0 auto;" alt="Pillar preview" />
+        <div class="cmd-box">
+          <span id="pillarUrl" class="code" style="font-size:0.72rem;"></span>
+          <button class="copy-btn" data-copy="pillarUrl">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6. All PictureSign URLs for This Platform</h2>
+      <table class="url-table">
+        <thead>
+          <tr><th>Sign Tile</th><th>Size</th><th>Direct PictureSign URL</th><th></th></tr>
+        </thead>
+        <tbody id="urlRows"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>7. Easy Destination / Sign Replacement Helper (SignPicServer)</h2>
+      <div class="grid">
+        <div>
+          <label for="oldDestSel">Old Destination Tile (to replace)</label>
+          <select id="oldDestSel"></select>
+        </div>
+        <div>
+          <label for="newDestSel">New Destination Tile</label>
+          <select id="newDestSel"></select>
+        </div>
+        <div>
+          <label for="groupInput">SignPic Group Name (for refresh/setall)</label>
+          <input id="groupInput" value="ar_signs" placeholder="e.g. a16_origin_p11" />
+        </div>
+      </div>
+      <div class="cmd-box">
+        <span id="replaceCmd" class="code"></span>
+        <button class="copy-btn" data-copy="replaceCmd">Copy /signpic replaceall</button>
+      </div>
+      <div class="cmd-box">
+        <span id="refreshCmd" class="code"></span>
+        <button class="copy-btn" data-copy="refreshCmd">Copy /signpic refresh</button>
+      </div>
+      <div class="note">Because every destination is its own 1×1 modular tile, changing a line's terminus only needs one <code>/signpic replaceall &lt;old-url&gt; &lt;new-url&gt;</code> command across the server!</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <script>
+    let manifest = null;
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => showToast('Copied to clipboard!'));
+    }
+
+    function getBaseUrl() {
+      const mode = $('urlMode').value;
+      const user = ($('ghUser').value || 'bread0727').trim();
+      const repo = ($('ghRepo').value || 'CHLAR').trim();
+      const branch = ($('ghBranch').value || 'main').trim();
+      if (mode === 'local') return './signs';
+      if (mode === 'pages') return `https://${user}.github.io/${repo}/signs`;
+      return `https://raw.githubusercontent.com/${user}/${repo}/${branch}/signs`;
+    }
+
+    function saveSettings() {
+      localStorage.setItem('ar_ghUser', $('ghUser').value);
+      localStorage.setItem('ar_ghRepo', $('ghRepo').value);
+      localStorage.setItem('ar_ghBranch', $('ghBranch').value);
+      localStorage.setItem('ar_urlMode', $('urlMode').value);
+    }
+
+    function loadSettings() {
+      // Auto-detect GitHub Pages host if opened on *.github.io
+      if (location.hostname.endsWith('.github.io')) {
+        const u = location.hostname.replace('.github.io', '');
+        const r = (location.pathname.split('/').filter(Boolean)[0]) || 'CHLAR';
+        $('ghUser').value = localStorage.getItem('ar_ghUser') || u;
+        $('ghRepo').value = localStorage.getItem('ar_ghRepo') || r;
+        $('urlMode').value = localStorage.getItem('ar_urlMode') || 'pages';
+      } else {
+        $('ghUser').value = localStorage.getItem('ar_ghUser') || 'bread0727';
+        $('ghRepo').value = localStorage.getItem('ar_ghRepo') || 'CHLAR';
+        $('urlMode').value = localStorage.getItem('ar_urlMode') || 'raw';
+      }
+      $('ghBranch').value = localStorage.getItem('ar_ghBranch') || 'main';
+    }
+
+    function currentLine() {
+      return manifest.lines.find(l => l.code === $('lineSel').value) || manifest.lines[0];
+    }
+
+    function populateLineSelectors() {
+      const l = currentLine();
+      $('linePill').innerHTML = `<span class="dot" style="background:${l.color}"></span><strong>${l.code}</strong> ${l.name} · ${l.name_zh}`;
+
+      // Platforms
+      $('platSel').innerHTML = l.platforms.map(p => `<option value="${p}">Platform ${p}</option>`).join('');
+
+      // Stations
+      const stops = l.stops || [];
+      if (stops.length === 0) {
+        ['stationSel','destSel','viaSel','nextSel','oldDestSel','newDestSel'].forEach(id => {
+          $(id).innerHTML = '<option value="">(No stops in DB yet)</option>';
+        });
+        renderView();
+        return;
+      }
+
+      const optHtml = stops.map((s, i) => `<option value="${i}">${s.en} (${s.zh})</option>`).join('');
+      $('stationSel').innerHTML = optHtml;
+      $('destSel').innerHTML = optHtml;
+      $('oldDestSel').innerHTML = optHtml;
+      $('newDestSel').innerHTML = optHtml;
+      $('viaSel').innerHTML = `<option value="">(None — chevrons only)</option>` + optHtml;
+
+      $('stationSel').value = Math.min(1, stops.length - 1);
+      $('destSel').value = stops.length - 1;
+      $('oldDestSel').value = stops.length - 1;
+      $('newDestSel').value = 0;
+
+      updateNextOptions();
+      renderView();
+    }
+
+    function updateNextOptions() {
+      const l = currentLine();
+      const stops = l.stops || [];
+      if (stops.length === 0) return;
+      const idx = parseInt($('stationSel').value || '0', 10);
+      const opts = [];
+      if (idx + 1 < stops.length) opts.push({ val: `stop:${idx+1}`, label: `${stops[idx+1].en} (${stops[idx+1].zh}) [Next →]` });
+      if (idx - 1 >= 0) opts.push({ val: `stop:${idx-1}`, label: `${stops[idx-1].en} (${stops[idx-1].zh}) [Prev ←]` });
+      if (idx === 0 || idx === stops.length - 1) opts.push({ val: 'terminus', label: '(Terminus — no next station)' });
+      $('nextSel').innerHTML = opts.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+    }
+
+    function renderView() {
+      saveSettings();
+      const l = currentLine();
+      const base = getBaseUrl();
+      const localBase = './signs';
+      const lf = l.folder;
+      const p = $('platSel').value || '1';
+      const dir = $('dirSel').value || 'R';
+      const stops = l.stops || [];
+
+      const headerRel = `${lf}/overhead/${lf}_P${p}.png`;
+      const blankRel  = `${lf}/overhead/Blank_${lf}.png`;
+      const nsRel     = `${lf}/overhead/${lf}_NS.png`;
+
+      const tiles = [{ label: `Platform ${p} Header`, size: '2×1', rel: headerRel }];
+
+      if (stops.length > 0) {
+        const curIdx  = parseInt($('stationSel').value || '0', 10);
+        const destIdx = parseInt($('destSel').value || '0', 10);
+        const viaVal  = $('viaSel').value;
+        const nextVal = $('nextSel').value || '';
+
+        const cur  = stops[curIdx];
+        const dest = stops[destIdx];
+        const via  = viaVal !== '' ? stops[parseInt(viaVal, 10)] : null;
+        const next = nextVal.startsWith('stop:') ? stops[parseInt(nextVal.split(':')[1], 10)] : null;
+
+        tiles.push({ label: `To ${dest.en}`, size: '1×1', rel: `${lf}/overhead/${lf}_To_${dest.slug}.png` });
+        tiles.push({
+          label: via ? `Via ${via.en} (${dir})` : `Direction Chevrons (${dir})`,
+          size: '1×1',
+          rel: via ? `${lf}/overhead/${lf}_Via_${dir}_${via.slug}.png` : `${lf}/overhead/${lf}_Via_${dir}.png`
+        });
+        if (next) {
+          tiles.push({ label: 'Next Station Label', size: '1×1', rel: nsRel });
+          tiles.push({ label: `Next: ${next.en}`, size: '1×1', rel: `${lf}/overhead/${lf}_NS_${next.slug}.png` });
+          tiles.push({ label: `Interchanges at ${next.en}`, size: '2×1', rel: `${lf}/overhead/${lf}_Interchange_${next.slug}.png` });
+        } else {
+          tiles.push({ label: 'Blank Spacer', size: '1×1', rel: blankRel });
+        }
+
+        // Track-wall 6x1
+        const twRel = next
+          ? `${lf}/trackwall/${lf}_${cur.slug}_to_${next.slug}_${dir}.png`
+          : `${lf}/trackwall/${lf}_${cur.slug}_Terminus_${dir}.png`;
+        $('twImg').src = `${localBase}/${twRel}`;
+        $('twUrl').textContent = `${base}/${twRel}`;
+
+        // Pillar 1x2
+        const piRel = `${lf}/pillar/${cur.slug}_${lf}.png`;
+        $('pillarImg').src = `${localBase}/${piRel}`;
+        $('pillarUrl').textContent = `${base}/${piRel}`;
+
+        // Replacement helper
+        const oldD = stops[parseInt($('oldDestSel').value || '0', 10)];
+        const newD = stops[parseInt($('newDestSel').value || '0', 10)];
+        const grp  = ($('groupInput').value || 'ar_signs').trim();
+        $('replaceCmd').textContent = `/signpic replaceall ${base}/${lf}/overhead/${lf}_To_${oldD.slug}.png ${base}/${lf}/overhead/${lf}_To_${newD.slug}.png`;
+        $('refreshCmd').textContent = `/signpic refresh ${grp}`;
+      } else {
+        tiles.push({ label: `Direction Chevrons (${dir})`, size: '1×1', rel: `${lf}/overhead/${lf}_Via_${dir}.png` });
+        tiles.push({ label: 'Next Station Label', size: '1×1', rel: nsRel });
+        tiles.push({ label: 'Blank Spacer', size: '1×1', rel: blankRel });
+        $('twImg').src = ''; $('twUrl').textContent = '(Add stops to ar_network.json first)';
+        $('pillarImg').src = ''; $('pillarUrl').textContent = '(No stops yet)';
+      }
+
+      // Render overhead strip
+      $('overheadStrip').innerHTML = tiles.map(t => `
+        <button class="tile-btn" title="Click to copy URL: ${base}/${t.rel}" data-url="${base}/${t.rel}">
+          <img src="${localBase}/${t.rel}" alt="${t.label}" />
+        </button>
+      `).join('');
+      $('overheadStrip').querySelectorAll('.tile-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.url));
+      });
+
+      // Render URL table (including Track-wall, Pillar, and Blank tile)
+      const allRows = [...tiles, { label: 'Blank Spacer', size: '1×1', rel: blankRel }];
+      if (stops.length > 0) {
+        allRows.push({ label: 'Platform Track-Wall Board', size: '6×1', rel: $('twUrl').textContent.replace(base + '/', '') });
+        allRows.push({ label: 'Station Pillar Nameboard', size: '1×2', rel: $('pillarUrl').textContent.replace(base + '/', '') });
+      }
+      $('urlRows').innerHTML = allRows.map(r => {
+        const full = `${base}/${r.rel}`;
+        return `<tr>
+          <td>${r.label}</td>
+          <td><span class="badge">${r.size}</span></td>
+          <td class="code">${full}</td>
+          <td><button class="copy-btn" data-url="${full}">Copy URL</button></td>
+        </tr>`;
+      }).join('');
+      $('urlRows').querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.url));
+      });
+    }
+
+    async function init() {
+      loadSettings();
+      const res = await fetch('./data/manifest.json');
+      manifest = await res.json();
+
+      $('lineSel').innerHTML = manifest.lines.map(l =>
+        `<option value="${l.code}">[${l.code}] ${l.name} — ${l.name_zh} (${l.stops.length} stops)</option>`
+      ).join('');
+      // Default to A16 if present
+      if (manifest.lines.some(l => l.code === 'A16')) $('lineSel').value = 'A16';
+
+      $('lineSel').addEventListener('change', populateLineSelectors);
+      $('stationSel').addEventListener('change', () => { updateNextOptions(); renderView(); });
+      ['platSel','dirSel','destSel','viaSel','nextSel','oldDestSel','newDestSel','ghUser','ghRepo','ghBranch','urlMode','groupInput']
+        .forEach(id => $(id).addEventListener('change', renderView));
+      ['ghUser','ghRepo','ghBranch','groupInput']
+        .forEach(id => $(id).addEventListener('input', renderView));
+
+      document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => copyText($(btn.dataset.copy).textContent));
+      });
+
+      populateLineSelectors();
+    }
+
+    init().catch(err => {
+      document.body.innerHTML = `<div style="padding:32px;color:#ff8a8a;font-family:sans-serif">
+        <h2>Could not load data/manifest.json</h2>
+        <p>If opening locally from disk, serve this folder over HTTP or enable GitHub Pages on your repository.</p>
+        <pre>${err}</pre>
+      </div>`;
+    });
+  </script>
+</body>
+</html>
