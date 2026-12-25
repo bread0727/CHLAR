@@ -1,0 +1,3 @@
+{
+  "_comment": "Optional out-of-station / walking-passage connecting stations. Example: \"Upper Plains\": [\"Upper Plains Tsz Tong Wai\"]. Leave empty to show only same-station connecting lines."
+}

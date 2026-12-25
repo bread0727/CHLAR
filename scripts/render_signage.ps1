@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$DataDir = 'c:\Users\user\Desktop\Project\data',
   [string]$OutDir  = 'c:\Users\user\Desktop\Project\signs',
   [string[]]$Lines = @(),
@@ -31,8 +31,32 @@ function Get-BadgeText([string]$company, [string]$lineCode) {
   return $lineCode
 }
 
+function Get-LineSortKey([string]$company, [string]$lineCode) {
+  # Exact Bread ordering: AR (A1..A52, alpha, beta, delta) -> KCR -> ISR/O (O*, eta*) -> UR (U*) -> CR -> RC
+  $compRank = switch ($company) {
+    'AR'  { 1 }
+    'KCR' { 2 }
+    'ISR' { 3 }
+    'O'   { 3 }
+    'UR'  { 4 }
+    'CR'  { 5 }
+    'RC'  { 6 }
+    default { 9 }
+  }
+  $subRank = 5
+  $num = 999
+  $suf = ''
+  if ($lineCode -match '^A(\d+)(.*)$')       { $subRank = 1; $num = [int]$matches[1]; $suf = $matches[2] }
+  elseif ($lineCode -match '^α(\d+)(.*)$')   { $subRank = 2; $num = [int]$matches[1]; $suf = $matches[2] }
+  elseif ($lineCode -match '^β(\d+)(.*)$')   { $subRank = 3; $num = [int]$matches[1]; $suf = $matches[2] }
+  elseif ($lineCode -match '^δ(\d+)(.*)$')   { $subRank = 4; $num = [int]$matches[1]; $suf = $matches[2] }
+  elseif ($lineCode -match '^([A-Za-z]+)(\d+)(.*)$') { $subRank = 1; $num = [int]$matches[2]; $suf = $matches[3] }
+  elseif ($lineCode -match '^η-?(\d+)(.*)$') { $subRank = 2; $num = [int]$matches[1]; $suf = $matches[2] }
+  return ('{0}-{1}-{2:D4}-{3}' -f $compRank, $subRank, $num, $suf)
+}
+
 function Sanitize-FileName([string]$s) {
-  $clean = $s -replace 'α','Alpha' -replace 'β','Beta' -replace 'δ','Delta'
+  $clean = $s -replace 'α','Alpha' -replace 'β','Beta' -replace 'δ','Delta' -replace 'η','Eta'
   $clean = $clean -replace '[^A-Za-z0-9\-_]', ''
   return $clean
 }
@@ -56,7 +80,7 @@ function New-Canvas([int]$tilesW, [int]$tilesH, [int]$scale) {
   return @{ Bmp = $bmp; G = $g; W = $w; H = $h }
 }
 
-function New-FitFont($g, [string]$text, [string]$family, [float]$maxPx, [float]$maxWidth, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular, [float]$minPx = 10) {
+function New-FitFont($g, [string]$text, [string]$family, [float]$maxPx, [float]$maxWidth, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular, [float]$minPx = 9) {
   $px = $maxPx
   $sf = [System.Drawing.StringFormat]::GenericTypographic
   while ($px -gt $minPx) {
@@ -69,14 +93,12 @@ function New-FitFont($g, [string]$text, [string]$family, [float]$maxPx, [float]$
   return New-Object System.Drawing.Font($family, $minPx, $style, [System.Drawing.GraphicsUnit]::Pixel)
 }
 
-# Compute exact ascent in pixels for true baseline alignment across different fonts/sizes
 function Get-AscentPx([System.Drawing.Font]$font) {
   $ff = $font.FontFamily
   $style = $font.Style
   return $font.Size * ($ff.GetCellAscent($style) / [double]$ff.GetEmHeight($style))
 }
 
-# Draw text aligned on an exact typographic baseline yBase
 function Draw-BaselineText($g, [string]$text, [System.Drawing.Font]$font, [System.Drawing.Brush]$brush, [float]$x, [float]$yBase, [System.Drawing.StringAlignment]$align = [System.Drawing.StringAlignment]::Near) {
   $asc = Get-AscentPx $font
   $sf = New-SF $align ([System.Drawing.StringAlignment]::Near)
@@ -84,8 +106,6 @@ function Draw-BaselineText($g, [string]$text, [System.Drawing.Font]$font, [Syste
   $sf.Dispose()
 }
 
-# Optically center text using its ACTUAL rendered glyph ink bounding box (GraphicsPath.GetBounds)!
-# Fits both maxW and maxH so digits, Greek alpha/beta (with descender), and platform numbers sit DEAD-CENTER.
 function Draw-InkCentered($g, [string]$text, [string]$family, [float]$cx, [float]$cy, [float]$maxEmPx, [float]$maxW, [float]$maxH, [System.Drawing.Color]$color, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular) {
   $ff = New-Object System.Drawing.FontFamily $family
   $sf = New-SF ([System.Drawing.StringAlignment]::Near) ([System.Drawing.StringAlignment]::Near)
@@ -93,7 +113,7 @@ function Draw-InkCentered($g, [string]$text, [string]$family, [float]$cx, [float
   $chosenPath = $null
   $chosenBounds = [System.Drawing.RectangleF]::Empty
 
-  while ($em -ge 8.0) {
+  while ($em -ge 7.0) {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
     $path.AddString($text, $ff, [int]$style, [float]$em, (New-Object System.Drawing.PointF 0, 0), $sf)
     $b = $path.GetBounds()
@@ -107,7 +127,7 @@ function Draw-InkCentered($g, [string]$text, [string]$family, [float]$cx, [float
   }
   if (-not $chosenPath) {
     $chosenPath = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $chosenPath.AddString($text, $ff, [int]$style, [float]8.0, (New-Object System.Drawing.PointF 0, 0), $sf)
+    $chosenPath.AddString($text, $ff, [int]$style, [float]7.0, (New-Object System.Drawing.PointF 0, 0), $sf)
     $chosenBounds = $chosenPath.GetBounds()
   }
 
@@ -134,12 +154,11 @@ function Draw-LineBadge($g, [float]$cx, [float]$cy, [float]$diameter, [string]$b
   $brush.Dispose()
 
   $fg = Get-ContrastColor $fillColor
-  $isGreek = ($badgeText -match '[αβδ]')
+  $isGreek = ($badgeText -match '[αβδη]')
   $fontFamily = if ($isGreek) { 'Noto Sans' } else { 'Bahnschrift SemiCondensed' }
   $maxEm = if ($badgeText.Length -le 2) { $diameter * 0.72 } elseif ($badgeText.Length -eq 3) { $diameter * 0.56 } else { $diameter * 0.44 }
-  # Keep ink comfortably inside circle (even for descenders like beta!)
-  $maxW = $diameter * 0.72
-  $maxH = if ($badgeText -match 'β') { $diameter * 0.62 } else { $diameter * 0.56 }
+  $maxW = $diameter * 0.74
+  $maxH = if ($badgeText -match '[βη]') { $diameter * 0.62 } else { $diameter * 0.56 }
   Draw-InkCentered $g $badgeText $fontFamily $cx $cy $maxEm $maxW $maxH $fg
 }
 
@@ -169,12 +188,6 @@ function Draw-MixedLineBaseline($g, [float]$yBase, [float]$totalW, [string]$pref
     $px -= 1.0
   }
 }
-
-# ---- Shared Overhead Row Baselines (identical across NS label + NS station + To tile!) ----
-# At 1x (128px height, top bar = 6px, usable dark panel = y 6..128):
-#   EN baseline = 43.5
-#   ZH baseline = 78.5
-#   JA baseline = 104.5
 
 # ---- Sign Renderers ----
 
@@ -208,12 +221,10 @@ function Render-PlatformHeader($line, [string]$platNum, [string]$outFile, [int]$
   Draw-BaselineText $g $line.name_zh $fZh ([System.Drawing.Brushes]::White) (58 * $S) (110 * $S) ([System.Drawing.StringAlignment]::Center)
   $fZh.Dispose()
 
-  # Center divider: y=19..117 -> midpoint y=68
   $bDiv = New-Object System.Drawing.SolidBrush (Parse-HexColor '#B8B8B8')
   $g.FillRectangle($bDiv, (126.5 * $S), (19 * $S), (2.5 * $S), (98 * $S))
   $bDiv.Dispose()
 
-  # Optically center the platform number DEAD-CENTER against divider (cy = 68*S)!
   Draw-InkCentered $g $platNum 'Bahnschrift SemiCondensed' (192 * $S) (68 * $S) (106 * $S) (104 * $S) (74 * $S) ([System.Drawing.Color]::White)
 
   $g.Dispose()
@@ -291,7 +302,7 @@ function Render-ViaTile($line, [string]$dir, [string]$en, [string]$zh, [string]$
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# 1e. [Line]_NS (1x1) "Next Station :" Label — EXACT same baselines as Render-NSStationTile!
+# 1e. [Line]_NS (1x1)
 function Render-NSLabelTile($line, [string]$outFile, [int]$S) {
   $cv = New-Canvas 1 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -313,7 +324,7 @@ function Render-NSLabelTile($line, [string]$outFile, [int]$S) {
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# 1f. [Line]_NS_[Next] (1x1) — EXACT same baselines as Render-NSLabelTile!
+# 1f. [Line]_NS_[Next] (1x1)
 function Render-NSStationTile($line, [string]$en, [string]$zh, [string]$hira, [string]$outFile, [int]$S) {
   $cv = New-Canvas 1 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -340,8 +351,47 @@ function Render-NSStationTile($line, [string]$en, [string]$zh, [string]$hira, [s
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# 1g. [Line]_Interchange_[Station] (2x1)
-function Render-InterchangeTile($line, $interchanges, [string]$outFile, [int]$S) {
+# Helper to build full interchange list (including current line when station has >=1 other line, naturally sorted!)
+function Get-StationBadges($line, $interchanges) {
+  $others = @($interchanges | Where-Object { $_.line_code -ne 'CO' })
+  if ($others.Count -eq 0) { return @() }
+
+  $all = @()
+  $seen = @{}
+  # Include current line itself (matches Bread's demos #1058, #1201, #1217, #386, #1073!)
+  $selfKey = "AR:$($line.line_code)"
+  $seen[$selfKey] = $true
+  $all += [PSCustomObject]@{
+    company    = 'AR'
+    line_code  = $line.line_code
+    badge      = (Get-BadgeText 'AR' $line.line_code)
+    name       = $line.name
+    name_zh    = $line.name_zh
+    colour_hex = $line.colour_hex
+    sortKey    = (Get-LineSortKey 'AR' $line.line_code)
+  }
+  foreach ($ic in $others) {
+    $k = "$($ic.company):$($ic.line_code)"
+    if (-not $seen.ContainsKey($k)) {
+      $seen[$k] = $true
+      $all += [PSCustomObject]@{
+        company    = $ic.company
+        line_code  = $ic.line_code
+        badge      = (Get-BadgeText $ic.company $ic.line_code)
+        name       = $ic.name
+        name_zh    = $ic.name_zh
+        colour_hex = $ic.colour_hex
+        sortKey    = (Get-LineSortKey $ic.company $ic.line_code)
+      }
+    }
+  }
+  return @($all | Sort-Object sortKey)
+}
+
+# 1g. [Line]_Interchange_[Station] (2x1) — Redesigned!
+# - Includes current line + ALL connecting lines in 2 rows (<=12), 3 rows (13..18), or 4 rows (19..32)
+# - Supports optional Connecting Stations banner (out-of-station walking transfer) cleanly at the bottom!
+function Render-InterchangeTile($line, $badges, $connStations, [string]$outFile, [int]$S) {
   $cv = New-Canvas 2 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
   $g.Clear((Parse-HexColor '#545454'))
@@ -349,25 +399,72 @@ function Render-InterchangeTile($line, $interchanges, [string]$outFile, [int]$S)
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
   $bAcc.Dispose()
 
-  # Exclude CO (integrated corridor of A2/U2/α2/U2X/δ2)
-  $filtered = @($interchanges | Where-Object { $_.line_code -ne 'CO' })
-  $order = @{ 'AR'=1; 'KCR'=2; 'UR'=3; 'ISR'=4; 'O'=5; 'CR'=6; 'RC'=7 }
-  $sorted = @($filtered | Sort-Object @{Expression={ if ($order.ContainsKey($_.company)) { $order[$_.company] } else { 9 } }}, @{Expression={ $_.line_code }})
-  $maxShow = [Math]::Min($sorted.Count, 12)
-  $diam = 37.0 * $S
-  $gapX = 5.0 * $S
-  $gapY = 6.0 * $S
-  $startX = 6.0 * $S
-  $startY = 12.0 * $S
+  $connArr = @($connStations | Where-Object { $_ -ne $null })
+  $hasConn = ($connArr.Count -gt 0)
+  $n = $badges.Count
 
-  for ($i = 0; $i -lt $maxShow; $i++) {
-    $ic = $sorted[$i]
-    $col = $i % 6
-    $row = [Math]::Floor($i / 6)
-    $cx = $startX + $col * ($diam + $gapX) + ($diam / 2.0)
-    $cy = $startY + $row * ($diam + $gapY) + ($diam / 2.0)
-    $bt = Get-BadgeText $ic.company $ic.line_code
-    Draw-LineBadge $g $cx $cy $diam $bt (Parse-HexColor $ic.colour_hex)
+  # Usable vertical space for main badges (reserve 26px at bottom if Connecting Station banner is present)
+  $availH = if ($hasConn) { 92.0 } else { 116.0 }
+  $startYBase = 10.0
+
+  if ($n -gt 0) {
+    if ($n -le 12 -and -not $hasConn) {
+      $cols = 6; $diam = 37.0; $gapX = 4.6; $gapY = 6.0; $startX = 5.5; $startY = 12.0
+    } elseif ($n -le 12 -and $hasConn) {
+      $cols = 6; $diam = 36.0; $gapX = 5.0; $gapY = 5.0; $startX = 7.0; $startY = 11.0
+    } elseif ($n -le 18 -and -not $hasConn) {
+      # 3 rows x 6 cols — exact match to Bread's UpperPlains demo (#1201)!
+      $cols = 6; $diam = 35.0; $gapX = 5.8; $gapY = 3.5; $startX = 8.5; $startY = 10.0
+    } elseif ($n -le 18 -and $hasConn) {
+      $cols = 7; $diam = 29.0; $gapX = 5.5; $gapY = 3.5; $startX = 10.0; $startY = 10.0
+    } else {
+      # Mega-hub (e.g. Citadelux, 31 lines): 8 cols x 4 rows fits up to 32 cleanly!
+      $cols = 8; $diam = if ($hasConn) { 21.5 } else { 26.5 }
+      $gapX = (244.0 - ($cols * $diam)) / ($cols - 1)
+      $gapY = if ($hasConn) { 2.5 } else { 3.2 }
+      $startX = 6.0; $startY = 9.5
+    }
+
+    $maxShow = [Math]::Min($n, ($cols * 4))
+    for ($i = 0; $i -lt $maxShow; $i++) {
+      $ic = $badges[$i]
+      $col = $i % $cols
+      $row = [Math]::Floor($i / $cols)
+      $cx = ($startX + $col * ($diam + $gapX) + ($diam / 2.0)) * $S
+      $cy = ($startY + $row * ($diam + $gapY) + ($diam / 2.0)) * $S
+      Draw-LineBadge $g $cx $cy ($diam * $S) $ic.badge (Parse-HexColor $ic.colour_hex)
+    }
+  }
+
+  # Optional Connecting Station strip (walking transfer to an adjacent differently-named station)
+  if ($hasConn) {
+    $barY = 99.0 * $S
+    $bStrip = New-Object System.Drawing.SolidBrush (Parse-HexColor '#3E3E3E')
+    $g.FillRectangle($bStrip, 0, $barY, $cv.W, (29.0 * $S))
+    $bStrip.Dispose()
+    $bSep = New-Object System.Drawing.SolidBrush (Parse-HexColor '#7A7A7A')
+    $g.FillRectangle($bSep, 0, $barY, $cv.W, (1.2 * $S))
+    $bSep.Dispose()
+
+    $cs = $connArr[0]
+    $labelTxt = "⇄ $($cs.zh) $($cs.en)"
+    $fConn = New-FitFont $g $labelTxt 'Noto Sans TC' (11.5 * $S) (165 * $S)
+    Draw-BaselineText $g $labelTxt $fConn ([System.Drawing.Brushes]::White) (8 * $S) (117 * $S) ([System.Drawing.StringAlignment]::Near)
+    $fConn.Dispose()
+
+    # Draw up to 4 mini line badges for the connecting station on the right of the strip
+    if ($cs.lines -and $cs.lines.Count -gt 0) {
+      $cMax = [Math]::Min($cs.lines.Count, 4)
+      $cd = 18.0
+      $cGap = 3.0
+      $rx = 250.0 - ($cMax * $cd + ($cMax - 1) * $cGap)
+      for ($ci = 0; $ci -lt $cMax; $ci++) {
+        $cl = $cs.lines[$ci]
+        $cx = ($rx + $ci * ($cd + $cGap) + $cd / 2.0) * $S
+        $cy = 113.5 * $S
+        Draw-LineBadge $g $cx $cy ($cd * $S) $cl.badge (Parse-HexColor $cl.colour_hex)
+      }
+    }
   }
 
   $g.Dispose()
@@ -447,6 +544,10 @@ function Render-StationPillar($line, [string]$en, [string]$zh, [string]$hira, [s
 }
 
 # 3. [Station]_P[N] (6x1 Platform Track-Wall Next Station Chevron Sign)
+# EXACT match to Bread's in-game LukShui_P1 (L) and Origin_P11 (R):
+# - Line badge + line names ALWAYS stay on the LEFT white panel!
+# - R: chevron points right (>); Current Station on left (left-aligned), Next Station on right (left-aligned).
+# - L: chevron points left (<); Next Station on left near tip (left-aligned), Current Station on right near notch (right-aligned).
 function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$curHira, [string]$nextEn, [string]$nextZh, [string]$nextHira, [string]$dir, [string]$outFile, [int]$S) {
   $cv = New-Canvas 6 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -459,6 +560,15 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
   $bWht  = [System.Drawing.Brushes]::White
 
   $badge = Get-BadgeText 'AR' $line.line_code
+
+  # Left white panel: ALWAYS on the left (matching both Origin_P11 and LukShui_P1!)
+  Draw-LineBadge $g (68 * $S) (38 * $S) (52 * $S) $badge $acc
+  $fLEn = New-FitFont $g $line.name 'Noto Sans' (11.5 * $S) (124 * $S)
+  Draw-BaselineText $g $line.name $fLEn $bBlk (68 * $S) (82 * $S) ([System.Drawing.StringAlignment]::Center)
+  $fLEn.Dispose()
+  $fLZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (20 * $S) (124 * $S)
+  Draw-BaselineText $g $line.name_zh $fLZh $bBlk (68 * $S) (109 * $S) ([System.Drawing.StringAlignment]::Center)
+  $fLZh.Dispose()
 
   if ($dir -eq 'R') {
     $chev = @(
@@ -478,14 +588,7 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
     $g.FillPolygon($bDark, $chev)
     $g.FillPolygon($bAcc, $topBar)
 
-    Draw-LineBadge $g (68 * $S) (38 * $S) (52 * $S) $badge $acc
-    $fLEn = New-FitFont $g $line.name 'Noto Sans' (11.5 * $S) (124 * $S)
-    Draw-BaselineText $g $line.name $fLEn $bBlk (68 * $S) (82 * $S) ([System.Drawing.StringAlignment]::Center)
-    $fLEn.Dispose()
-    $fLZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (20 * $S) (124 * $S)
-    Draw-BaselineText $g $line.name_zh $fLZh $bBlk (68 * $S) (109 * $S) ([System.Drawing.StringAlignment]::Center)
-    $fLZh.Dispose()
-
+    # Current station (left inside chevron, left-aligned)
     if ($curHira) {
       $fCH = New-FitFont $g $curHira 'Noto Sans JP' (14 * $S) (240 * $S)
       Draw-BaselineText $g $curHira $fCH $bWht (198 * $S) (36 * $S) ([System.Drawing.StringAlignment]::Near)
@@ -498,6 +601,7 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
     Draw-BaselineText $g $curEn $fCE $bWht (198 * $S) (110 * $S) ([System.Drawing.StringAlignment]::Near)
     $fCE.Dispose()
 
+    # Next station (right inside chevron, left-aligned)
     if ($nextEn) {
       if ($nextHira) {
         $fNH = New-FitFont $g $nextHira 'Noto Sans JP' (10.5 * $S) (128 * $S)
@@ -512,6 +616,7 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
       $fNE.Dispose()
     }
   } else {
+    # Left-pointing chevron (<) with line badge STILL ON LEFT — EXACT match to LukShui_P1 (Attachment 1)!
     $chev = @(
       (New-Object System.Drawing.PointF (189*$S), 0),
       (New-Object System.Drawing.PointF (643*$S), 0),
@@ -529,38 +634,32 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
     $g.FillPolygon($bDark, $chev)
     $g.FillPolygon($bAcc, $topBar)
 
-    Draw-LineBadge $g (700 * $S) (38 * $S) (52 * $S) $badge $acc
-    $fLEn = New-FitFont $g $line.name 'Noto Sans' (11.5 * $S) (124 * $S)
-    Draw-BaselineText $g $line.name $fLEn $bBlk (700 * $S) (82 * $S) ([System.Drawing.StringAlignment]::Center)
-    $fLEn.Dispose()
-    $fLZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (20 * $S) (124 * $S)
-    Draw-BaselineText $g $line.name_zh $fLZh $bBlk (700 * $S) (109 * $S) ([System.Drawing.StringAlignment]::Center)
-    $fLZh.Dispose()
-
+    # Next station on LEFT near arrow tip, LEFT-ALIGNED (matching れんせき / 聯夕 / Allied Twilight!)
     if ($nextEn) {
       if ($nextHira) {
-        $fNH = New-FitFont $g $nextHira 'Noto Sans JP' (10.5 * $S) (136 * $S)
-        Draw-BaselineText $g $nextHira $fNH $bWht (186 * $S) (47 * $S) ([System.Drawing.StringAlignment]::Near)
+        $fNH = New-FitFont $g $nextHira 'Noto Sans JP' (10.5 * $S) (145 * $S)
+        Draw-BaselineText $g $nextHira $fNH $bWht (166 * $S) (47 * $S) ([System.Drawing.StringAlignment]::Near)
         $fNH.Dispose()
       }
-      $fNZ = New-FitFont $g $nextZh 'Noto Sans TC' (21 * $S) (136 * $S)
-      Draw-BaselineText $g $nextZh $fNZ $bWht (185 * $S) (73 * $S) ([System.Drawing.StringAlignment]::Near)
+      $fNZ = New-FitFont $g $nextZh 'Noto Sans TC' (21 * $S) (145 * $S)
+      Draw-BaselineText $g $nextZh $fNZ $bWht (165 * $S) (73 * $S) ([System.Drawing.StringAlignment]::Near)
       $fNZ.Dispose()
-      $fNE = New-FitFont $g $nextEn 'Noto Sans' (13.5 * $S) (136 * $S)
-      Draw-BaselineText $g $nextEn $fNE $bWht (186 * $S) (95 * $S) ([System.Drawing.StringAlignment]::Near)
+      $fNE = New-FitFont $g $nextEn 'Noto Sans' (13.5 * $S) (145 * $S)
+      Draw-BaselineText $g $nextEn $fNE $bWht (166 * $S) (95 * $S) ([System.Drawing.StringAlignment]::Near)
       $fNE.Dispose()
     }
 
+    # Current station on RIGHT near notch, RIGHT-ALIGNED (matching しかほ / 鹿穗 / Luk Shui!)
     if ($curHira) {
-      $fCH = New-FitFont $g $curHira 'Noto Sans JP' (14 * $S) (190 * $S)
-      Draw-BaselineText $g $curHira $fCH $bWht (378 * $S) (36 * $S) ([System.Drawing.StringAlignment]::Near)
+      $fCH = New-FitFont $g $curHira 'Noto Sans JP' (14 * $S) (240 * $S)
+      Draw-BaselineText $g $curHira $fCH $bWht (570 * $S) (36 * $S) ([System.Drawing.StringAlignment]::Far)
       $fCH.Dispose()
     }
-    $fCZ = New-FitFont $g $curZh 'Noto Sans TC' (36 * $S) (190 * $S)
-    Draw-BaselineText $g $curZh $fCZ $bWht (376 * $S) (78 * $S) ([System.Drawing.StringAlignment]::Near)
+    $fCZ = New-FitFont $g $curZh 'Noto Sans TC' (36 * $S) (255 * $S)
+    Draw-BaselineText $g $curZh $fCZ $bWht (572 * $S) (78 * $S) ([System.Drawing.StringAlignment]::Far)
     $fCZ.Dispose()
-    $fCE = New-FitFont $g $curEn 'Noto Sans' (22 * $S) (190 * $S)
-    Draw-BaselineText $g $curEn $fCE $bWht (378 * $S) (110 * $S) ([System.Drawing.StringAlignment]::Near)
+    $fCE = New-FitFont $g $curEn 'Noto Sans' (22 * $S) (255 * $S)
+    Draw-BaselineText $g $curEn $fCE $bWht (570 * $S) (110 * $S) ([System.Drawing.StringAlignment]::Far)
     $fCE.Dispose()
   }
 
@@ -569,9 +668,34 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
 }
 
 # ---- Load Data ----
-$network = Get-Content (Join-Path $DataDir 'ar_network.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$hiraRaw = Get-Content (Join-Path $DataDir 'hiragana.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$network  = Get-Content (Join-Path $DataDir 'ar_network.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$hiraRaw  = Get-Content (Join-Path $DataDir 'hiragana.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $styleRaw = Get-Content (Join-Path $DataDir 'station_styles.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$connPath = Join-Path $DataDir 'connecting_stations.json'
+$connRaw  = if (Test-Path $connPath) { Get-Content $connPath -Raw -Encoding UTF8 | ConvertFrom-Json } else { $null }
+
+# Build quick station lookup across the full network for connecting-station resolution
+$stationLookup = @{}
+foreach ($ln in $network) {
+  foreach ($st in $ln.stops) {
+    $en = [string]$st.name_en
+    if (-not $stationLookup.ContainsKey($en)) {
+      $stationLookup[$en] = @{ en = $en; zh = [string]$st.name_zh; lines = @() }
+    }
+    if ($ln.line_code -ne 'CO') {
+      $stationLookup[$en].lines += [PSCustomObject]@{
+        company = 'AR'; line_code = $ln.line_code; badge = (Get-BadgeText 'AR' $ln.line_code); colour_hex = $ln.colour_hex
+      }
+    }
+    foreach ($ic in $st.interchanges) {
+      if ($ic.line_code -ne 'CO') {
+        $stationLookup[$en].lines += [PSCustomObject]@{
+          company = $ic.company; line_code = $ic.line_code; badge = (Get-BadgeText $ic.company $ic.line_code); colour_hex = $ic.colour_hex
+        }
+      }
+    }
+  }
+}
 
 function Get-Hira([string]$en) {
   if ($hiraRaw.PSObject.Properties[$en]) { return [string]$hiraRaw.PSObject.Properties[$en].Value }
@@ -581,91 +705,45 @@ function Get-PillarBg([string]$en) {
   if ($styleRaw.PSObject.Properties[$en]) { return [string]$styleRaw.PSObject.Properties[$en].Value.pillarBg }
   return [string]$styleRaw._default.pillarBg
 }
+function Get-ConnectingStations([string]$en) {
+  if (-not $connRaw -or -not $connRaw.PSObject.Properties[$en]) { return @() }
+  $names = @($connRaw.PSObject.Properties[$en].Value)
+  $res = @()
+  foreach ($cn in $names) {
+    if ($stationLookup.ContainsKey($cn)) {
+      $info = $stationLookup[$cn]
+      # Deduplicate lines
+      $dedup = @()
+      $seen = @{}
+      foreach ($cl in $info.lines) {
+        $k = "$($cl.company):$($cl.line_code)"
+        if (-not $seen.ContainsKey($k)) { $seen[$k] = $true; $dedup += $cl }
+      }
+      $res += [PSCustomObject]@{ en = $info.en; zh = $info.zh; lines = $dedup }
+    } else {
+      $res += [PSCustomObject]@{ en = $cn; zh = ''; lines = @() }
+    }
+  }
+  return $res
+}
 
 if ($PreviewOnly) {
   $prevDir = 'c:\Users\user\Desktop\Project\previews'
   New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
 
-  # 1. A16 Brightpine Line at Origin
-  $a16 = $network | Where-Object { $_.line_code -eq 'A16' }
-  $a16Arche = $a16.stops | Where-Object { $_.name_en -eq 'Archebay Peninsula' }
-  Render-PlatformHeader $a16 '11' (Join-Path $prevDir 'A16_P11.png') $Scale
-  Render-ToTile $a16 'Luminaris Harbour' '海影城' (Get-Hira 'Luminaris Harbour') (Join-Path $prevDir 'A16_To_LuminarisHarbour.png') $Scale
-  Render-ViaTile $a16 'R' 'Miyashiro Village' '宮白村' (Get-Hira 'Miyashiro Village') (Join-Path $prevDir 'A16_Via_R_MiyashiroVillage.png') $Scale
-  Render-NSLabelTile $a16 (Join-Path $prevDir 'A16_NS.png') $Scale
-  Render-NSStationTile $a16 'Archebay Peninsula' '原灣半島' (Get-Hira 'Archebay Peninsula') (Join-Path $prevDir 'A16_NS_ArchebayPeninsula.png') $Scale
-  Render-InterchangeTile $a16 $a16Arche.interchanges (Join-Path $prevDir 'A16_Interchange_ArchebayPeninsula.png') $Scale
-  Render-BlankTile $a16 (Join-Path $prevDir 'Blank_A16.png') $Scale
-  Render-StationPillar $a16 'Origin' '原點' (Get-Hira 'Origin') (Get-PillarBg 'Origin') (Join-Path $prevDir 'Origin_A16.png') $Scale
-  Render-TrackWallSign $a16 'Origin' '原點' (Get-Hira 'Origin') 'King Long' '景朗' (Get-Hira 'King Long') 'R' (Join-Path $prevDir 'A16_Origin_to_KingLong_R.png') $Scale
-
-  # 2. A2 Crapemyrtle Line at Origin (AR line — NOT Chuo Main Line CO!)
-  $a2 = $network | Where-Object { $_.line_code -eq 'A2' }
-  $a2Wtn = $a2.stops | Where-Object { $_.name_en -eq 'Wang Tuen Ngai' }
-  Render-PlatformHeader $a2 '3' (Join-Path $prevDir 'A2_P3.png') $Scale
-  Render-ToTile $a2 'Meridian Cape' '天岬灣' (Get-Hira 'Meridian Cape') (Join-Path $prevDir 'A2_To_MeridianCape.png') $Scale
-  Render-ViaTile $a2 'R' 'Lunebend' '彎月' (Get-Hira 'Lunebend') (Join-Path $prevDir 'A2_Via_R_Lunebend.png') $Scale
-  Render-NSLabelTile $a2 (Join-Path $prevDir 'A2_NS.png') $Scale
-  Render-NSStationTile $a2 'Wang Tuen Ngai' '橫斷崖' (Get-Hira 'Wang Tuen Ngai') (Join-Path $prevDir 'A2_NS_WangTuenNgai.png') $Scale
-  Render-InterchangeTile $a2 $a2Wtn.interchanges (Join-Path $prevDir 'A2_Interchange_WangTuenNgai.png') $Scale
-  Render-StationPillar $a2 'Origin' '原點' (Get-Hira 'Origin') (Get-PillarBg 'Origin') (Join-Path $prevDir 'Origin_A2.png') $Scale
-  Render-TrackWallSign $a2 'Origin' '原點' (Get-Hira 'Origin') 'Allied Twilight' '聯夕' (Get-Hira 'Allied Twilight') 'L' (Join-Path $prevDir 'A2_Origin_to_AlliedTwilight_L.png') $Scale
-
-  # 3. A1 Rephoenix Line + Alpha3 examples
   $a1 = $network | Where-Object { $_.line_code -eq 'A1' }
-  Render-StationPillar $a1 'Tokiwagawa' '常盤河' (Get-Hira 'Tokiwagawa') (Get-PillarBg 'Tokiwagawa') (Join-Path $prevDir 'Tokiwagawa_A1.png') $Scale
+  $a1Upl = $a1.stops | Where-Object { $_.name_en -eq 'Upper Plains' }
+  $a1Cit = $a1.stops | Where-Object { $_.name_en -eq 'Citadelux' }
+  $a1Etr = $a1.stops | Where-Object { $_.name_en -eq 'Etrior' }
 
-  $al3 = $network | Where-Object { $_.line_code -eq 'α3' }
-  Render-PlatformHeader $al3 '9' (Join-Path $prevDir 'Alpha3_P9.png') $Scale
-  Render-StationPillar $al3 'Upper Plains' '上野' (Get-Hira 'Upper Plains') (Get-PillarBg 'Upper Plains') (Join-Path $prevDir 'UpperPlains_Alpha3.png') $Scale
+  # Verify L track-wall matches LukShui_P1 (Attachment 1) 1:1!
+  Render-TrackWallSign $a1 'Luk Shui' '鹿穗' (Get-Hira 'Luk Shui') 'Allied Twilight' '聯夕' (Get-Hira 'Allied Twilight') 'L' (Join-Path $prevDir 'TEST_A1_LukShui_to_AlliedTwilight_L.png') $Scale
+  # Verify redesigned Interchange tiles (3-row Upper Plains + Connecting Station, 4-row Citadelux, 2-row Etrior with eta-2/eta-4)
+  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Upl.interchanges) (Get-ConnectingStations 'Upper Plains') (Join-Path $prevDir 'TEST_A1_Interchange_UpperPlains.png') $Scale
+  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Cit.interchanges) @() (Join-Path $prevDir 'TEST_A1_Interchange_Citadelux.png') $Scale
+  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Etr.interchanges) @() (Join-Path $prevDir 'TEST_A1_Interchange_Etrior.png') $Scale
 
-  # Composite showcase sheet (v2 — optical centering & baseline alignment fixed!)
-  $sheet = New-Object System.Drawing.Bitmap 2080, 1280
-  $sg = [System.Drawing.Graphics]::FromImage($sheet)
-  $sg.Clear((Parse-HexColor '#1E1E22'))
-  $sfH = New-Object System.Drawing.Font('Noto Sans', 28, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-  $sfSub = New-Object System.Drawing.Font('Noto Sans', 18, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-
-  $sg.DrawString('Allied Railways Signage Preview v2 — Centered Badges, Platform Numbers & Baseline Alignment', $sfH, [System.Drawing.Brushes]::White, 24, 18)
-
-  $sg.DrawString('1. Platform Overhead Wayfinding — A16 Brightpine Line (Origin P11)', $sfSub, [System.Drawing.Brushes]::LightGray, 24, 68)
-  $x = 24
-  foreach ($fn in @('A16_P11.png','A16_To_LuminarisHarbour.png','A16_Via_R_MiyashiroVillage.png','A16_NS.png','A16_NS_ArchebayPeninsula.png','A16_Interchange_ArchebayPeninsula.png')) {
-    $im = [System.Drawing.Image]::FromFile((Join-Path $prevDir $fn))
-    $sg.DrawImage($im, $x, 100, $im.Width, $im.Height)
-    $x += $im.Width
-    $im.Dispose()
-  }
-
-  $sg.DrawString('2. Platform Overhead Wayfinding — A2 Crapemyrtle Line (Origin P3 — AR lines only, CO excluded)', $sfSub, [System.Drawing.Brushes]::LightGray, 24, 378)
-  $x = 24
-  foreach ($fn in @('A2_P3.png','A2_To_MeridianCape.png','A2_Via_R_Lunebend.png','A2_NS.png','A2_NS_WangTuenNgai.png','A2_Interchange_WangTuenNgai.png')) {
-    $im = [System.Drawing.Image]::FromFile((Join-Path $prevDir $fn))
-    $sg.DrawImage($im, $x, 410, $im.Width, $im.Height)
-    $x += $im.Width
-    $im.Dispose()
-  }
-
-  $sg.DrawString('3. Platform Track-Wall Next Station Board (6x1 — Right & Left direction variants)', $sfSub, [System.Drawing.Brushes]::LightGray, 24, 688)
-  $im1 = [System.Drawing.Image]::FromFile((Join-Path $prevDir 'A16_Origin_to_KingLong_R.png'))
-  $sg.DrawImage($im1, 24, 720, 1200, 200); $im1.Dispose()
-  $im2 = [System.Drawing.Image]::FromFile((Join-Path $prevDir 'A2_Origin_to_AlliedTwilight_L.png'))
-  $sg.DrawImage($im2, 24, 940, 1200, 200); $im2.Dispose()
-
-  $sg.DrawString('4. Station Nameboards (1x2 Pillar)', $sfSub, [System.Drawing.Brushes]::LightGray, 1260, 688)
-  $px = 1260
-  foreach ($fn in @('Origin_A16.png','Tokiwagawa_A1.png','UpperPlains_Alpha3.png')) {
-    $im = [System.Drawing.Image]::FromFile((Join-Path $prevDir $fn))
-    $sg.DrawImage($im, $px, 720, 210, 420)
-    $px += 235
-    $im.Dispose()
-  }
-
-  $sfH.Dispose(); $sfSub.Dispose(); $sg.Dispose()
-  $sheetPath = Join-Path $prevDir '_PREVIEW_SHEET.png'
-  $sheet.Save($sheetPath, [System.Drawing.Imaging.ImageFormat]::Png)
-  $sheet.Dispose()
-  Write-Output "Generated v2 preview sheet at $sheetPath"
+  Write-Output "Generated v3 verification previews in $prevDir"
   exit 0
 }
 
@@ -688,13 +766,11 @@ foreach ($ln in $targetLines) {
   $lvDir = Join-Path $baseLineDir 'live'
   New-Item -ItemType Directory -Force -Path $ovDir, $piDir, $twDir, $lvDir | Out-Null
 
-  # Shared line overhead tiles
   Render-BlankTile   $ln (Join-Path $ovDir "Blank_$lineFolder.png") $Scale; $totalFiles++
   Render-NSLabelTile $ln (Join-Path $ovDir "${lineFolder}_NS.png")  $Scale; $totalFiles++
   Render-ViaTile     $ln 'L' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_L.png") $Scale; $totalFiles++
   Render-ViaTile     $ln 'R' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_R.png") $Scale; $totalFiles++
 
-  # Platform headers P1..P{MaxPlatform} (+ any explicit higher platform numbers in DB)
   $platNums = 1..$MaxPlatform | ForEach-Object { [string]$_ }
   foreach ($st in $ln.stops) {
     if ($st.platform_number) {
@@ -707,12 +783,10 @@ foreach ($ln in $targetLines) {
     Render-PlatformHeader $ln $pn (Join-Path $ovDir "${lineFolder}_P${pn}.png") $Scale; $totalFiles++
   }
 
-  # Per-station tiles
   $stops = @($ln.stops)
   $seenStation = @{}
   $stopList = @()
 
-  # Auto-updating line terminus destination links (live/ — SAME URL even when line extends!)
   if ($stops.Count -ge 1) {
     $firstSt = $stops[0]
     $lastSt  = $stops[$stops.Count - 1]
@@ -726,26 +800,25 @@ foreach ($ln in $targetLines) {
     $zh = [string]$st.name_zh
     $hi = Get-Hira $en
     $stSlug = Sanitize-FileName $en
+    $stBadges = Get-StationBadges $ln $st.interchanges
+    $stConns  = Get-ConnectingStations $en
 
     if (-not $seenStation.ContainsKey($stSlug)) {
       $seenStation[$stSlug] = $true
-      # Overhead per-station tiles
-      Render-ToTile        $ln $en $zh $hi (Join-Path $ovDir "${lineFolder}_To_${stSlug}.png") $Scale; $totalFiles++
-      Render-ViaTile       $ln 'L' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_L_${stSlug}.png") $Scale; $totalFiles++
-      Render-ViaTile       $ln 'R' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_R_${stSlug}.png") $Scale; $totalFiles++
-      Render-NSStationTile $ln $en $zh $hi (Join-Path $ovDir "${lineFolder}_NS_${stSlug}.png") $Scale; $totalFiles++
-      Render-InterchangeTile $ln $st.interchanges (Join-Path $ovDir "${lineFolder}_Interchange_${stSlug}.png") $Scale; $totalFiles++
+      Render-ToTile          $ln $en $zh $hi (Join-Path $ovDir "${lineFolder}_To_${stSlug}.png") $Scale; $totalFiles++
+      Render-ViaTile         $ln 'L' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_L_${stSlug}.png") $Scale; $totalFiles++
+      Render-ViaTile         $ln 'R' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_R_${stSlug}.png") $Scale; $totalFiles++
+      Render-NSStationTile   $ln $en $zh $hi (Join-Path $ovDir "${lineFolder}_NS_${stSlug}.png") $Scale; $totalFiles++
+      Render-InterchangeTile $ln $stBadges $stConns (Join-Path $ovDir "${lineFolder}_Interchange_${stSlug}.png") $Scale; $totalFiles++
 
-      # 1x2 Vertical Station Nameboard
       $bgHex = Get-PillarBg $en
       Render-StationPillar $ln $en $zh $hi $bgHex (Join-Path $piDir "${stSlug}_${lineFolder}.png") $Scale; $totalFiles++
 
-      # Auto-updating per-station NEXT STATION & TRACK-WALL links (live/ — SAME URL even if a new station is inserted!)
       if ($idx + 1 -lt $stops.Count) {
         $fwd = $stops[$idx + 1]
         $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
         Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++
-        Render-InterchangeTile $ln $fwd.interchanges (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
+        Render-InterchangeTile $ln (Get-StationBadges $ln $fwd.interchanges) (Get-ConnectingStations $fEn) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
       } else {
@@ -756,7 +829,7 @@ foreach ($ln in $targetLines) {
         $bwd = $stops[$idx - 1]
         $bEn = [string]$bwd.name_en; $bZh = [string]$bwd.name_zh; $bHi = Get-Hira $bEn
         Render-NSStationTile   $ln $bEn $bZh $bHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Backward.png") $Scale; $totalFiles++
-        Render-InterchangeTile $ln $bwd.interchanges (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Backward.png") $Scale; $totalFiles++
+        Render-InterchangeTile $ln (Get-StationBadges $ln $bwd.interchanges) (Get-ConnectingStations $bEn) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Backward.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $bEn $bZh $bHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $bEn $bZh $bHi 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_L.png") $Scale; $totalFiles++
       } else {
@@ -765,7 +838,6 @@ foreach ($ln in $targetLines) {
       }
     }
 
-    # 6x1 Track-Wall Next Station signs (forward, backward, and terminus where applicable — both R and L!)
     $adjNexts = @()
     if ($idx + 1 -lt $stops.Count) { $adjNexts += $stops[$idx + 1] }
     if ($idx - 1 -ge 0)            { $adjNexts += $stops[$idx - 1] }
@@ -786,13 +858,20 @@ foreach ($ln in $targetLines) {
       if (-not (Test-Path $tL)) { Render-TrackWallSign $ln $en $zh $hi '' '' '' 'L' $tL $Scale; $totalFiles++ }
     }
 
+    $xchSummary = @($stBadges | ForEach-Object {
+      [PSCustomObject]@{ co = $_.company; code = $_.line_code; badge = $_.badge; color = $_.colour_hex; name = $_.name; zh = $_.name_zh }
+    })
+    $connSummary = @($stConns | ForEach-Object { [PSCustomObject]@{ en = $_.en; zh = $_.zh } })
+
     $stopList += [PSCustomObject]@{
       seq = $st.sequence
       en = $en
       zh = $zh
       hira = $hi
       slug = $stSlug
-      xchCount = (@($st.interchanges | Where-Object { $_.line_code -ne 'CO' })).Count
+      xchCount = $xchSummary.Count
+      interchanges = $xchSummary
+      connecting = $connSummary
     }
   }
 
@@ -818,6 +897,5 @@ $manifest = [PSCustomObject]@{
   totalPngs = $totalFiles
   lines = $manifestLines
 }
-$manifest | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $DataDir 'manifest.json') -Encoding UTF8
+$manifest | ConvertTo-Json -Depth 7 | Set-Content (Join-Path $DataDir 'manifest.json') -Encoding UTF8
 Write-Output "`nDONE! Generated $totalFiles PNGs across $($manifestLines.Count) Allied Railways lines."
-

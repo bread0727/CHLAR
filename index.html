@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Allied Railways — Signage Control Dashboard</title>
+  <title>聯合鐵路 Allied Railways — 指示牌控制面板</title>
   <style>
     :root {
       --bg: #0f1116;
@@ -22,16 +22,15 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+      font-family: "Noto Sans TC", "Noto Sans", "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
       display: flex;
       min-height: 100vh;
     }
 
-    /* Sidebar */
     aside {
-      width: 264px;
+      width: 274px;
       flex-shrink: 0;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
@@ -52,12 +51,12 @@
       margin-bottom: 14px;
     }
     .brand-icon {
-      width: 36px; height: 36px; border-radius: 50%;
+      width: 38px; height: 38px; border-radius: 50%;
       background: linear-gradient(135deg, #587f59, #2cb67d);
       display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 0.95rem; color: #fff; flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 1rem; line-height: 1.2; }
+    .brand h1 { margin: 0; font-size: 1rem; line-height: 1.25; }
     .brand small { color: var(--muted); font-size: 0.74rem; }
 
     .nav-btn {
@@ -78,22 +77,17 @@
       transition: 0.15s ease;
     }
     .nav-btn:hover { background: var(--panel); color: var(--text); }
-    .nav-btn.active {
-      background: var(--panel2);
-      color: #fff;
-      border-color: var(--border);
-    }
+    .nav-btn.active { background: var(--panel2); color: #fff; border-color: var(--border); }
 
     .side-section {
-      margin-top: 16px;
-      padding-top: 14px;
+      margin-top: 15px;
+      padding-top: 13px;
       border-top: 1px solid var(--border);
     }
     .side-section h3 {
       margin: 0 0 8px 4px;
       font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: var(--muted);
     }
     .stat-row {
@@ -102,7 +96,6 @@
     }
     .stat-row strong { color: var(--text); }
 
-    /* Main Content */
     main {
       flex: 1;
       min-width: 0;
@@ -115,7 +108,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
@@ -126,7 +119,7 @@
       font-size: 0.9rem;
     }
     .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .pill-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
@@ -152,7 +145,7 @@
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
     }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     select, input, textarea {
       width: 100%;
       padding: 8px 10px;
@@ -216,12 +209,36 @@
     }
     .tile-btn img { display: block; height: 128px; width: auto; }
     .tile-btn:hover::after {
-      content: "Click to Copy";
+      content: attr(data-hover);
       position: absolute; inset: 0;
       background: rgba(0, 0, 0, 0.62); color: #fff;
       display: flex; align-items: center; justify-content: center;
       font-weight: 700; font-size: 0.82rem;
       outline: 2px solid #fff; outline-offset: -2px;
+    }
+
+    /* Connecting lines chips */
+    .xch-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .xch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 4px;
+      border-radius: 999px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .xch-circle {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 800; flex-shrink: 0;
     }
 
     .two-col { display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; }
@@ -267,20 +284,18 @@
       background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.35); color: #fde6b4;
     }
 
-    /* Route Diagram */
-    .route-list { display: flex; flex-direction: column; gap: 6px; }
+    .route-list { display: flex; flex-direction: column; gap: 8px; }
     .route-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 9px 12px; border-radius: 9px;
+      gap: 10px; padding: 10px 12px; border-radius: 9px;
       background: var(--panel2); border: 1px solid var(--border);
     }
-    .route-left { display: flex; align-items: center; gap: 11px; }
-    .route-dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; flex-shrink: 0; }
+    .route-left { display: flex; align-items: flex-start; gap: 11px; flex: 1; min-width: 240px; }
+    .route-dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; flex-shrink: 0; margin-top: 4px; }
     .route-names strong { font-size: 0.92rem; }
     .route-names span { color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
     .route-actions { display: flex; flex-wrap: wrap; gap: 5px; }
 
-    /* Diff report */
     .diff-item {
       padding: 8px 11px; border-radius: 8px; margin-bottom: 6px; font-size: 0.84rem;
       border: 1px solid var(--border); background: var(--panel2);
@@ -304,106 +319,108 @@
     <div class="brand">
       <div class="brand-icon">AR</div>
       <div>
-        <h1>Allied Railways</h1>
-        <small>PictureSign Control Dashboard</small>
+        <h1 data-i18n="brandTitle">聯合鐵路 Allied Railways</h1>
+        <small data-i18n="brandSub">PictureSign 指示牌控制面板</small>
       </div>
     </div>
 
-    <button class="nav-btn active" data-tab="builder">Platform Sign Builder</button>
-    <button class="nav-btn" data-tab="explorer">Line Explorer &amp; Search</button>
-    <button class="nav-btn" data-tab="signpic">SignPic Bulk Tools &amp; Pins</button>
-    <button class="nav-btn" data-tab="sync">Database Recheck &amp; Editor</button>
+    <button class="nav-btn active" data-tab="builder" data-i18n="navBuilder">月台指示牌生成器</button>
+    <button class="nav-btn" data-tab="explorer" data-i18n="navExplorer">路線總覽與車站搜尋</button>
+    <button class="nav-btn" data-tab="signpic" data-i18n="navSignPic">SignPic 批量工具與釘選</button>
+    <button class="nav-btn" data-tab="sync" data-i18n="navSync">資料庫檢查與編輯器</button>
 
     <div class="side-section">
-      <h3>Quick Settings</h3>
+      <h3 data-i18n="quickSettings">快速設定</h3>
       <div style="margin-bottom:8px;">
-        <label for="ghUser">GitHub User</label>
+        <label for="ghUser" data-i18n="lblGhUser">GitHub 使用者名稱</label>
         <input id="ghUser" value="bread0727" />
       </div>
       <div style="margin-bottom:8px;">
-        <label for="ghRepo">Repository</label>
+        <label for="ghRepo" data-i18n="lblGhRepo">儲存庫名稱 (Repo)</label>
         <input id="ghRepo" value="CHLAR" />
       </div>
       <div style="margin-bottom:8px;">
-        <label for="urlMode">Base URL Host</label>
+        <label for="urlMode" data-i18n="lblUrlMode">圖片網址來源</label>
         <select id="urlMode">
           <option value="raw">raw.githubusercontent.com</option>
           <option value="pages">GitHub Pages (github.io)</option>
-          <option value="local">Local (./signs)</option>
+          <option value="local">本地相對路徑 (./signs)</option>
         </select>
       </div>
       <div>
-        <label for="copyFmt">Copy Format</label>
+        <label for="copyFmt" data-i18n="lblCopyFmt">複製格式</label>
         <select id="copyFmt">
-          <option value="url">Plain Direct URL (.png)</option>
-          <option value="size">URL + Size Tag (#WxH)</option>
-          <option value="setall">/signpic setall &lt;group&gt; &lt;url&gt;</option>
+          <option value="url" data-i18n="fmtUrl">純圖片網址 (.png)</option>
+          <option value="size" data-i18n="fmtSize">網址 + 尺寸標籤 (#WxH)</option>
+          <option value="setall" data-i18n="fmtSetall">/signpic setall 指令</option>
         </select>
       </div>
     </div>
 
     <div class="side-section">
-      <h3>Repository Stats</h3>
-      <div class="stat-row"><span>AR Lines</span><strong id="stLines">—</strong></div>
-      <div class="stat-row"><span>Total PNGs</span><strong id="stPngs">—</strong></div>
-      <div class="stat-row"><span>Pinned Links</span><strong id="stPins">0</strong></div>
-      <div class="stat-row"><span>Last Sync</span><strong id="stDate">—</strong></div>
+      <h3 data-i18n="repoStats">儲存庫統計</h3>
+      <div class="stat-row"><span data-i18n="statLines">聯鐵路線數</span><strong id="stLines">—</strong></div>
+      <div class="stat-row"><span data-i18n="statPngs">指示牌圖片總數</span><strong id="stPngs">—</strong></div>
+      <div class="stat-row"><span data-i18n="statPins">已釘選連結</span><strong id="stPins">0</strong></div>
+      <div class="stat-row"><span data-i18n="statSync">最後同步日期</span><strong id="stDate">—</strong></div>
     </div>
   </aside>
 
   <main>
     <div class="topbar">
-      <div id="linePill" class="line-pill">Loading manifest...</div>
+      <div id="linePill" class="line-pill">載入中...</div>
       <div class="pill-controls">
-        <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">Link Mode:</span>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:600;" data-i18n="lblLinkMode">連結模式：</span>
         <div class="seg-group">
-          <button id="modeLiveBtn" class="seg-btn live-active" title="Role-based URLs: automatically update to new terminuses / inserted stations at the SAME link!">Auto-Updating (live/)</button>
-          <button id="modeFixedBtn" class="seg-btn" title="Fixed station-named URLs: always stay on the exact chosen station name.">Fixed Station</button>
+          <button id="modeLiveBtn" class="seg-btn live-active" data-i18n="btnModeLive">自動更新連結 (live/)</button>
+          <button id="modeFixedBtn" class="seg-btn" data-i18n="btnModeFixed">固定站名連結</button>
+        </div>
+        <div class="seg-group">
+          <button id="langZhBtn" class="seg-btn active">繁體中文</button>
+          <button id="langEnBtn" class="seg-btn">English</button>
         </div>
       </div>
     </div>
 
     <!-- ==================== TAB 1: SIGN BUILDER ==================== -->
     <section id="tab-builder" class="tab-pane active">
-      <div id="modeBanner" class="callout">
-        <strong>Auto-Updating Link Mode (<code>live/</code>) ON:</strong> Terminus (<code>To_Forward</code> / <code>To_Backward</code>), Next Station (<code>NS_Forward</code>), Interchanges, and <code>6×1</code> Track-Wall URLs stay at the <strong>exact same link</strong> even if new stations or new terminuses are added to the database later—just re-sync &amp; run <code>/signpic refresh &lt;group&gt;</code>!
-      </div>
+      <div id="modeBanner" class="callout"></div>
 
       <div class="card">
-        <h2>Select Line, Station &amp; Platform</h2>
+        <h2 data-i18n="secSelect">選擇路線、車站與月台</h2>
         <div class="grid">
           <div>
-            <label for="lineSel">Allied Railway Line (49)</label>
+            <label for="lineSel" data-i18n="lblLine">聯合鐵路路線 (49條)</label>
             <select id="lineSel"></select>
           </div>
           <div>
-            <label for="stationSel">Current Station</label>
+            <label for="stationSel" data-i18n="lblStation">目前車站</label>
             <select id="stationSel"></select>
           </div>
           <div>
-            <label for="platSel">Platform #</label>
+            <label for="platSel" data-i18n="lblPlat">月台編號</label>
             <select id="platSel"></select>
           </div>
           <div>
-            <label for="travelDirSel">Travel Direction on Line</label>
+            <label for="travelDirSel" data-i18n="lblTravelDir">列車行駛方向</label>
             <select id="travelDirSel">
-              <option value="Forward">Forward (towards last stop)</option>
-              <option value="Backward">Backward (towards first stop)</option>
+              <option value="Forward">順向</option>
+              <option value="Backward">逆向</option>
             </select>
           </div>
           <div>
-            <label for="arrowDirSel">Visual Arrow / Chevron Side</label>
+            <label for="arrowDirSel" data-i18n="lblArrowDir">箭咀／軌道牆方向</label>
             <select id="arrowDirSel">
-              <option value="R">Pointing Right (&gt;&gt;&gt;)</option>
-              <option value="L">Pointing Left (&lt;&lt;&lt;)</option>
+              <option value="R" data-i18n="optRight">向右 (&gt;&gt;&gt; / 指向右方)</option>
+              <option value="L" data-i18n="optLeft">向左 (&lt;&lt;&lt; / 指向左方)</option>
             </select>
           </div>
           <div id="destWrap">
-            <label for="destSel">Destination (To / 往)</label>
+            <label for="destSel" data-i18n="lblDest">終點站 (往 / To)</label>
             <select id="destSel"></select>
           </div>
           <div>
-            <label for="viaSel">Via Station (Optional)</label>
+            <label for="viaSel" data-i18n="lblVia">途經車站 (可選)</label>
             <select id="viaSel"></select>
           </div>
         </div>
@@ -411,50 +428,57 @@
 
       <div class="card">
         <h2>
-          <span>Platform Overhead Wayfinding — Modular 8×1 Strip</span>
+          <span data-i18n="secOverhead">月台頂部導向指示牌 — 模組化 8×1 拼接</span>
           <div style="display:flex;gap:8px;align-items:center;">
-            <span id="modeBadge" class="badge badge-live">Auto-Updating</span>
-            <button id="copyAllOverheadBtn" class="btn btn-primary btn-sm">Copy All Overhead Links</button>
+            <span id="modeBadge" class="badge badge-live">自動更新</span>
+            <button id="copyAllOverheadBtn" class="btn btn-primary btn-sm" data-i18n="btnCopyAll">一鍵複製全部頂部連結</button>
           </div>
         </h2>
         <div class="strip-wrap">
           <div id="overheadStrip" class="overhead-strip"></div>
         </div>
+        <div id="interchangeBreakdown" style="margin-top:12px;"></div>
       </div>
 
       <div class="two-col">
         <div class="card">
           <h2>
-            <span>Platform Track-Wall Next Station Board</span>
-            <span class="badge">6×1 blocks</span>
+            <span data-i18n="secTrackWall">月台軌道牆下一站指示牌</span>
+            <span class="badge">6×1</span>
           </h2>
           <img id="twImg" class="preview-img" alt="Track-wall preview" />
           <div class="cmd-box">
             <span id="twUrl" class="code"></span>
             <div style="display:flex;gap:6px;">
-              <button class="btn btn-sm" id="pinTwBtn">Pin</button>
-              <button class="btn btn-primary btn-sm" id="copyTwBtn">Copy</button>
+              <button class="btn btn-sm" id="pinTwBtn" data-i18n="btnPin">釘選</button>
+              <button class="btn btn-primary btn-sm" id="copyTwBtn" data-i18n="btnCopy">複製</button>
             </div>
           </div>
         </div>
         <div class="card">
           <h2>
-            <span>Station Nameboard</span>
-            <span class="badge">1×2 blocks</span>
+            <span data-i18n="secPillar">車站直立站名牌</span>
+            <span class="badge">1×2</span>
           </h2>
           <img id="pillarImg" class="preview-img" style="max-height:270px;margin:0 auto;" alt="Pillar preview" />
           <div class="cmd-box">
             <span id="pillarUrl" class="code" style="font-size:0.71rem;"></span>
-            <button class="btn btn-primary btn-sm" id="copyPillarBtn">Copy</button>
+            <button class="btn btn-primary btn-sm" id="copyPillarBtn" data-i18n="btnCopy">複製</button>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>All Ready-to-Copy PictureSign Links for This Platform</h2>
+        <h2 data-i18n="secAllUrls">此月台所有 PictureSign 連結清單</h2>
         <table class="url-table">
           <thead>
-            <tr><th>Sign Tile</th><th>Size</th><th>Mode</th><th>Link / Command</th><th></th></tr>
+            <tr>
+              <th data-i18n="thTile">指示牌模塊</th>
+              <th data-i18n="thSize">尺寸</th>
+              <th data-i18n="thMode">模式</th>
+              <th data-i18n="thLink">網址／指令</th>
+              <th></th>
+            </tr>
           </thead>
           <tbody id="urlRows"></tbody>
         </table>
@@ -464,14 +488,14 @@
     <!-- ==================== TAB 2: LINE EXPLORER & SEARCH ==================== -->
     <section id="tab-explorer" class="tab-pane">
       <div class="card">
-        <h2>Global Station Search (English / 中文 / Hiragana)</h2>
-        <input id="globalSearch" placeholder="Type a station name, e.g. Origin, 原點, 上野, Silverveil..." />
+        <h2 data-i18n="secSearch">全站搜尋（英文 / 中文 / 平假名）</h2>
+        <input id="globalSearch" data-i18n-ph="phSearch" placeholder="輸入車站名稱，例如：Origin、原點、上野、鹿穗、Silverveil..." />
         <div id="searchResults" style="margin-top:12px;"></div>
       </div>
 
       <div class="card">
         <h2>
-          <span id="routeTitle">Full Line Route &amp; Quick Copy</span>
+          <span id="routeTitle">全線車站與轉乘總覽</span>
           <select id="explorerLineSel" style="width:auto;min-width:260px;"></select>
         </h2>
         <div id="routeList" class="route-list"></div>
@@ -481,85 +505,89 @@
     <!-- ==================== TAB 3: SIGNPIC BULK TOOLS & PINS ==================== -->
     <section id="tab-signpic" class="tab-pane">
       <div class="card">
-        <h2>SignPicServer Group &amp; Bulk Destination Swap</h2>
+        <h2 data-i18n="secBulk">SignPicServer 群組批量更換終點站與重新載入</h2>
         <div class="grid">
           <div>
-            <label for="spLineSel">Line</label>
+            <label for="spLineSel" data-i18n="lblLineShort">路線</label>
             <select id="spLineSel"></select>
           </div>
           <div>
-            <label for="spOldDest">Old Destination (Fixed URL)</label>
+            <label for="spOldDest" data-i18n="lblOldDest">舊終點站（固定網址）</label>
             <select id="spOldDest"></select>
           </div>
           <div>
-            <label for="spNewDest">New Destination (Fixed URL)</label>
+            <label for="spNewDest" data-i18n="lblNewDest">新終點站（固定網址）</label>
             <select id="spNewDest"></select>
           </div>
           <div>
-            <label for="spGroup">SignPic Group Name</label>
-            <input id="spGroup" value="ar_signs" placeholder="e.g. a16_origin_p11" />
+            <label for="spGroup" data-i18n="lblGroup">SignPic 群組名稱</label>
+            <input id="spGroup" value="ar_signs" placeholder="例如：a16_origin_p11" />
           </div>
         </div>
         <div class="cmd-box">
           <span id="spReplaceCmd" class="code"></span>
-          <button class="btn btn-primary btn-sm" data-copy="spReplaceCmd">Copy /signpic replaceall</button>
+          <button class="btn btn-primary btn-sm" data-copy="spReplaceCmd" data-i18n="btnCopyReplace">複製 /signpic replaceall</button>
         </div>
         <div class="cmd-box">
           <span id="spRefreshCmd" class="code"></span>
-          <button class="btn btn-green btn-sm" data-copy="spRefreshCmd">Copy /signpic refresh</button>
+          <button class="btn btn-green btn-sm" data-copy="spRefreshCmd" data-i18n="btnCopyRefresh">複製 /signpic refresh</button>
         </div>
-        <div class="note">Tip: If your platform signs use <strong>Auto-Updating (<code>live/</code>)</strong> links, you don't even need <code>replaceall</code> when a line extends—just re-sync the repo and run <code>/signpic refresh &lt;group&gt;</code>!</div>
+        <div class="note" data-i18n="noteBulk">提示：如果月台使用的是「自動更新連結 (live/)」，當路線延伸或加站後，只需重新同步 GitHub 並在遊戲執行 <code>/signpic refresh &lt;群組&gt;</code>，完全不用改連結！</div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Pinned / Bookmarked Sign Links</span>
-          <button id="clearPinsBtn" class="btn btn-sm">Clear All Pins</button>
+          <span data-i18n="secPins">已釘選／常用指示牌連結</span>
+          <button id="clearPinsBtn" class="btn btn-sm" data-i18n="btnClearPins">清空全部釘選</button>
         </h2>
-        <div id="pinsList" class="note">No pinned links yet. Click <strong>Pin</strong> on any sign in the Builder to save it here for instant access.</div>
+        <div id="pinsList" class="note"></div>
       </div>
     </section>
 
     <!-- ==================== TAB 4: DATABASE RECHECK & EDITOR ==================== -->
     <section id="tab-sync" class="tab-pane">
-      <div class="callout warn">
-        <strong>Privacy &amp; Security:</strong> Your database URL &amp; anon key are stored <strong>only in your own browser's <code>localStorage</code></strong>—never saved into GitHub.
+      <div class="callout warn" data-i18n="syncNote">
+        <strong>更新原理說明：</strong>上方「自動更新連結 (live/)」按鈕是選擇使用自動更新網址；而本頁的「檢查即時資料庫」會即時對比伺服器資料庫與 GitHub 現有檔案。如發現新車站或改動，點「複製更新指令給 AI」貼給我，我就會自動重新生成並推送至 GitHub！金鑰只存在你的瀏覽器本地 <code>localStorage</code>，絕不會上傳到 GitHub。
       </div>
 
       <div class="card">
-        <h2>1. Live Railway Database Recheck (Compare Live DB vs This Repo)</h2>
+        <h2 data-i18n="secDbCheck">1. 即時檢查伺服器鐵路資料庫（對比現有 CHLAR 檔案）</h2>
         <div class="grid">
           <div>
             <label for="sbUrl">Supabase Project URL</label>
             <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
           </div>
           <div>
-            <label for="sbKey">Supabase Anon Key (read-only)</label>
+            <label for="sbKey">Supabase Anon Key（唯讀金鑰）</label>
             <input id="sbKey" type="password" placeholder="eyJ..." />
           </div>
         </div>
         <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="checkDbBtn" class="btn btn-green">Check Live Database for Updates</button>
-          <button id="copyRecheckPromptBtn" class="btn btn-primary" disabled>Copy Update Prompt for AI</button>
-          <button id="clearDbCredsBtn" class="btn">Clear Saved Key</button>
+          <button id="checkDbBtn" class="btn btn-green" data-i18n="btnCheckDb">檢查即時資料庫更新</button>
+          <button id="copyRecheckPromptBtn" class="btn btn-primary" disabled data-i18n="btnCopyAi">複製更新清單給 AI 重新生成</button>
+          <button id="clearDbCredsBtn" class="btn" data-i18n="btnClearCreds">清除已儲存金鑰</button>
         </div>
         <div id="diffOutput" style="margin-top:14px;"></div>
       </div>
 
       <div class="card">
         <h2>
-          <span>2. Visual Hiragana &amp; Pillar Color Editor</span>
+          <span data-i18n="secEditor">2. 平假名讀音與車站底色視覺化編輯器</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="dlHiraBtn" class="btn btn-sm">Download hiragana.json</button>
-            <button id="dlStyleBtn" class="btn btn-sm">Download station_styles.json</button>
-            <button id="copyEditPromptBtn" class="btn btn-primary btn-sm">Copy Edits for AI to Apply</button>
+            <button id="dlHiraBtn" class="btn btn-sm" data-i18n="btnDlHira">下載 hiragana.json</button>
+            <button id="dlStyleBtn" class="btn btn-sm" data-i18n="btnDlStyle">下載 station_styles.json</button>
+            <button id="copyEditPromptBtn" class="btn btn-primary btn-sm" data-i18n="btnCopyEdits">複製修改內容給 AI 套用</button>
           </div>
         </h2>
-        <input id="editorSearch" placeholder="Filter stations to edit Hiragana or pillar background color..." style="margin-bottom:10px;" />
+        <input id="editorSearch" data-i18n-ph="phEditor" placeholder="搜尋車站以修改日文平假名讀音或 1×2 柱牌底色..." style="margin-bottom:10px;" />
         <div style="max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
           <table class="url-table">
             <thead>
-              <tr><th>Station (EN / 中文)</th><th>Japanese Hiragana</th><th>1×2 Pillar Color</th></tr>
+              <tr>
+                <th data-i18n="thStName">車站 (英文 / 中文)</th>
+                <th data-i18n="thHira">日文平假名</th>
+                <th data-i18n="thPillarCol">1×2 站名牌底色</th>
+              </tr>
             </thead>
             <tbody id="editorRows"></tbody>
           </table>
@@ -568,29 +596,234 @@
     </section>
   </main>
 
-  <div id="toast" class="toast">Copied!</div>
+  <div id="toast" class="toast">已複製！</div>
 
   <script>
+    const I18N = {
+      zh: {
+        brandTitle: '聯合鐵路 Allied Railways',
+        brandSub: 'PictureSign 指示牌控制面板',
+        navBuilder: '月台指示牌生成器',
+        navExplorer: '路線總覽與車站搜尋',
+        navSignPic: 'SignPic 批量工具與釘選',
+        navSync: '資料庫檢查與編輯器',
+        quickSettings: '快速設定',
+        lblGhUser: 'GitHub 使用者名稱',
+        lblGhRepo: '儲存庫名稱 (Repo)',
+        lblUrlMode: '圖片網址來源',
+        lblCopyFmt: '複製格式',
+        fmtUrl: '純圖片網址 (.png)',
+        fmtSize: '網址 + 尺寸標籤 (#WxH)',
+        fmtSetall: '/signpic setall 指令',
+        repoStats: '儲存庫統計',
+        statLines: '聯鐵路線數',
+        statPngs: '指示牌圖片總數',
+        statPins: '已釘選連結',
+        statSync: '最後同步日期',
+        lblLinkMode: '連結模式：',
+        btnModeLive: '自動更新連結 (live/)',
+        btnModeFixed: '固定站名連結',
+        secSelect: '選擇路線、車站與月台',
+        lblLine: '聯合鐵路路線 (49條)',
+        lblStation: '目前車站',
+        lblPlat: '月台編號',
+        lblTravelDir: '列車行駛方向',
+        lblArrowDir: '箭咀／軌道牆方向',
+        optRight: '向右 (>>> / 指向右方)',
+        optLeft: '向左 (<<< / 指向左方)',
+        lblDest: '終點站 (往 / To)',
+        lblVia: '途經車站 (可選)',
+        secOverhead: '月台頂部導向指示牌 — 模組化 8×1 拼接',
+        btnCopyAll: '一鍵複製全部頂部連結',
+        secTrackWall: '月台軌道牆下一站指示牌',
+        secPillar: '車站直立站名牌',
+        btnPin: '釘選',
+        btnCopy: '複製',
+        secAllUrls: '此月台所有 PictureSign 連結清單',
+        thTile: '指示牌模塊',
+        thSize: '尺寸',
+        thMode: '模式',
+        thLink: '網址／指令',
+        secSearch: '全站搜尋（英文 / 中文 / 平假名）',
+        phSearch: '輸入車站名稱，例如：Origin、原點、上野、鹿穗、Silverveil...',
+        secBulk: 'SignPicServer 群組批量更換終點站與重新載入',
+        lblLineShort: '路線',
+        lblOldDest: '舊終點站（固定網址）',
+        lblNewDest: '新終點站（固定網址）',
+        lblGroup: 'SignPic 群組名稱',
+        btnCopyReplace: '複製 /signpic replaceall',
+        btnCopyRefresh: '複製 /signpic refresh',
+        noteBulk: '提示：如果月台使用的是「自動更新連結 (live/)」，當路線延伸或加站後，只需重新同步 GitHub 並在遊戲執行 /signpic refresh <群組>，完全不用改連結！',
+        secPins: '已釘選／常用指示牌連結',
+        btnClearPins: '清空全部釘選',
+        syncNote: '<strong>更新原理說明：</strong>上方「自動更新連結 (live/)」按鈕用來選擇「固定不變的角色連結」；而本頁的「檢查即時資料庫」會即時比對伺服器資料庫與 CHLAR 現有檔案。如有新增車站或改動，按「複製更新清單給 AI」貼給我，我就會自動重新生成並推送至 GitHub（金鑰只存於你的瀏覽器，不會上傳）。',
+        secDbCheck: '1. 即時檢查伺服器鐵路資料庫（對比現有 CHLAR 檔案）',
+        btnCheckDb: '檢查即時資料庫更新',
+        btnCopyAi: '複製更新清單給 AI 重新生成',
+        btnClearCreds: '清除已儲存金鑰',
+        secEditor: '2. 平假名讀音與車站底色視覺化編輯器',
+        btnDlHira: '下載 hiragana.json',
+        btnDlStyle: '下載 station_styles.json',
+        btnCopyEdits: '複製修改內容給 AI 套用',
+        phEditor: '搜尋車站以修改日文平假名讀音或 1×2 站名牌底色...',
+        thStName: '車站 (英文 / 中文)',
+        thHira: '日文平假名',
+        thPillarCol: '1×2 站名牌底色',
+        hoverCopy: '點擊複製連結',
+        copied: '已複製到剪貼簿！',
+        liveBanner: '<strong>自動更新連結模式 (<code>live/</code>) 已開啟：</strong>終點站、下一站、轉乘與 <code>6×1</code> 軌道牆連結都會維持<strong>同一個網址</strong>。日後資料庫加站或延伸後，重新同步 GitHub 並在遊戲執行 <code>/signpic refresh &lt;群組&gt;</code> 即可自動換新圖！（注意：切換此按鈕本身不會自動改寫 GitHub，需在「資料庫檢查」頁比對並同步。）',
+        fixedBanner: '<strong>固定站名連結模式：</strong>使用指定站名的圖片網址（例如 <code>A16_To_LuminarisHarbour.png</code>），適合區間車或固定特快目的地。',
+        modeLiveTag: '自動更新 (live/)',
+        modeFixedTag: '固定站名',
+        noVia: '（無途經 — 只顯示箭咀）',
+        xchHeadingNext: '下一站轉乘路線',
+        xchHeadingCur: '本站轉乘路線',
+        xchNone: '無其他轉乘路線',
+        openBuilder: '在生成器開啟',
+        noPins: '尚未釘選任何連結。在生成器點「釘選」即可快速收藏常用網址。',
+        fwdLabel: '順向 → 往',
+        bwdLabel: '逆向 → 往',
+        platPrefix: '第 ',
+        platSuffix: ' 月台'
+      },
+      en: {
+        brandTitle: 'Allied Railways',
+        brandSub: 'PictureSign Control Dashboard',
+        navBuilder: 'Platform Sign Builder',
+        navExplorer: 'Line Explorer & Search',
+        navSignPic: 'SignPic Bulk Tools & Pins',
+        navSync: 'Database Recheck & Editor',
+        quickSettings: 'Quick Settings',
+        lblGhUser: 'GitHub User',
+        lblGhRepo: 'Repository',
+        lblUrlMode: 'Image Host',
+        lblCopyFmt: 'Copy Format',
+        fmtUrl: 'Plain Direct URL (.png)',
+        fmtSize: 'URL + Size Tag (#WxH)',
+        fmtSetall: '/signpic setall command',
+        repoStats: 'Repository Stats',
+        statLines: 'AR Lines',
+        statPngs: 'Total PNGs',
+        statPins: 'Pinned Links',
+        statSync: 'Last Sync',
+        lblLinkMode: 'Link Mode:',
+        btnModeLive: 'Auto-Updating (live/)',
+        btnModeFixed: 'Fixed Station',
+        secSelect: 'Select Line, Station & Platform',
+        lblLine: 'Allied Railway Line (49)',
+        lblStation: 'Current Station',
+        lblPlat: 'Platform #',
+        lblTravelDir: 'Travel Direction on Line',
+        lblArrowDir: 'Arrow / Track-Wall Side',
+        optRight: 'Pointing Right (>>>)',
+        optLeft: 'Pointing Left (<<<)',
+        lblDest: 'Destination (To / 往)',
+        lblVia: 'Via Station (Optional)',
+        secOverhead: 'Platform Overhead Wayfinding — Modular 8×1 Strip',
+        btnCopyAll: 'Copy All Overhead Links',
+        secTrackWall: 'Platform Track-Wall Next Station Board',
+        secPillar: 'Station Nameboard',
+        btnPin: 'Pin',
+        btnCopy: 'Copy',
+        secAllUrls: 'All PictureSign Links for This Platform',
+        thTile: 'Sign Tile',
+        thSize: 'Size',
+        thMode: 'Mode',
+        thLink: 'Link / Command',
+        secSearch: 'Global Station Search (English / Chinese / Hiragana)',
+        phSearch: 'Search station, e.g. Origin, 原點, 上野, Luk Shui, Silverveil...',
+        secBulk: 'SignPicServer Bulk Destination Swap & Group Refresh',
+        lblLineShort: 'Line',
+        lblOldDest: 'Old Destination (Fixed URL)',
+        lblNewDest: 'New Destination (Fixed URL)',
+        lblGroup: 'SignPic Group Name',
+        btnCopyReplace: 'Copy /signpic replaceall',
+        btnCopyRefresh: 'Copy /signpic refresh',
+        noteBulk: 'Tip: If your signs use Auto-Updating (live/) links, you only need to re-sync GitHub and run /signpic refresh <group>—no link changes needed!',
+        secPins: 'Pinned / Bookmarked Sign Links',
+        btnClearPins: 'Clear All Pins',
+        syncNote: '<strong>How Updates Work:</strong> The top "Auto-Updating (live/)" button selects role-based links. Use "Check Live Database" below to compare the live DB against CHLAR, then click "Copy Update Prompt for AI" so I can regenerate & push the updated PNGs! Keys stay strictly in your browser localStorage.',
+        secDbCheck: '1. Live Railway Database Recheck (Compare Live DB vs CHLAR)',
+        btnCheckDb: 'Check Live Database for Updates',
+        btnCopyAi: 'Copy Update Prompt for AI',
+        btnClearCreds: 'Clear Saved Key',
+        secEditor: '2. Visual Hiragana & Pillar Color Editor',
+        btnDlHira: 'Download hiragana.json',
+        btnDlStyle: 'Download station_styles.json',
+        btnCopyEdits: 'Copy Edits for AI to Apply',
+        phEditor: 'Filter stations to edit Hiragana or 1×2 pillar color...',
+        thStName: 'Station (EN / ZH)',
+        thHira: 'Japanese Hiragana',
+        thPillarCol: '1×2 Pillar Color',
+        hoverCopy: 'Click to Copy',
+        copied: 'Copied to clipboard!',
+        liveBanner: '<strong>Auto-Updating Link Mode (<code>live/</code>) ON:</strong> Terminus, Next Station, Interchanges, and <code>6×1</code> Track-Wall stay at the <strong>exact same URL</strong> after database re-syncs—just run <code>/signpic refresh &lt;group&gt;</code>! (Note: toggling this selects live/ URLs; use the Database Recheck tab to check & sync DB updates.)',
+        fixedBanner: '<strong>Fixed Station Link Mode:</strong> Uses station-named PNG URLs (e.g. <code>A16_To_LuminarisHarbour.png</code>)—ideal for short-turns or fixed destinations.',
+        modeLiveTag: 'Auto (live/)',
+        modeFixedTag: 'Fixed',
+        noVia: '(None — chevrons only)',
+        xchHeadingNext: 'Connecting Lines at Next Station',
+        xchHeadingCur: 'Connecting Lines at Current Station',
+        xchNone: 'No other connecting lines',
+        openBuilder: 'Open in Builder',
+        noPins: 'No pinned links yet. Click Pin on any sign in the Builder to bookmark it.',
+        fwdLabel: 'Forward → To',
+        bwdLabel: 'Backward → To',
+        platPrefix: 'Platform ',
+        platSuffix: ''
+      }
+    };
+
+    let lang = localStorage.getItem('ar_lang') || 'zh';
     let manifest = null;
     let hiraData = {};
     let styleData = { _default: { pillarBg: '#545454' } };
     let editedHira = {};
     let editedStyles = {};
     let lastDiffSummary = '';
-    let linkMode = localStorage.getItem('ar_linkMode') || 'live'; // 'live' | 'fixed'
+    let linkMode = localStorage.getItem('ar_linkMode') || 'live';
     let pins = JSON.parse(localStorage.getItem('ar_pins') || '[]');
+    let currentOverheadUrls = [];
 
     const $ = id => document.getElementById(id);
+    const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
 
-    function showToast(msg) {
-      const t = $('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1800);
+    function contrastText(hex) {
+      if (!hex || hex.length < 7) return '#ffffff';
+      const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      return (0.299*r + 0.587*g + 0.114*b) > 192 ? '#181818' : '#ffffff';
     }
 
-    function copyText(txt, label = 'Copied to clipboard!') {
-      navigator.clipboard.writeText(txt).then(() => showToast(label));
+    function applyLang() {
+      localStorage.setItem('ar_lang', lang);
+      $('langZhBtn').className = 'seg-btn' + (lang === 'zh' ? ' active' : '');
+      $('langEnBtn').className = 'seg-btn' + (lang === 'en' ? ' active' : '');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (key === 'syncNote') el.innerHTML = t(key);
+        else el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPh);
+      });
+      updateModeButtons();
+      if (manifest) {
+        populateLineSelectors(true);
+        renderRouteExplorer();
+        renderPins();
+        updateSpCommands();
+      }
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg || t('copied');
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function copyText(txt, label) {
+      navigator.clipboard.writeText(txt).then(() => showToast(label || t('copied')));
     }
 
     function getBaseUrl() {
@@ -626,16 +859,14 @@
         const r = (location.pathname.split('/').filter(Boolean)[0]) || 'CHLAR';
         $('ghUser').value = localStorage.getItem('ar_ghUser') || u;
         $('ghRepo').value = localStorage.getItem('ar_ghRepo') || r;
-        $('urlMode').value = localStorage.getItem('ar_urlMode') || 'raw';
       } else {
         $('ghUser').value = localStorage.getItem('ar_ghUser') || 'bread0727';
         $('ghRepo').value = localStorage.getItem('ar_ghRepo') || 'CHLAR';
-        $('urlMode').value = localStorage.getItem('ar_urlMode') || 'raw';
       }
+      $('urlMode').value = localStorage.getItem('ar_urlMode') || 'raw';
       $('copyFmt').value = localStorage.getItem('ar_copyFmt') || 'url';
       $('sbUrl').value = localStorage.getItem('ar_sbUrl') || '';
       $('sbKey').value = localStorage.getItem('ar_sbKey') || '';
-      updateModeButtons();
     }
 
     function updateModeButtons() {
@@ -643,10 +874,8 @@
       $('modeLiveBtn').className = 'seg-btn' + (isLive ? ' live-active' : '');
       $('modeFixedBtn').className = 'seg-btn' + (!isLive ? ' active' : '');
       $('modeBadge').className = 'badge ' + (isLive ? 'badge-live' : 'badge-fixed');
-      $('modeBadge').textContent = isLive ? 'Auto-Updating (live/)' : 'Fixed Station';
-      $('modeBanner').innerHTML = isLive
-        ? `<strong>Auto-Updating Link Mode (<code>live/</code>) ON:</strong> Terminus (<code>To_Forward</code> / <code>To_Backward</code>), Next Station, Interchanges, and <code>6×1</code> Track-Wall URLs stay at the <strong>exact same link</strong> even if new stations or new terminuses are added later—just re-sync &amp; run <code>/signpic refresh &lt;group&gt;</code>!`
-        : `<strong>Fixed Station Link Mode ON:</strong> Uses exact station-named URLs (e.g. <code>A16_To_LuminarisHarbour.png</code>)—ideal for short-turn services or custom intermediate destinations.`;
+      $('modeBadge').textContent = isLive ? t('modeLiveTag') : t('modeFixedTag');
+      $('modeBanner').innerHTML = isLive ? t('liveBanner') : t('fixedBanner');
       $('destWrap').style.opacity = isLive ? '0.55' : '1';
       $('destSel').disabled = isLive;
     }
@@ -655,29 +884,48 @@
       return manifest.lines.find(l => l.code === $('lineSel').value) || manifest.lines[0];
     }
 
-    function populateLineSelectors() {
+    function renderXchChips(list) {
+      if (!list || !list.length) return `<span style="color:var(--muted);font-size:0.8rem;">${t('xchNone')}</span>`;
+      return list.map(x => {
+        const fg = contrastText(x.color);
+        const label = lang === 'zh' ? (x.zh || x.name || x.code) : (x.name || x.zh || x.code);
+        return `<span class="xch-chip" title="${x.co} ${x.code} ${x.name} / ${x.zh}">
+          <span class="xch-circle" style="background:${x.color};color:${fg}">${x.badge}</span>
+          <span>${label}</span>
+        </span>`;
+      }).join('');
+    }
+
+    function populateLineSelectors(preserveSelection = false) {
       const l = currentLine();
-      $('linePill').innerHTML = `<span class="dot" style="background:${l.color}"></span><strong>${l.code}</strong> ${l.name} · ${l.name_zh}`;
-      $('platSel').innerHTML = l.platforms.map(p => `<option value="${p}">Platform ${p}</option>`).join('');
+      const prevSt = $('stationSel').value;
+      const prevPl = $('platSel').value;
+      const prevDe = $('destSel').value;
+      const prevVi = $('viaSel').value;
+
+      $('linePill').innerHTML = `<span class="dot" style="background:${l.color}"></span><strong>${l.code}</strong> ${l.name_zh} · ${l.name}`;
+      $('platSel').innerHTML = l.platforms.map(p => `<option value="${p}">${t('platPrefix')}${p}${t('platSuffix')}</option>`).join('');
+      if (preserveSelection && prevPl && l.platforms.includes(prevPl)) $('platSel').value = prevPl;
 
       const stops = l.stops || [];
-      if (stops.length === 0) {
-        ['stationSel','destSel','viaSel'].forEach(id => $(id).innerHTML = '<option value="">(No stops in DB yet)</option>');
+      if (!stops.length) {
+        ['stationSel','destSel','viaSel'].forEach(id => $(id).innerHTML = '<option value="">—</option>');
         renderBuilder();
         return;
       }
 
-      const optHtml = stops.map((s, i) => `<option value="${i}">${i+1}. ${s.en} (${s.zh})</option>`).join('');
+      const optHtml = stops.map((s, i) => `<option value="${i}">${i+1}. ${s.zh} — ${s.en}</option>`).join('');
       $('stationSel').innerHTML = optHtml;
       $('destSel').innerHTML = optHtml;
-      $('viaSel').innerHTML = `<option value="">(None — chevrons only)</option>` + optHtml;
+      $('viaSel').innerHTML = `<option value="">${t('noVia')}</option>` + optHtml;
 
-      $('stationSel').value = Math.min(1, stops.length - 1);
-      $('destSel').value = stops.length - 1;
+      $('stationSel').value = (preserveSelection && prevSt !== '' && +prevSt < stops.length) ? prevSt : Math.min(1, stops.length - 1);
+      $('destSel').value = (preserveSelection && prevDe !== '' && +prevDe < stops.length) ? prevDe : (stops.length - 1);
+      if (preserveSelection && prevVi !== '' && +prevVi < stops.length) $('viaSel').value = prevVi;
 
-      // Update travel direction labels with actual termini names
-      $('travelDirSel').options[0].textContent = `Forward → ${stops[stops.length - 1].en} (${stops[stops.length - 1].zh})`;
-      $('travelDirSel').options[1].textContent = `Backward → ${stops[0].en} (${stops[0].zh})`;
+      const last = stops[stops.length - 1], first = stops[0];
+      $('travelDirSel').options[0].textContent = `${t('fwdLabel')} ${last.zh} (${last.en})`;
+      $('travelDirSel').options[1].textContent = `${t('bwdLabel')} ${first.zh} (${first.en})`;
 
       renderBuilder();
     }
@@ -687,27 +935,27 @@
         pins.unshift({ label, size, url });
         localStorage.setItem('ar_pins', JSON.stringify(pins));
         renderPins();
-        showToast('Pinned link!');
+        showToast(lang === 'zh' ? '已釘選此連結！' : 'Pinned link!');
       } else {
-        showToast('Already pinned!');
+        showToast(lang === 'zh' ? '此連結已在釘選清單中' : 'Already pinned!');
       }
     }
 
     function renderPins() {
       $('stPins').textContent = pins.length;
-      if (pins.length === 0) {
-        $('pinsList').innerHTML = 'No pinned links yet. Click <strong>Pin</strong> on any sign in the Builder to save it here for instant access.';
+      if (!pins.length) {
+        $('pinsList').innerHTML = t('noPins');
         return;
       }
       $('pinsList').innerHTML = `<table class="url-table">
-        <thead><tr><th>Label</th><th>Size</th><th>URL</th><th></th></tr></thead>
+        <thead><tr><th>${t('thTile')}</th><th>${t('thSize')}</th><th>${t('thLink')}</th><th></th></tr></thead>
         <tbody>${pins.map((p, idx) => `
           <tr>
             <td><strong>${p.label}</strong></td>
             <td><span class="badge">${p.size}</span></td>
             <td class="code">${p.url}</td>
             <td style="white-space:nowrap;">
-              <button class="btn btn-primary btn-sm" data-pin-copy="${idx}">Copy</button>
+              <button class="btn btn-primary btn-sm" data-pin-copy="${idx}">${t('btnCopy')}</button>
               <button class="btn btn-sm" data-pin-del="${idx}">×</button>
             </td>
           </tr>`).join('')}
@@ -727,8 +975,6 @@
       });
     }
 
-    let currentOverheadUrls = [];
-
     function renderBuilder() {
       saveSettings();
       const l = currentLine();
@@ -736,8 +982,8 @@
       const localBase = './signs';
       const lf = l.folder;
       const p = $('platSel').value || '1';
-      const tDir = $('travelDirSel').value; // 'Forward' | 'Backward'
-      const aDir = $('arrowDirSel').value;  // 'R' | 'L'
+      const tDir = $('travelDirSel').value;
+      const aDir = $('arrowDirSel').value;
       const isLive = linkMode === 'live';
       const stops = l.stops || [];
 
@@ -745,7 +991,7 @@
       const blankRel  = `${lf}/overhead/Blank_${lf}.png`;
       const nsRel     = `${lf}/overhead/${lf}_NS.png`;
 
-      const tiles = [{ label: `${l.code} Platform ${p} Header`, size: '2×1', mode: 'Static', rel: headerRel }];
+      const tiles = [{ label: `${l.code} P${p}`, size: '2×1', mode: 'Static', rel: headerRel }];
 
       if (stops.length > 0) {
         const curIdx = parseInt($('stationSel').value || '0', 10);
@@ -757,41 +1003,40 @@
         const viaVal = $('viaSel').value;
         const via = viaVal !== '' ? stops[parseInt(viaVal, 10)] : null;
 
-        // Destination tile
-        const toRel = isLive
-          ? `${lf}/live/${lf}_To_${tDir}.png`
-          : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
+        const toRel = isLive ? `${lf}/live/${lf}_To_${tDir}.png` : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
         tiles.push({
-          label: isLive ? `${l.code} To ${tDir} Terminus (${autoDest.en})` : `${l.code} To ${fixedDest.en}`,
+          label: isLive ? `${l.code} 往 ${autoDest.zh} (${autoDest.en})` : `${l.code} 往 ${fixedDest.zh} (${fixedDest.en})`,
           size: '1×1',
           mode: isLive ? 'Auto' : 'Fixed',
           rel: toRel
         });
 
-        // Via / Chevrons tile
         tiles.push({
-          label: via ? `Via ${via.en} (${aDir})` : `Chevrons (${aDir})`,
+          label: via ? `經 ${via.zh} (${aDir})` : `箭咀 (${aDir})`,
           size: '1×1',
           mode: 'Static',
           rel: via ? `${lf}/overhead/${lf}_Via_${aDir}_${via.slug}.png` : `${lf}/overhead/${lf}_Via_${aDir}.png`
         });
 
-        // Next Station + Interchange tiles
         if (next) {
-          tiles.push({ label: 'Next Station Label', size: '1×1', mode: 'Static', rel: nsRel });
-          const nsStRel = isLive
-            ? `${lf}/live/${lf}_${cur.slug}_NS_${tDir}.png`
-            : `${lf}/overhead/${lf}_NS_${next.slug}.png`;
-          const icRel = isLive
-            ? `${lf}/live/${lf}_${cur.slug}_Interchange_${tDir}.png`
-            : `${lf}/overhead/${lf}_Interchange_${next.slug}.png`;
-          tiles.push({ label: `Next: ${next.en}`, size: '1×1', mode: isLive ? 'Auto' : 'Fixed', rel: nsStRel });
-          tiles.push({ label: `Interchanges at ${next.en}`, size: '2×1', mode: isLive ? 'Auto' : 'Fixed', rel: icRel });
+          tiles.push({ label: '下一站標籤 (NS)', size: '1×1', mode: 'Static', rel: nsRel });
+          const nsStRel = isLive ? `${lf}/live/${lf}_${cur.slug}_NS_${tDir}.png` : `${lf}/overhead/${lf}_NS_${next.slug}.png`;
+          const icRel   = isLive ? `${lf}/live/${lf}_${cur.slug}_Interchange_${tDir}.png` : `${lf}/overhead/${lf}_Interchange_${next.slug}.png`;
+          tiles.push({ label: `下一站：${next.zh} (${next.en})`, size: '1×1', mode: isLive ? 'Auto' : 'Fixed', rel: nsStRel });
+          tiles.push({ label: `${next.zh} 轉乘路線 (${next.xchCount})`, size: '2×1', mode: isLive ? 'Auto' : 'Fixed', rel: icRel });
+
+          $('interchangeBreakdown').innerHTML = `
+            <div style="font-size:0.8rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t('xchHeadingNext')} — ${next.zh} (${next.en})：</div>
+            <div class="xch-wrap">${renderXchChips(next.interchanges)}</div>
+          `;
         } else {
-          tiles.push({ label: 'Blank Spacer (Terminus)', size: '1×1', mode: 'Static', rel: blankRel });
+          tiles.push({ label: '空白填補 (終點站)', size: '1×1', mode: 'Static', rel: blankRel });
+          $('interchangeBreakdown').innerHTML = `
+            <div style="font-size:0.8rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t('xchHeadingCur')} — ${cur.zh} (${cur.en})：</div>
+            <div class="xch-wrap">${renderXchChips(cur.interchanges)}</div>
+          `;
         }
 
-        // Track-Wall 6x1
         const twRel = isLive
           ? `${lf}/live/${lf}_${cur.slug}_TrackWall_${tDir}_${aDir}.png`
           : (next ? `${lf}/trackwall/${lf}_${cur.slug}_to_${next.slug}_${aDir}.png` : `${lf}/trackwall/${lf}_${cur.slug}_Terminus_${aDir}.png`);
@@ -799,57 +1044,56 @@
         const twFull = `${base}/${twRel}`;
         $('twUrl').textContent = formatCopyOutput(twFull, '6×1');
         $('copyTwBtn').onclick = () => copyText(formatCopyOutput(twFull, '6×1'));
-        $('pinTwBtn').onclick = () => addPin(`${l.code} ${cur.en} TrackWall (${tDir}/${aDir})`, '6×1', twFull);
+        $('pinTwBtn').onclick = () => addPin(`${l.code} ${cur.zh} 軌道牆 (${tDir}/${aDir})`, '6×1', twFull);
 
-        // Pillar 1x2
         const piRel = `${lf}/pillar/${cur.slug}_${lf}.png`;
         $('pillarImg').src = `${localBase}/${piRel}`;
         const piFull = `${base}/${piRel}`;
         $('pillarUrl').textContent = formatCopyOutput(piFull, '1×2');
         $('copyPillarBtn').onclick = () => copyText(formatCopyOutput(piFull, '1×2'));
       } else {
-        tiles.push({ label: `Chevrons (${aDir})`, size: '1×1', mode: 'Static', rel: `${lf}/overhead/${lf}_Via_${aDir}.png` });
-        tiles.push({ label: 'Next Station Label', size: '1×1', mode: 'Static', rel: nsRel });
-        tiles.push({ label: 'Blank Spacer', size: '1×1', mode: 'Static', rel: blankRel });
-        $('twImg').src = ''; $('twUrl').textContent = '(No stops in database yet)';
-        $('pillarImg').src = ''; $('pillarUrl').textContent = '(No stops yet)';
+        tiles.push({ label: `箭咀 (${aDir})`, size: '1×1', mode: 'Static', rel: `${lf}/overhead/${lf}_Via_${aDir}.png` });
+        tiles.push({ label: '下一站標籤 (NS)', size: '1×1', mode: 'Static', rel: nsRel });
+        tiles.push({ label: '空白填補', size: '1×1', mode: 'Static', rel: blankRel });
+        $('interchangeBreakdown').innerHTML = '';
+        $('twImg').src = ''; $('twUrl').textContent = '—';
+        $('pillarImg').src = ''; $('pillarUrl').textContent = '—';
       }
 
-      currentOverheadUrls = tiles.map(t => formatCopyOutput(`${base}/${t.rel}`, t.size));
+      currentOverheadUrls = tiles.map(x => formatCopyOutput(`${base}/${x.rel}`, x.size));
 
-      // Render overhead strip
-      $('overheadStrip').innerHTML = tiles.map((t, i) => `
-        <button class="tile-btn" title="Copy: ${base}/${t.rel}" data-idx="${i}">
-          <img src="${localBase}/${t.rel}" alt="${t.label}" />
+      $('overheadStrip').innerHTML = tiles.map((x, i) => `
+        <button class="tile-btn" data-hover="${t('hoverCopy')}" title="${base}/${x.rel}" data-idx="${i}">
+          <img src="${localBase}/${x.rel}" alt="${x.label}" />
         </button>
       `).join('');
       $('overheadStrip').querySelectorAll('.tile-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const t = tiles[+btn.dataset.idx];
-          copyText(formatCopyOutput(`${base}/${t.rel}`, t.size), `Copied ${t.label}!`);
+          const x = tiles[+btn.dataset.idx];
+          copyText(formatCopyOutput(`${base}/${x.rel}`, x.size));
         });
       });
 
-      // Render table
-      const allRows = [...tiles, { label: 'Blank Spacer', size: '1×1', mode: 'Static', rel: blankRel }];
+      const allRows = [...tiles, { label: '空白填補 (Blank)', size: '1×1', mode: 'Static', rel: blankRel }];
       if (stops.length > 0) {
         const cur = stops[parseInt($('stationSel').value || '0', 10)];
         const twRel = $('twImg').getAttribute('src').replace(`${localBase}/`, '');
-        allRows.push({ label: `${l.code} ${cur.en} Track-Wall`, size: '6×1', mode: isLive ? 'Auto' : 'Fixed', rel: twRel });
-        allRows.push({ label: `${l.code} ${cur.en} Pillar Nameboard`, size: '1×2', mode: 'Auto', rel: `${lf}/pillar/${cur.slug}_${lf}.png` });
+        allRows.push({ label: `${l.code} ${cur.zh} 軌道牆 (6×1)`, size: '6×1', mode: isLive ? 'Auto' : 'Fixed', rel: twRel });
+        allRows.push({ label: `${l.code} ${cur.zh} 直立站名牌 (1×2)`, size: '1×2', mode: 'Auto', rel: `${lf}/pillar/${cur.slug}_${lf}.png` });
       }
       $('urlRows').innerHTML = allRows.map((r, i) => {
         const rawUrl = `${base}/${r.rel}`;
         const out = formatCopyOutput(rawUrl, r.size);
         const mCls = r.mode === 'Auto' ? 'badge-live' : 'badge-fixed';
+        const mTxt = r.mode === 'Auto' ? (lang === 'zh' ? '自動' : 'Auto') : (lang === 'zh' ? '固定' : r.mode);
         return `<tr>
           <td>${r.label}</td>
           <td><span class="badge">${r.size}</span></td>
-          <td><span class="badge ${mCls}">${r.mode}</span></td>
+          <td><span class="badge ${mCls}">${mTxt}</span></td>
           <td class="code">${out}</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-sm" data-row-pin="${i}">Pin</button>
-            <button class="btn btn-primary btn-sm" data-row-copy="${i}">Copy</button>
+            <button class="btn btn-sm" data-row-pin="${i}">${t('btnPin')}</button>
+            <button class="btn btn-primary btn-sm" data-row-copy="${i}">${t('btnCopy')}</button>
           </td>
         </tr>`;
       }).join('');
@@ -867,15 +1111,14 @@
       });
     }
 
-    // ---- Tab 2: Explorer & Global Search ----
     function renderRouteExplorer() {
       const code = $('explorerLineSel').value;
       const l = manifest.lines.find(x => x.code === code) || manifest.lines[0];
       const base = getBaseUrl();
       const lf = l.folder;
-      $('routeTitle').innerHTML = `<span class="dot" style="background:${l.color};vertical-align:middle;margin-right:8px;"></span>[${l.code}] ${l.name} · ${l.name_zh} (${l.stops.length} stops)`;
+      $('routeTitle').innerHTML = `<span class="dot" style="background:${l.color};vertical-align:middle;margin-right:8px;"></span>[${l.code}] ${l.name_zh} · ${l.name} (${l.stops.length})`;
       if (!l.stops.length) {
-        $('routeList').innerHTML = '<div class="note">No stops configured in the railway database for this line yet.</div>';
+        $('routeList').innerHTML = '<div class="note">此路線在資料庫中暫時未設定車站。</div>';
         return;
       }
       $('routeList').innerHTML = l.stops.map((s, idx) => `
@@ -883,17 +1126,18 @@
           <div class="route-left">
             <span class="route-dot" style="background:${l.color}"></span>
             <div class="route-names">
-              <strong>${idx+1}. ${s.en}</strong>
-              <span>${s.zh} · ${s.hira || ''}</span>
-              ${s.xchCount > 0 ? `<span class="badge">${s.xchCount} interchanges</span>` : ''}
+              <strong>${idx+1}. ${s.zh} — ${s.en}</strong>
+              <span>${s.hira || ''}</span>
+              ${s.interchanges && s.interchanges.length ? `<div class="xch-wrap" style="margin-top:6px;">${renderXchChips(s.interchanges)}</div>` : ''}
             </div>
           </div>
           <div class="route-actions">
-            <button class="btn btn-sm" data-ex-open="${l.code}|${idx}">Open in Builder</button>
-            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/overhead/${lf}_To_${s.slug}.png|1×1">To</button>
-            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/pillar/${s.slug}_${lf}.png|1×2">Pillar</button>
-            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/live/${lf}_${s.slug}_TrackWall_Forward_R.png|6×1">Wall Fwd→</button>
-            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/live/${lf}_${s.slug}_TrackWall_Backward_L.png|6×1">Wall ←Bwd</button>
+            <button class="btn btn-primary btn-sm" data-ex-open="${l.code}|${idx}">${t('openBuilder')}</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/overhead/${lf}_To_${s.slug}.png|1×1">往 To</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/overhead/${lf}_Interchange_${s.slug}.png|2×1">轉乘</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/pillar/${s.slug}_${lf}.png|1×2">站名牌</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/live/${lf}_${s.slug}_TrackWall_Forward_R.png|6×1">軌道牆→</button>
+            <button class="btn btn-sm" data-ex-copy="${base}/${lf}/live/${lf}_${s.slug}_TrackWall_Backward_L.png|6×1">←軌道牆</button>
           </div>
         </div>
       `).join('');
@@ -928,13 +1172,13 @@
         });
       });
       if (!hits.length) {
-        $('searchResults').innerHTML = '<div class="note">No matching Allied Railways station found.</div>';
+        $('searchResults').innerHTML = '<div class="note">找不到符合的聯合鐵路車站。</div>';
         return;
       }
-      $('searchResults').innerHTML = hits.slice(0, 24).map(h => `
+      $('searchResults').innerHTML = hits.slice(0, 28).map(h => `
         <button class="btn btn-sm" style="margin:3px;" data-jump="${h.line.code}|${h.idx}">
           <span class="dot" style="background:${h.line.color};width:10px;height:10px;"></span>
-          <strong>${h.line.code}</strong> ${h.stop.en} (${h.stop.zh})
+          <strong>${h.line.code}</strong> ${h.stop.zh} (${h.stop.en})
         </button>
       `).join('');
       $('searchResults').querySelectorAll('[data-jump]').forEach(b => {
@@ -949,15 +1193,14 @@
       });
     }
 
-    // ---- Tab 3: SignPic Bulk Tools ----
     function populateSpSelectors() {
       const l = manifest.lines.find(x => x.code === $('spLineSel').value) || manifest.lines[0];
       const stops = l.stops || [];
       if (!stops.length) {
-        $('spOldDest').innerHTML = '<option value="">(No stops)</option>';
-        $('spNewDest').innerHTML = '<option value="">(No stops)</option>';
+        $('spOldDest').innerHTML = '<option value="">—</option>';
+        $('spNewDest').innerHTML = '<option value="">—</option>';
       } else {
-        const html = stops.map((s, i) => `<option value="${s.slug}">${s.en} (${s.zh})</option>`).join('');
+        const html = stops.map(s => `<option value="${s.slug}">${s.zh} (${s.en})</option>`).join('');
         $('spOldDest').innerHTML = html;
         $('spNewDest').innerHTML = html;
         $('spOldDest').selectedIndex = 0;
@@ -975,21 +1218,20 @@
       const grp = ($('spGroup').value || 'ar_signs').trim();
       $('spReplaceCmd').textContent = oldS && newS
         ? `/signpic replaceall ${base}/${lf}/overhead/${lf}_To_${oldS}.png ${base}/${lf}/overhead/${lf}_To_${newS}.png`
-        : '(Select a line with stops)';
+        : '—';
       $('spRefreshCmd').textContent = `/signpic refresh ${grp}`;
     }
 
-    // ---- Tab 4: Live Database Recheck & Hiragana/Pillar Editor ----
     async function checkLiveDatabase() {
       const sbUrl = ($('sbUrl').value || '').trim().replace(/\/$/, '');
       const sbKey = ($('sbKey').value || '').trim();
       if (!sbUrl || !sbKey) {
-        showToast('Enter Supabase URL and Anon Key first');
+        showToast(lang === 'zh' ? '請先輸入 Supabase URL 與 Anon Key' : 'Enter Supabase URL and Anon Key first');
         return;
       }
       localStorage.setItem('ar_sbUrl', sbUrl);
       localStorage.setItem('ar_sbKey', sbKey);
-      $('diffOutput').innerHTML = '<div class="note">Querying live railway database...</div>';
+      $('diffOutput').innerHTML = `<div class="note">${lang === 'zh' ? '正在讀取即時資料庫...' : 'Querying live database...'}</div>`;
 
       try {
         const hdr = { apikey: sbKey, Authorization: `Bearer ${sbKey}`, Accept: 'application/json' };
@@ -1011,7 +1253,7 @@
         ]);
 
         const arComp = companies.find(c => c.short_code === 'AR');
-        if (!arComp) throw new Error('AR company not found in database');
+        if (!arComp) throw new Error('AR company not found');
         const stMap = Object.fromEntries(stations.map(s => [s.id, s]));
         const liveArLines = lines.filter(l => l.company_id === arComp.id && l.line_code !== 'CO');
         const localMap = Object.fromEntries(manifest.lines.map(l => [l.code, l]));
@@ -1023,41 +1265,41 @@
             .map(r => stMap[r.station_id]).filter(Boolean);
 
           if (!loc) {
-            diffs.push({ type: 'add', text: `New AR line: [${ll.line_code}] ${ll.name} (${ll.name_zh}) — ${liveStops.length} stops` });
+            diffs.push({ type: 'add', text: `新增路線：[${ll.line_code}] ${ll.name_zh} (${ll.name}) — ${liveStops.length} 站` });
             return;
           }
           if ((loc.color||'').toUpperCase() !== (ll.colour_hex||'').toUpperCase()) {
-            diffs.push({ type: 'mod', text: `[${ll.line_code}] Color changed: ${loc.color} → ${ll.colour_hex}` });
+            diffs.push({ type: 'mod', text: `[${ll.line_code}] 顏色變更：${loc.color} → ${ll.colour_hex}` });
           }
           if (loc.name !== ll.name || loc.name_zh !== ll.name_zh) {
-            diffs.push({ type: 'mod', text: `[${ll.line_code}] Line renamed: ${loc.name}/${loc.name_zh} → ${ll.name}/${ll.name_zh}` });
+            diffs.push({ type: 'mod', text: `[${ll.line_code}] 路線改名：${loc.name_zh}/${loc.name} → ${ll.name_zh}/${ll.name}` });
           }
           const locNames = loc.stops.map(s => s.en);
           const liveNames = liveStops.map(s => s.name_en);
           if (JSON.stringify(locNames) !== JSON.stringify(liveNames)) {
             const added = liveNames.filter(n => !locNames.includes(n));
             const removed = locNames.filter(n => !liveNames.includes(n));
-            let detail = `[${ll.line_code}] Stops updated (${locNames.length} → ${liveNames.length})`;
-            if (added.length) detail += ` | Added: ${added.join(', ')}`;
-            if (removed.length) detail += ` | Removed: ${removed.join(', ')}`;
-            if (!added.length && !removed.length) detail += ` | Stop order changed`;
+            let detail = `[${ll.line_code}] 車站變動 (${locNames.length} → ${liveNames.length})`;
+            if (added.length) detail += ` | 新增：${added.join(', ')}`;
+            if (removed.length) detail += ` | 移除：${removed.join(', ')}`;
+            if (!added.length && !removed.length) detail += ` | 站序變更`;
             diffs.push({ type: added.length ? 'add' : 'mod', text: detail });
           }
         });
 
         if (diffs.length === 0) {
-          $('diffOutput').innerHTML = `<div class="callout"><strong>Up to date!</strong> Live database matches your CHLAR repository across all ${liveArLines.length} AR lines.</div>`;
+          $('diffOutput').innerHTML = `<div class="callout"><strong>已是最新狀態！</strong>即時資料庫與 CHLAR 的全部 ${liveArLines.length} 條聯鐵路線完全一致。</div>`;
           $('copyRecheckPromptBtn').disabled = true;
           lastDiffSummary = '';
         } else {
-          $('diffOutput').innerHTML = `<div style="margin-bottom:8px;font-weight:700;">Found ${diffs.length} change(s) in the live database:</div>` +
+          $('diffOutput').innerHTML = `<div style="margin-bottom:8px;font-weight:700;">偵測到 ${diffs.length} 項資料庫更新：</div>` +
             diffs.map(d => `<div class="diff-item diff-${d.type}">${d.text}</div>`).join('');
-          lastDiffSummary = `Please re-sync CHLAR from the server database and push updated AR signage PNGs. Detected changes:\n` +
+          lastDiffSummary = `請幫我從伺服器資料庫重新同步 CHLAR 並推送最新聯合鐵路指示牌圖片。偵測到的變動如下：\n` +
             diffs.map(d => `- ${d.text}`).join('\n');
           $('copyRecheckPromptBtn').disabled = false;
         }
       } catch (err) {
-        $('diffOutput').innerHTML = `<div class="diff-item diff-del">Database check failed: ${err.message}</div>`;
+        $('diffOutput').innerHTML = `<div class="diff-item diff-del">檢查失敗：${err.message}</div>`;
       }
     }
 
@@ -1072,7 +1314,7 @@
         const hi = (editedHira[s.en] !== undefined ? editedHira[s.en] : (hiraData[s.en] || ''));
         const bg = (editedStyles[s.en] !== undefined ? editedStyles[s.en] : (styleData[s.en]?.pillarBg || styleData._default?.pillarBg || '#545454'));
         return `<tr>
-          <td><strong>${s.en}</strong> <span style="color:var(--muted)">${s.zh}</span></td>
+          <td><strong>${s.zh}</strong> <span style="color:var(--muted)">${s.en}</span></td>
           <td><input data-ed-hira="${s.en}" value="${hi}" style="padding:5px 8px;" /></td>
           <td>
             <div style="display:flex;align-items:center;gap:6px;">
@@ -1123,27 +1365,29 @@
       $('stDate').textContent = (manifest.generatedAt || '').slice(0, 10);
 
       const lineOpts = manifest.lines.map(l =>
-        `<option value="${l.code}">[${l.code}] ${l.name} — ${l.name_zh} (${l.stops.length} stops)</option>`
+        `<option value="${l.code}">[${l.code}] ${l.name_zh} — ${l.name} (${l.stops.length})</option>`
       ).join('');
       $('lineSel').innerHTML = lineOpts;
       $('explorerLineSel').innerHTML = lineOpts;
       $('spLineSel').innerHTML = lineOpts;
-      if (manifest.lines.some(l => l.code === 'A16')) {
-        $('lineSel').value = 'A16';
-        $('explorerLineSel').value = 'A16';
-        $('spLineSel').value = 'A16';
+      if (manifest.lines.some(l => l.code === 'A1')) {
+        $('lineSel').value = 'A1';
+        $('explorerLineSel').value = 'A1';
+        $('spLineSel').value = 'A1';
       }
 
       document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       $('modeLiveBtn').addEventListener('click', () => { linkMode = 'live'; updateModeButtons(); renderBuilder(); });
       $('modeFixedBtn').addEventListener('click', () => { linkMode = 'fixed'; updateModeButtons(); renderBuilder(); });
+      $('langZhBtn').addEventListener('click', () => { lang = 'zh'; applyLang(); });
+      $('langEnBtn').addEventListener('click', () => { lang = 'en'; applyLang(); });
 
-      $('lineSel').addEventListener('change', populateLineSelectors);
+      $('lineSel').addEventListener('change', () => populateLineSelectors(false));
       ['stationSel','platSel','travelDirSel','arrowDirSel','destSel','viaSel','ghUser','ghRepo','urlMode','copyFmt']
         .forEach(id => $(id).addEventListener('change', () => { renderBuilder(); renderRouteExplorer(); updateSpCommands(); }));
       ['ghUser','ghRepo'].forEach(id => $(id).addEventListener('input', () => { renderBuilder(); updateSpCommands(); }));
 
-      $('copyAllOverheadBtn').addEventListener('click', () => copyText(currentOverheadUrls.join('\n'), `Copied all ${currentOverheadUrls.length} overhead links!`));
+      $('copyAllOverheadBtn').addEventListener('click', () => copyText(currentOverheadUrls.join('\n'), lang === 'zh' ? `已複製全部 ${currentOverheadUrls.length} 個連結！` : `Copied ${currentOverheadUrls.length} links!`));
       $('explorerLineSel').addEventListener('change', renderRouteExplorer);
       $('globalSearch').addEventListener('input', renderGlobalSearch);
 
@@ -1154,11 +1398,11 @@
       $('clearPinsBtn').addEventListener('click', () => { pins = []; localStorage.setItem('ar_pins','[]'); renderPins(); });
 
       $('checkDbBtn').addEventListener('click', checkLiveDatabase);
-      $('copyRecheckPromptBtn').addEventListener('click', () => copyText(lastDiffSummary, 'Copied update prompt for AI!'));
+      $('copyRecheckPromptBtn').addEventListener('click', () => copyText(lastDiffSummary, lang === 'zh' ? '已複製更新清單，可直接貼給 AI！' : 'Copied update prompt!'));
       $('clearDbCredsBtn').addEventListener('click', () => {
         localStorage.removeItem('ar_sbUrl'); localStorage.removeItem('ar_sbKey');
         $('sbUrl').value = ''; $('sbKey').value = '';
-        showToast('Cleared saved credentials');
+        showToast(lang === 'zh' ? '已清除儲存的金鑰' : 'Cleared saved key');
       });
 
       $('editorSearch').addEventListener('input', renderStationEditor);
@@ -1170,23 +1414,21 @@
       });
       $('copyEditPromptBtn').addEventListener('click', () => {
         const lines = [];
-        Object.entries(editedHira).forEach(([k,v]) => lines.push(`- Hiragana for ${k}: ${v}`));
-        Object.entries(editedStyles).forEach(([k,v]) => lines.push(`- Pillar color for ${k}: ${v}`));
-        if (!lines.length) { showToast('No edits made yet'); return; }
-        copyText(`Please apply these Allied Railways signage updates, regenerate affected lines, and push to CHLAR:\n` + lines.join('\n'), 'Copied edits for AI!');
+        Object.entries(editedHira).forEach(([k,v]) => lines.push(`- ${k} 平假名改為：${v}`));
+        Object.entries(editedStyles).forEach(([k,v]) => lines.push(`- ${k} 站名牌底色改為：${v}`));
+        if (!lines.length) { showToast(lang === 'zh' ? '尚未修改任何車站' : 'No edits made yet'); return; }
+        copyText(`請幫我套用以下聯合鐵路指示牌修改並重新生成推送到 CHLAR：\n` + lines.join('\n'), lang === 'zh' ? '已複製修改內容！' : 'Copied edits!');
       });
 
-      populateLineSelectors();
-      renderRouteExplorer();
       populateSpSelectors();
-      renderPins();
       renderStationEditor();
+      applyLang();
     }
 
     init().catch(err => {
       document.body.innerHTML = `<div style="padding:32px;color:#ff8a8a;font-family:sans-serif">
-        <h2>Could not load data/manifest.json</h2>
-        <p>Enable GitHub Pages on <code>bread0727/CHLAR</code> (Settings → Pages → Branch: main / root) or serve locally over HTTP.</p>
+        <h2>無法載入 data/manifest.json</h2>
+        <p>請在 GitHub 儲存庫 <code>bread0727/CHLAR</code> 開啟 GitHub Pages（Settings → Pages → Branch: main / root）。</p>
         <pre>${err}</pre>
       </div>`;
     });
