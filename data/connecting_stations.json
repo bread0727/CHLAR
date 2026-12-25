@@ -1,3 +1,1002 @@
-{
-  "_comment": "Optional out-of-station / walking-passage connecting stations. Example: \"Upper Plains\": [\"Upper Plains Tsz Tong Wai\"]. Leave empty to show only same-station connecting lines."
+﻿{
+    "Starview Terrace":  [
+                             {
+                                 "station_id":  "8a2cec1f-c086-4fac-9e64-155f1df060c1",
+                                 "name_en":  "Luk Shui",
+                                 "name_zh":  "鹿穗",
+                                 "physical_passageway":  true,
+                                 "lines":  [
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A1",
+                                                   "name":  "Rephoenix Line",
+                                                   "name_zh":  "丹鳳線",
+                                                   "colour_hex":  "#FF0000"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O21",
+                                                   "name":  "City Centre Line",
+                                                   "name_zh":  "市中心線",
+                                                   "colour_hex":  "#5272FF"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O1",
+                                                   "name":  "Azure Line",
+                                                   "name_zh":  "藍海線",
+                                                   "colour_hex":  "#6EAAFF"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U1",
+                                                   "name":  "Celestial Circuit",
+                                                   "name_zh":  "天環線",
+                                                   "colour_hex":  "#00A2E8"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U29",
+                                                   "name":  "Terrestrial Circuit",
+                                                   "name_zh":  "地環線",
+                                                   "colour_hex":  "#C1440E"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A15",
+                                                   "name":  "Pictrealm Line",
+                                                   "name_zh":  "繪天線",
+                                                   "colour_hex":  "#138F27"
+                                               }
+                                           ]
+                             },
+                             {
+                                 "station_id":  "73fb1f27-98f0-4f18-9a89-429e2da83ccd",
+                                 "name_en":  "Luk Chung",
+                                 "name_zh":  "鹿涌",
+                                 "physical_passageway":  true,
+                                 "lines":  {
+                                               "company":  "ISR",
+                                               "line_code":  "O21",
+                                               "name":  "City Centre Line",
+                                               "name_zh":  "市中心線",
+                                               "colour_hex":  "#5272FF"
+                                           }
+                             }
+                         ],
+    "Allied Cyisland":  [
+                            {
+                                "station_id":  "197e1988-ae78-44d6-a87f-3276b93332d9",
+                                "name_en":  "Allied Twilight",
+                                "name_zh":  "聯夕",
+                                "physical_passageway":  false,
+                                "lines":  [
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "O1",
+                                                  "name":  "Azure Line",
+                                                  "name_zh":  "藍海線",
+                                                  "colour_hex":  "#6EAAFF"
+                                              },
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "η-2",
+                                                  "name":  "Sonoaccera Line",
+                                                  "name_zh":  "躍音線",
+                                                  "colour_hex":  "#BCFF00"
+                                              },
+                                              {
+                                                  "company":  "RC",
+                                                  "line_code":  "RC101",
+                                                  "name":  "101",
+                                                  "name_zh":  null,
+                                                  "colour_hex":  "#40A9FF"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A1",
+                                                  "name":  "Rephoenix Line",
+                                                  "name_zh":  "丹鳳線",
+                                                  "colour_hex":  "#FF0000"
+                                              },
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "O4",
+                                                  "name":  "Northern Line",
+                                                  "name_zh":  "北境線",
+                                                  "colour_hex":  "#53CC33"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A2",
+                                                  "name":  "Crapemyrtle Line",
+                                                  "name_zh":  "紫薇線",
+                                                  "colour_hex":  "#A9309F"
+                                              }
+                                          ]
+                            },
+                            {
+                                "station_id":  "ad83c4c9-a87f-4630-a76b-490665a3cdc7",
+                                "name_en":  "Altered Terrace",
+                                "name_zh":  "錯字台",
+                                "physical_passageway":  false,
+                                "lines":  {
+                                              "company":  "UR",
+                                              "line_code":  "U1",
+                                              "name":  "Celestial Circuit",
+                                              "name_zh":  "天環線",
+                                              "colour_hex":  "#00A2E8"
+                                          }
+                            }
+                        ],
+    "Liberty Park":  [
+                         {
+                             "station_id":  "4f94d34a-a6c0-46a7-aa5a-d69411bedd79",
+                             "name_en":  "Aoi Plains",
+                             "name_zh":  "青井原",
+                             "physical_passageway":  false,
+                             "lines":  {
+                                           "company":  "AR",
+                                           "line_code":  "A31",
+                                           "name":  "Alberial Line",
+                                           "name_zh":  "天鵝線",
+                                           "colour_hex":  "#A84C6A"
+                                       }
+                         }
+                     ],
+    "Cloudbend":  [
+                      {
+                          "station_id":  "3029cc8e-4c71-449c-95ee-ac56e4b3f248",
+                          "name_en":  "Blahaj",
+                          "name_zh":  "青藍鯊",
+                          "physical_passageway":  false,
+                          "lines":  [
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A3",
+                                            "name":  "Claureate Line",
+                                            "name_zh":  "錦雲線",
+                                            "colour_hex":  "#F1AF15"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A4",
+                                            "name":  "Helioeuphoria Line",
+                                            "name_zh":  "觀日線",
+                                            "colour_hex":  "#E06101"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A5",
+                                            "name":  "Broadsurf Line",
+                                            "name_zh":  "長波線",
+                                            "colour_hex":  "#2489C7"
+                                        }
+                                    ]
+                      },
+                      {
+                          "station_id":  "2821164e-50e3-42fe-a119-db8ea90c4730",
+                          "name_en":  "Etrior",
+                          "name_zh":  "逸景",
+                          "physical_passageway":  false,
+                          "lines":  [
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A14",
+                                            "name":  "Etrior Line",
+                                            "name_zh":  "逸景線",
+                                            "colour_hex":  "#8AC83C"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A15",
+                                            "name":  "Pictrealm Line",
+                                            "name_zh":  "繪天線",
+                                            "colour_hex":  "#138F27"
+                                        },
+                                        {
+                                            "company":  "ISR",
+                                            "line_code":  "O8",
+                                            "name":  "Equaiota Line",
+                                            "name_zh":  "赤銺線",
+                                            "colour_hex":  "#990000"
+                                        },
+                                        {
+                                            "company":  "ISR",
+                                            "line_code":  "η-4",
+                                            "name":  "The Xoryßëfire",
+                                            "name_zh":  "凌玥線",
+                                            "colour_hex":  "#073763"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A1",
+                                            "name":  "Rephoenix Line",
+                                            "name_zh":  "丹鳳線",
+                                            "colour_hex":  "#FF0000"
+                                        },
+                                        {
+                                            "company":  "ISR",
+                                            "line_code":  "η-2",
+                                            "name":  "Sonoaccera Line",
+                                            "name_zh":  "躍音線",
+                                            "colour_hex":  "#BCFF00"
+                                        },
+                                        {
+                                            "company":  "ISR",
+                                            "line_code":  "O21",
+                                            "name":  "City Centre Line",
+                                            "name_zh":  "市中心線",
+                                            "colour_hex":  "#5272FF"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A3",
+                                            "name":  "Claureate Line",
+                                            "name_zh":  "錦雲線",
+                                            "colour_hex":  "#F1AF15"
+                                        }
+                                    ]
+                      }
+                  ],
+    "Isesaki-Furukawa":  [
+                             {
+                                 "station_id":  "e9c04869-a54a-45d1-83bb-0f9f6563f2ca",
+                                 "name_en":  "Isesaki",
+                                 "name_zh":  "伊勢崎",
+                                 "physical_passageway":  false,
+                                 "lines":  {
+                                               "company":  "KCR",
+                                               "line_code":  "K16",
+                                               "name":  "Shōnan Line",
+                                               "name_zh":  "湘南綫",
+                                               "colour_hex":  "#2FBABA"
+                                           }
+                             }
+                         ],
+    "Echo Sill":  [
+                      {
+                          "station_id":  "51263eee-5f6c-4df7-85df-9279e2583d41",
+                          "name_en":  "Echo Sill Island",
+                          "name_zh":  "回台島",
+                          "physical_passageway":  false,
+                          "lines":  [
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A8",
+                                            "name":  "Luminaught Line",
+                                            "name_zh":  "啟輝線",
+                                            "colour_hex":  "#64209C"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A3",
+                                            "name":  "Claureate Line",
+                                            "name_zh":  "錦雲線",
+                                            "colour_hex":  "#F1AF15"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A5",
+                                            "name":  "Broadsurf Line",
+                                            "name_zh":  "長波線",
+                                            "colour_hex":  "#2489C7"
+                                        }
+                                    ]
+                      },
+                      {
+                          "station_id":  "5c8dd0cc-b077-498c-ad1d-dca0097f90db",
+                          "name_en":  "Echo Sill North",
+                          "name_zh":  "回台北",
+                          "physical_passageway":  false,
+                          "lines":  {
+                                        "company":  "KCR",
+                                        "line_code":  "K12",
+                                        "name":  "Arbor Line",
+                                        "name_zh":  "欣葉綫",
+                                        "colour_hex":  "#F8C810"
+                                    }
+                      }
+                  ],
+    "Echo Sill North":  [
+                            {
+                                "station_id":  "bbeec033-f2be-45a7-9c02-67432d388aef",
+                                "name_en":  "Echo Sill",
+                                "name_zh":  "回台",
+                                "physical_passageway":  false,
+                                "lines":  [
+                                              {
+                                                  "company":  "UR",
+                                                  "line_code":  "U10",
+                                                  "name":  "The Stridelink",
+                                                  "name_zh":  "躍連線",
+                                                  "colour_hex":  "#95CAFF"
+                                              },
+                                              {
+                                                  "company":  "UR",
+                                                  "line_code":  "U6",
+                                                  "name":  "Nautis Line",
+                                                  "name_zh":  "海瀾線",
+                                                  "colour_hex":  "#0077B6"
+                                              },
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "η-4",
+                                                  "name":  "The Xoryßëfire",
+                                                  "name_zh":  "凌玥線",
+                                                  "colour_hex":  "#073763"
+                                              },
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "O21",
+                                                  "name":  "City Centre Line",
+                                                  "name_zh":  "市中心線",
+                                                  "colour_hex":  "#5272FF"
+                                              },
+                                              {
+                                                  "company":  "KCR",
+                                                  "line_code":  "K1",
+                                                  "name":  "Moriyama Line",
+                                                  "name_zh":  "森山綫",
+                                                  "colour_hex":  "#176652"
+                                              }
+                                          ]
+                            }
+                        ],
+    "Etrior":  [
+                   {
+                       "station_id":  "49523a81-26bd-45b0-b2ce-09fcd88d0bac",
+                       "name_en":  "Cloudbend",
+                       "name_zh":  "雲彎",
+                       "physical_passageway":  false,
+                       "lines":  {
+                                     "company":  "UR",
+                                     "line_code":  "U8",
+                                     "name":  "Cryowave Line",
+                                     "name_zh":  "凌灣線",
+                                     "colour_hex":  "#40FF6C"
+                                 }
+                   }
+               ],
+    "Aoi Plains":  [
+                       {
+                           "station_id":  "ebe297c2-ab11-479e-a552-d176a87ca99f",
+                           "name_en":  "Liberty Park",
+                           "name_zh":  "自由公園",
+                           "physical_passageway":  false,
+                           "lines":  [
+                                         {
+                                             "company":  "KCR",
+                                             "line_code":  "K11",
+                                             "name":  "Mizuaya Line",
+                                             "name_zh":  "水綾綫",
+                                             "colour_hex":  "#A9D5E4"
+                                         },
+                                         {
+                                             "company":  "KCR",
+                                             "line_code":  "K20",
+                                             "name":  "Aragaki Line",
+                                             "name_zh":  "新垣綫",
+                                             "colour_hex":  "#7B3808"
+                                         },
+                                         {
+                                             "company":  "UR",
+                                             "line_code":  "U11",
+                                             "name":  "Luxairis Line",
+                                             "name_zh":  "晴空線",
+                                             "colour_hex":  "#1985FF"
+                                         },
+                                         {
+                                             "company":  "UR",
+                                             "line_code":  "U20",
+                                             "name":  "Springwave Line",
+                                             "name_zh":  "湧泉線",
+                                             "colour_hex":  "#40946A"
+                                         }
+                                     ]
+                       }
+                   ],
+    "Island Three West":  [
+                              {
+                                  "station_id":  "0907f84d-a995-496b-bef6-66e6f54aa070",
+                                  "name_en":  "Bluevault",
+                                  "name_zh":  "藍穹",
+                                  "physical_passageway":  false,
+                                  "lines":  [
+                                                {
+                                                    "company":  "UR",
+                                                    "line_code":  "U1",
+                                                    "name":  "Celestial Circuit",
+                                                    "name_zh":  "天環線",
+                                                    "colour_hex":  "#00A2E8"
+                                                },
+                                                {
+                                                    "company":  "AR",
+                                                    "line_code":  "A9",
+                                                    "name":  "Wayper Line",
+                                                    "name_zh":  "韋帕線",
+                                                    "colour_hex":  "#D5658F"
+                                                },
+                                                {
+                                                    "company":  "KCR",
+                                                    "line_code":  "K14",
+                                                    "name":  "Shiodome Line",
+                                                    "name_zh":  "汐留綫",
+                                                    "colour_hex":  "#3994E1"
+                                                },
+                                                {
+                                                    "company":  "UR",
+                                                    "line_code":  "U16",
+                                                    "name":  "Bluevault Line",
+                                                    "name_zh":  "藍穹線",
+                                                    "colour_hex":  "#10007F"
+                                                }
+                                            ]
+                              }
+                          ],
+    "Miyashiro North":  [
+                            {
+                                "station_id":  "c5fec8d7-326e-47be-8237-d82223cf45b3",
+                                "name_en":  "Miyashiro Village",
+                                "name_zh":  "宮白村",
+                                "physical_passageway":  false,
+                                "lines":  [
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A8",
+                                                  "name":  "Luminaught Line",
+                                                  "name_zh":  "啟輝線",
+                                                  "colour_hex":  "#64209C"
+                                              },
+                                              {
+                                                  "company":  "UR",
+                                                  "line_code":  "U9",
+                                                  "name":  "Polaris Line",
+                                                  "name_zh":  "極曜線",
+                                                  "colour_hex":  "#6700B0"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A3",
+                                                  "name":  "Claureate Line",
+                                                  "name_zh":  "錦雲線",
+                                                  "colour_hex":  "#F1AF15"
+                                              },
+                                              {
+                                                  "company":  "UR",
+                                                  "line_code":  "U13",
+                                                  "name":  "Origin Line",
+                                                  "name_zh":  "原生線",
+                                                  "colour_hex":  "#FF7DF8"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A16",
+                                                  "name":  "Brightpine Line",
+                                                  "name_zh":  "顯松線",
+                                                  "colour_hex":  "#587F59"
+                                              }
+                                          ]
+                            }
+                        ],
+    "Tōgiko":  [
+                   {
+                       "station_id":  "2223300d-638e-47eb-965f-5642458d55ce",
+                       "name_en":  "Argentear Loch",
+                       "name_zh":  "淚瓊湖",
+                       "physical_passageway":  false,
+                       "lines":  [
+                                     {
+                                         "company":  "ISR",
+                                         "line_code":  "O10",
+                                         "name":  "Namiumi Line",
+                                         "name_zh":  "浪海線",
+                                         "colour_hex":  "#0044FF"
+                                     },
+                                     {
+                                         "company":  "AR",
+                                         "line_code":  "A13",
+                                         "name":  "Serenjade Line",
+                                         "name_zh":  "安翠線",
+                                         "colour_hex":  "#3EEB58"
+                                     },
+                                     {
+                                         "company":  "AR",
+                                         "line_code":  "A7",
+                                         "name":  "Flodrag Line",
+                                         "name_zh":  "游龍線",
+                                         "colour_hex":  "#2D2F8F"
+                                     }
+                                 ]
+                   }
+               ],
+    "Argentear Loch":  [
+                           {
+                               "station_id":  "2016bc7a-2017-4413-acb2-3f8929ec4dfc",
+                               "name_en":  "AR Argentear Loch Stn.",
+                               "name_zh":  "聯鐵淚瓊湖站",
+                               "physical_passageway":  false,
+                               "lines":  {
+                                             "company":  "RC",
+                                             "line_code":  "RC101",
+                                             "name":  "101",
+                                             "name_zh":  null,
+                                             "colour_hex":  "#40A9FF"
+                                         }
+                           },
+                           {
+                               "station_id":  "2d6f4817-aeb6-4353-8c93-5181fc0f10c9",
+                               "name_en":  "Tōgiko",
+                               "name_zh":  "桃衹湖",
+                               "physical_passageway":  false,
+                               "lines":  [
+                                             {
+                                                 "company":  "AR",
+                                                 "line_code":  "A16",
+                                                 "name":  "Brightpine Line",
+                                                 "name_zh":  "顯松線",
+                                                 "colour_hex":  "#587F59"
+                                             },
+                                             {
+                                                 "company":  "UR",
+                                                 "line_code":  "U20",
+                                                 "name":  "Springwave Line",
+                                                 "name_zh":  "湧泉線",
+                                                 "colour_hex":  "#40946A"
+                                             },
+                                             {
+                                                 "company":  "AR",
+                                                 "line_code":  "A22",
+                                                 "name":  "Retrouvailles Line",
+                                                 "name_zh":  "安逢線",
+                                                 "colour_hex":  "#690C3A"
+                                             },
+                                             {
+                                                 "company":  "RC",
+                                                 "line_code":  "RC101",
+                                                 "name":  "101",
+                                                 "name_zh":  null,
+                                                 "colour_hex":  "#40A9FF"
+                                             },
+                                             {
+                                                 "company":  "ISR",
+                                                 "line_code":  "ε(1)",
+                                                 "name":  "Tōgiko Circular LRT",
+                                                 "name_zh":  "環桃祇湖輕軌",
+                                                 "colour_hex":  "#FFC2E7"
+                                             }
+                                         ]
+                           }
+                       ],
+    "Miyashiro Village":  [
+                              {
+                                  "station_id":  "405e433f-7e64-42a3-8de3-24c5c3555552",
+                                  "name_en":  "Miyashiro North",
+                                  "name_zh":  "宮白北",
+                                  "physical_passageway":  false,
+                                  "lines":  {
+                                                "company":  "KCR",
+                                                "line_code":  "K1",
+                                                "name":  "Moriyama Line",
+                                                "name_zh":  "森山綫",
+                                                "colour_hex":  "#176652"
+                                            }
+                              }
+                          ],
+    "Echo Sill Island":  [
+                             {
+                                 "station_id":  "bbeec033-f2be-45a7-9c02-67432d388aef",
+                                 "name_en":  "Echo Sill",
+                                 "name_zh":  "回台",
+                                 "physical_passageway":  false,
+                                 "lines":  [
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U10",
+                                                   "name":  "The Stridelink",
+                                                   "name_zh":  "躍連線",
+                                                   "colour_hex":  "#95CAFF"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U6",
+                                                   "name":  "Nautis Line",
+                                                   "name_zh":  "海瀾線",
+                                                   "colour_hex":  "#0077B6"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "η-4",
+                                                   "name":  "The Xoryßëfire",
+                                                   "name_zh":  "凌玥線",
+                                                   "colour_hex":  "#073763"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O21",
+                                                   "name":  "City Centre Line",
+                                                   "name_zh":  "市中心線",
+                                                   "colour_hex":  "#5272FF"
+                                               },
+                                               {
+                                                   "company":  "KCR",
+                                                   "line_code":  "K1",
+                                                   "name":  "Moriyama Line",
+                                                   "name_zh":  "森山綫",
+                                                   "colour_hex":  "#176652"
+                                               }
+                                           ]
+                             }
+                         ],
+    "Altered Terrace":  [
+                            {
+                                "station_id":  "197e1988-ae78-44d6-a87f-3276b93332d9",
+                                "name_en":  "Allied Twilight",
+                                "name_zh":  "聯夕",
+                                "physical_passageway":  false,
+                                "lines":  [
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "O1",
+                                                  "name":  "Azure Line",
+                                                  "name_zh":  "藍海線",
+                                                  "colour_hex":  "#6EAAFF"
+                                              },
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "η-2",
+                                                  "name":  "Sonoaccera Line",
+                                                  "name_zh":  "躍音線",
+                                                  "colour_hex":  "#BCFF00"
+                                              },
+                                              {
+                                                  "company":  "RC",
+                                                  "line_code":  "RC101",
+                                                  "name":  "101",
+                                                  "name_zh":  null,
+                                                  "colour_hex":  "#40A9FF"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A1",
+                                                  "name":  "Rephoenix Line",
+                                                  "name_zh":  "丹鳳線",
+                                                  "colour_hex":  "#FF0000"
+                                              },
+                                              {
+                                                  "company":  "ISR",
+                                                  "line_code":  "O4",
+                                                  "name":  "Northern Line",
+                                                  "name_zh":  "北境線",
+                                                  "colour_hex":  "#53CC33"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A2",
+                                                  "name":  "Crapemyrtle Line",
+                                                  "name_zh":  "紫薇線",
+                                                  "colour_hex":  "#A9309F"
+                                              }
+                                          ]
+                            },
+                            {
+                                "station_id":  "4d8c2612-3319-4082-8726-2d89993954f5",
+                                "name_en":  "Allied Cyisland",
+                                "name_zh":  "聯柏洲",
+                                "physical_passageway":  false,
+                                "lines":  [
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A13",
+                                                  "name":  "Serenjade Line",
+                                                  "name_zh":  "安翠線",
+                                                  "colour_hex":  "#3EEB58"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "α3",
+                                                  "name":  "Alpha 3",
+                                                  "name_zh":  "特快 · 叁",
+                                                  "colour_hex":  "#94E344"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A15",
+                                                  "name":  "Pictrealm Line",
+                                                  "name_zh":  "繪天線",
+                                                  "colour_hex":  "#138F27"
+                                              }
+                                          ]
+                            }
+                        ],
+    "Luk Shui":  [
+                     {
+                         "station_id":  "7d8b5c86-3392-42f7-9d6e-b76c836df57c",
+                         "name_en":  "Starview Terrace",
+                         "name_zh":  "星望台",
+                         "physical_passageway":  true,
+                         "lines":  [
+                                       {
+                                           "company":  "AR",
+                                           "line_code":  "A5",
+                                           "name":  "Broadsurf Line",
+                                           "name_zh":  "長波線",
+                                           "colour_hex":  "#2489C7"
+                                       },
+                                       {
+                                           "company":  "AR",
+                                           "line_code":  "A25",
+                                           "name":  "Serendipity Line",
+                                           "name_zh":  "南緣線",
+                                           "colour_hex":  "#E318AD"
+                                       }
+                                   ]
+                     }
+                 ],
+    "Isesaki":  [
+                    {
+                        "station_id":  "5d48d738-8ed8-4c2d-b3a2-c0afeca6022f",
+                        "name_en":  "Isesaki-Furukawa",
+                        "name_zh":  "伊勢崎古川",
+                        "physical_passageway":  false,
+                        "lines":  {
+                                      "company":  "AR",
+                                      "line_code":  "A25",
+                                      "name":  "Serendipity Line",
+                                      "name_zh":  "南緣線",
+                                      "colour_hex":  "#E318AD"
+                                  }
+                    }
+                ],
+    "Blåhval":  [
+                    {
+                        "station_id":  "eee84807-8d3a-4c03-8707-1749fb491f8b",
+                        "name_en":  "Blahval",
+                        "name_zh":  "藍鯨",
+                        "physical_passageway":  false,
+                        "lines":  [
+                                      {
+                                          "company":  "AR",
+                                          "line_code":  "A7",
+                                          "name":  "Flodrag Line",
+                                          "name_zh":  "游龍線",
+                                          "colour_hex":  "#2D2F8F"
+                                      },
+                                      {
+                                          "company":  "AR",
+                                          "line_code":  "A1",
+                                          "name":  "Rephoenix Line",
+                                          "name_zh":  "丹鳳線",
+                                          "colour_hex":  "#FF0000"
+                                      }
+                                  ]
+                    }
+                ],
+    "Upper Plains Tsz Tong Wai":  [
+                                      {
+                                          "station_id":  "a91a2c18-688f-459c-a351-135f3a340a41",
+                                          "name_en":  "Tsz Tong Wai",
+                                          "name_zh":  "祠堂圍",
+                                          "physical_passageway":  false,
+                                          "lines":  {
+                                                        "company":  "ISR",
+                                                        "line_code":  "O22",
+                                                        "name":  "Tsz Tong Wai Line",
+                                                        "name_zh":  "祠堂圍線",
+                                                        "colour_hex":  "#4649FF"
+                                                    }
+                                      }
+                                  ],
+    "Allied Twilight":  [
+                            {
+                                "station_id":  "ad83c4c9-a87f-4630-a76b-490665a3cdc7",
+                                "name_en":  "Altered Terrace",
+                                "name_zh":  "錯字台",
+                                "physical_passageway":  false,
+                                "lines":  {
+                                              "company":  "UR",
+                                              "line_code":  "U1",
+                                              "name":  "Celestial Circuit",
+                                              "name_zh":  "天環線",
+                                              "colour_hex":  "#00A2E8"
+                                          }
+                            },
+                            {
+                                "station_id":  "4d8c2612-3319-4082-8726-2d89993954f5",
+                                "name_en":  "Allied Cyisland",
+                                "name_zh":  "聯柏洲",
+                                "physical_passageway":  false,
+                                "lines":  [
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A13",
+                                                  "name":  "Serenjade Line",
+                                                  "name_zh":  "安翠線",
+                                                  "colour_hex":  "#3EEB58"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "α3",
+                                                  "name":  "Alpha 3",
+                                                  "name_zh":  "特快 · 叁",
+                                                  "colour_hex":  "#94E344"
+                                              },
+                                              {
+                                                  "company":  "AR",
+                                                  "line_code":  "A15",
+                                                  "name":  "Pictrealm Line",
+                                                  "name_zh":  "繪天線",
+                                                  "colour_hex":  "#138F27"
+                                              }
+                                          ]
+                            }
+                        ],
+    "Bluevault":  [
+                      {
+                          "station_id":  "f834a4ef-e110-4e1c-b4a7-4234d0613335",
+                          "name_en":  "Island Three West",
+                          "name_zh":  "三島西",
+                          "physical_passageway":  false,
+                          "lines":  [
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A23",
+                                            "name":  "Ephemere Line",
+                                            "name_zh":  "順化線",
+                                            "colour_hex":  "#794C55"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A17",
+                                            "name":  "Serrulatum Line",
+                                            "name_zh":  "青楓線",
+                                            "colour_hex":  "#8FDFAA"
+                                        }
+                                    ]
+                      }
+                  ],
+    "Blåhaj":  [
+                   {
+                       "station_id":  "3029cc8e-4c71-449c-95ee-ac56e4b3f248",
+                       "name_en":  "Blahaj",
+                       "name_zh":  "青藍鯊",
+                       "physical_passageway":  false,
+                       "lines":  [
+                                     {
+                                         "company":  "AR",
+                                         "line_code":  "A3",
+                                         "name":  "Claureate Line",
+                                         "name_zh":  "錦雲線",
+                                         "colour_hex":  "#F1AF15"
+                                     },
+                                     {
+                                         "company":  "AR",
+                                         "line_code":  "A4",
+                                         "name":  "Helioeuphoria Line",
+                                         "name_zh":  "觀日線",
+                                         "colour_hex":  "#E06101"
+                                     },
+                                     {
+                                         "company":  "AR",
+                                         "line_code":  "A5",
+                                         "name":  "Broadsurf Line",
+                                         "name_zh":  "長波線",
+                                         "colour_hex":  "#2489C7"
+                                     }
+                                 ]
+                   }
+               ],
+    "Blahaj":  [
+                   {
+                       "station_id":  "33f01641-98b5-4f26-b212-4accd898e245",
+                       "name_en":  "Blåhaj",
+                       "name_zh":  "藍鯊",
+                       "physical_passageway":  false,
+                       "lines":  {
+                                     "company":  "UR",
+                                     "line_code":  "U6",
+                                     "name":  "Nautis Line",
+                                     "name_zh":  "海瀾線",
+                                     "colour_hex":  "#0077B6"
+                                 }
+                   },
+                   {
+                       "station_id":  "49523a81-26bd-45b0-b2ce-09fcd88d0bac",
+                       "name_en":  "Cloudbend",
+                       "name_zh":  "雲彎",
+                       "physical_passageway":  false,
+                       "lines":  {
+                                     "company":  "UR",
+                                     "line_code":  "U8",
+                                     "name":  "Cryowave Line",
+                                     "name_zh":  "凌灣線",
+                                     "colour_hex":  "#40FF6C"
+                                 }
+                   }
+               ],
+    "Tsz Tong Wai":  [
+                         {
+                             "station_id":  "5c7d3c33-ad3f-444b-a044-be3c7d7bc42f",
+                             "name_en":  "Upper Plains Tsz Tong Wai",
+                             "name_zh":  "上野祠堂圍",
+                             "physical_passageway":  false,
+                             "lines":  {
+                                           "company":  "KCR",
+                                           "line_code":  "K19",
+                                           "name":  "Sakagaba Line",
+                                           "name_zh":  "坂樺綫",
+                                           "colour_hex":  "#F77B00"
+                                       }
+                         }
+                     ],
+    "Blahval":  [
+                    {
+                        "station_id":  "09f5ace2-f9ed-4f7a-997f-173a5c401719",
+                        "name_en":  "Blåhval",
+                        "name_zh":  "藍鯨",
+                        "physical_passageway":  false,
+                        "lines":  {
+                                      "company":  "UR",
+                                      "line_code":  "U6",
+                                      "name":  "Nautis Line",
+                                      "name_zh":  "海瀾線",
+                                      "colour_hex":  "#0077B6"
+                                  }
+                    }
+                ],
+    "AR Argentear Loch Stn.":  [
+                                   {
+                                       "station_id":  "2223300d-638e-47eb-965f-5642458d55ce",
+                                       "name_en":  "Argentear Loch",
+                                       "name_zh":  "淚瓊湖",
+                                       "physical_passageway":  false,
+                                       "lines":  [
+                                                     {
+                                                         "company":  "ISR",
+                                                         "line_code":  "O10",
+                                                         "name":  "Namiumi Line",
+                                                         "name_zh":  "浪海線",
+                                                         "colour_hex":  "#0044FF"
+                                                     },
+                                                     {
+                                                         "company":  "AR",
+                                                         "line_code":  "A13",
+                                                         "name":  "Serenjade Line",
+                                                         "name_zh":  "安翠線",
+                                                         "colour_hex":  "#3EEB58"
+                                                     },
+                                                     {
+                                                         "company":  "AR",
+                                                         "line_code":  "A7",
+                                                         "name":  "Flodrag Line",
+                                                         "name_zh":  "游龍線",
+                                                         "colour_hex":  "#2D2F8F"
+                                                     }
+                                                 ]
+                                   }
+                               ],
+    "Luk Chung":  [
+                      {
+                          "station_id":  "7d8b5c86-3392-42f7-9d6e-b76c836df57c",
+                          "name_en":  "Starview Terrace",
+                          "name_zh":  "星望台",
+                          "physical_passageway":  true,
+                          "lines":  [
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A5",
+                                            "name":  "Broadsurf Line",
+                                            "name_zh":  "長波線",
+                                            "colour_hex":  "#2489C7"
+                                        },
+                                        {
+                                            "company":  "AR",
+                                            "line_code":  "A25",
+                                            "name":  "Serendipity Line",
+                                            "name_zh":  "南緣線",
+                                            "colour_hex":  "#E318AD"
+                                        }
+                                    ]
+                      }
+                  ]
 }

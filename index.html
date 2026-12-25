@@ -884,14 +884,21 @@
       return manifest.lines.find(l => l.code === $('lineSel').value) || manifest.lines[0];
     }
 
-    function renderXchChips(list) {
-      if (!list || !list.length) return `<span style="color:var(--muted);font-size:0.8rem;">${t('xchNone')}</span>`;
-      return list.map(x => {
+    function renderXchChips(list, connStations) {
+      let html = '';
+      if (connStations && connStations.length) {
+        const cTxt = connStations.map(c => `${c.zh} (${c.en})`).join(' · ');
+        const prefix = lang === 'zh' ? '⇄ 連接車站：' : '⇄ Connects to: ';
+        html += `<div style="width:100%;font-size:0.78rem;color:#5ef0b1;margin-bottom:4px;">${prefix}<strong>${cTxt}</strong></div>`;
+      }
+      if (!list || !list.length) return html + `<span style="color:var(--muted);font-size:0.8rem;">${t('xchNone')}</span>`;
+      return html + list.map(x => {
         const fg = contrastText(x.color);
         const label = lang === 'zh' ? (x.zh || x.name || x.code) : (x.name || x.zh || x.code);
-        return `<span class="xch-chip" title="${x.co} ${x.code} ${x.name} / ${x.zh}">
+        const viaTag = x.viaConn ? ' ⇄' : '';
+        return `<span class="xch-chip" title="${x.co} ${x.code} ${x.name} / ${x.zh}${x.viaConn ? ' (Connected Station)' : ''}">
           <span class="xch-circle" style="background:${x.color};color:${fg}">${x.badge}</span>
-          <span>${label}</span>
+          <span>${label}${viaTag}</span>
         </span>`;
       }).join('');
     }
@@ -1027,13 +1034,13 @@
 
           $('interchangeBreakdown').innerHTML = `
             <div style="font-size:0.8rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t('xchHeadingNext')} — ${next.zh} (${next.en})：</div>
-            <div class="xch-wrap">${renderXchChips(next.interchanges)}</div>
+            <div class="xch-wrap">${renderXchChips(next.interchanges, next.connecting)}</div>
           `;
         } else {
           tiles.push({ label: '空白填補 (終點站)', size: '1×1', mode: 'Static', rel: blankRel });
           $('interchangeBreakdown').innerHTML = `
             <div style="font-size:0.8rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t('xchHeadingCur')} — ${cur.zh} (${cur.en})：</div>
-            <div class="xch-wrap">${renderXchChips(cur.interchanges)}</div>
+            <div class="xch-wrap">${renderXchChips(cur.interchanges, cur.connecting)}</div>
           `;
         }
 
@@ -1128,7 +1135,7 @@
             <div class="route-names">
               <strong>${idx+1}. ${s.zh} — ${s.en}</strong>
               <span>${s.hira || ''}</span>
-              ${s.interchanges && s.interchanges.length ? `<div class="xch-wrap" style="margin-top:6px;">${renderXchChips(s.interchanges)}</div>` : ''}
+              ${s.interchanges && s.interchanges.length ? `<div class="xch-wrap" style="margin-top:6px;">${renderXchChips(s.interchanges, s.connecting)}</div>` : ''}
             </div>
           </div>
           <div class="route-actions">

@@ -39,11 +39,12 @@ function Fetch-TableAll([string]$table) {
   return $all
 }
 
-Write-Host "Fetching companies, lines, stations, line_stations..."
+Write-Host "Fetching companies, lines, stations, line_stations, station_connections..."
 $companies = Fetch-TableAll 'companies'
 $lines     = Fetch-TableAll 'lines'
 $stations  = Fetch-TableAll 'stations'
 $allLS     = Fetch-TableAll 'line_stations'
+$conns     = Fetch-TableAll 'station_connections'
 
 $stMap   = @{}; foreach ($st in $stations)  { $stMap[$st.id] = $st }
 $lineMap = @{}; foreach ($ln in $lines)     { $lineMap[$ln.id] = $ln }
@@ -97,3 +98,33 @@ foreach ($ln in $arLines) {
 
 $out | ConvertTo-Json -Depth 6 | Set-Content -Path $OutFile -Encoding UTF8
 Write-Host "Synced $($out.Count) Allied Railways lines to $OutFile"
+
+# Also sync bidirectional connecting_stations.json from station_connections table
+$connOutFile = Join-Path (Split-Path $OutFile -Parent) 'connecting_stations.json'
+$byName = @{}
+foreach ($cn in $conns) {
+  $a = $stMap[$cn.station_a_id]; $b = $stMap[$cn.station_b_id]
+  if (-not $a -or -not $b) { continue }
+  foreach ($pair in @(@($a,$b), @($b,$a))) {
+    $from = $pair[0]; $to = $pair[1]
+    if (-not $byName.ContainsKey($from.name_en)) { $byName[$from.name_en] = @() }
+    if (-not ($byName[$from.name_en] | Where-Object { $_.station_id -eq $to.id })) {
+      $toLines = @(); $seen = @{}
+      foreach ($r in ($allLS | Where-Object { $_.station_id -eq $to.id })) {
+        $ol = $lineMap[$r.line_id]
+        if (-not $ol -or $ol.line_code -eq 'CO') { continue }
+        $oc = $compMap[$ol.company_id]
+        $k = "$($oc.short_code):$($ol.line_code)"
+        if (-not $seen.ContainsKey($k)) {
+          $seen[$k] = $true
+          $toLines += [PSCustomObject]@{ company=$oc.short_code; line_code=$ol.line_code; name=$ol.name; name_zh=$ol.name_zh; colour_hex=$ol.colour_hex }
+        }
+      }
+      $byName[$from.name_en] += [PSCustomObject]@{
+        station_id=$to.id; name_en=$to.name_en; name_zh=$to.name_zh; physical_passageway=[bool]$cn.physical_passageway; lines=$toLines
+      }
+    }
+  }
+}
+$byName | ConvertTo-Json -Depth 6 | Set-Content -Path $connOutFile -Encoding UTF8
+Write-Host "Synced $($byName.Count) stations with connections to $connOutFile"

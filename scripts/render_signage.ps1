@@ -154,7 +154,7 @@ function Draw-LineBadge($g, [float]$cx, [float]$cy, [float]$diameter, [string]$b
   $brush.Dispose()
 
   $fg = Get-ContrastColor $fillColor
-  $isGreek = ($badgeText -match '[αβδη]')
+  $isGreek = ($badgeText -match '[αβδηε]')
   $fontFamily = if ($isGreek) { 'Noto Sans' } else { 'Bahnschrift SemiCondensed' }
   $maxEm = if ($badgeText.Length -le 2) { $diameter * 0.72 } elseif ($badgeText.Length -eq 3) { $diameter * 0.56 } else { $diameter * 0.44 }
   $maxW = $diameter * 0.74
@@ -351,14 +351,22 @@ function Render-NSStationTile($line, [string]$en, [string]$zh, [string]$hira, [s
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# Helper to build full interchange list (including current line when station has >=1 other line, naturally sorted!)
-function Get-StationBadges($line, $interchanges) {
+# Helper to build full interchange list:
+# - Includes current line + direct lines at this station + all lines from connected stations (station_connections table!)
+# - Naturally sorted (AR -> KCR -> ISR/O/eta -> UR -> CR -> RC)
+# - If a station has 0 other direct lines AND 0 connected-station lines, returns empty (blank tile like King Long)
+function Get-StationBadges($line, $interchanges, $connStations) {
   $others = @($interchanges | Where-Object { $_.line_code -ne 'CO' })
-  if ($others.Count -eq 0) { return @() }
+  $connLines = @()
+  foreach ($cs in @($connStations | Where-Object { $_ -ne $null })) {
+    foreach ($cl in @($cs.lines | Where-Object { $_ -ne $null -and $_.line_code -ne 'CO' })) {
+      $connLines += $cl
+    }
+  }
+  if ($others.Count -eq 0 -and $connLines.Count -eq 0) { return @() }
 
   $all = @()
   $seen = @{}
-  # Include current line itself (matches Bread's demos #1058, #1201, #1217, #386, #1073!)
   $selfKey = "AR:$($line.line_code)"
   $seen[$selfKey] = $true
   $all += [PSCustomObject]@{
@@ -368,6 +376,7 @@ function Get-StationBadges($line, $interchanges) {
     name       = $line.name
     name_zh    = $line.name_zh
     colour_hex = $line.colour_hex
+    connected  = $false
     sortKey    = (Get-LineSortKey 'AR' $line.line_code)
   }
   foreach ($ic in $others) {
@@ -381,17 +390,33 @@ function Get-StationBadges($line, $interchanges) {
         name       = $ic.name
         name_zh    = $ic.name_zh
         colour_hex = $ic.colour_hex
+        connected  = $false
         sortKey    = (Get-LineSortKey $ic.company $ic.line_code)
+      }
+    }
+  }
+  foreach ($cl in $connLines) {
+    $k = "$($cl.company):$($cl.line_code)"
+    if (-not $seen.ContainsKey($k)) {
+      $seen[$k] = $true
+      $all += [PSCustomObject]@{
+        company    = $cl.company
+        line_code  = $cl.line_code
+        badge      = (Get-BadgeText $cl.company $cl.line_code)
+        name       = $cl.name
+        name_zh    = $cl.name_zh
+        colour_hex = $cl.colour_hex
+        connected  = $true
+        sortKey    = (Get-LineSortKey $cl.company $cl.line_code)
       }
     }
   }
   return @($all | Sort-Object sortKey)
 }
 
-# 1g. [Line]_Interchange_[Station] (2x1) — Redesigned!
-# - Includes current line + ALL connecting lines in 2 rows (<=12), 3 rows (13..18), or 4 rows (19..32)
-# - Supports optional Connecting Stations banner (out-of-station walking transfer) cleanly at the bottom!
-function Render-InterchangeTile($line, $badges, $connStations, [string]$outFile, [int]$S) {
+# 1g. [Line]_Interchange_[Station] (2x1) — Full direct + connected-station interchange grid!
+# Exact match to Bread's #349 (Allied Twilight w/ A13, A15, U1), #1058 (Luk Shui w/ A5, A25), #345 (Etrior w/ U8), #1201 (Upper Plains 3 rows)
+function Render-InterchangeTile($line, $badges, [string]$outFile, [int]$S) {
   $cv = New-Canvas 2 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
   $g.Clear((Parse-HexColor '#545454'))
@@ -399,30 +424,16 @@ function Render-InterchangeTile($line, $badges, $connStations, [string]$outFile,
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
   $bAcc.Dispose()
 
-  $connArr = @($connStations | Where-Object { $_ -ne $null })
-  $hasConn = ($connArr.Count -gt 0)
   $n = $badges.Count
-
-  # Usable vertical space for main badges (reserve 26px at bottom if Connecting Station banner is present)
-  $availH = if ($hasConn) { 92.0 } else { 116.0 }
-  $startYBase = 10.0
-
   if ($n -gt 0) {
-    if ($n -le 12 -and -not $hasConn) {
+    if ($n -le 12) {
       $cols = 6; $diam = 37.0; $gapX = 4.6; $gapY = 6.0; $startX = 5.5; $startY = 12.0
-    } elseif ($n -le 12 -and $hasConn) {
-      $cols = 6; $diam = 36.0; $gapX = 5.0; $gapY = 5.0; $startX = 7.0; $startY = 11.0
-    } elseif ($n -le 18 -and -not $hasConn) {
-      # 3 rows x 6 cols — exact match to Bread's UpperPlains demo (#1201)!
+    } elseif ($n -le 18) {
       $cols = 6; $diam = 35.0; $gapX = 5.8; $gapY = 3.5; $startX = 8.5; $startY = 10.0
-    } elseif ($n -le 18 -and $hasConn) {
-      $cols = 7; $diam = 29.0; $gapX = 5.5; $gapY = 3.5; $startX = 10.0; $startY = 10.0
     } else {
-      # Mega-hub (e.g. Citadelux, 31 lines): 8 cols x 4 rows fits up to 32 cleanly!
-      $cols = 8; $diam = if ($hasConn) { 21.5 } else { 26.5 }
+      $cols = 8; $diam = 26.5
       $gapX = (244.0 - ($cols * $diam)) / ($cols - 1)
-      $gapY = if ($hasConn) { 2.5 } else { 3.2 }
-      $startX = 6.0; $startY = 9.5
+      $gapY = 3.2; $startX = 6.0; $startY = 9.5
     }
 
     $maxShow = [Math]::Min($n, ($cols * 4))
@@ -433,37 +444,6 @@ function Render-InterchangeTile($line, $badges, $connStations, [string]$outFile,
       $cx = ($startX + $col * ($diam + $gapX) + ($diam / 2.0)) * $S
       $cy = ($startY + $row * ($diam + $gapY) + ($diam / 2.0)) * $S
       Draw-LineBadge $g $cx $cy ($diam * $S) $ic.badge (Parse-HexColor $ic.colour_hex)
-    }
-  }
-
-  # Optional Connecting Station strip (walking transfer to an adjacent differently-named station)
-  if ($hasConn) {
-    $barY = 99.0 * $S
-    $bStrip = New-Object System.Drawing.SolidBrush (Parse-HexColor '#3E3E3E')
-    $g.FillRectangle($bStrip, 0, $barY, $cv.W, (29.0 * $S))
-    $bStrip.Dispose()
-    $bSep = New-Object System.Drawing.SolidBrush (Parse-HexColor '#7A7A7A')
-    $g.FillRectangle($bSep, 0, $barY, $cv.W, (1.2 * $S))
-    $bSep.Dispose()
-
-    $cs = $connArr[0]
-    $labelTxt = "⇄ $($cs.zh) $($cs.en)"
-    $fConn = New-FitFont $g $labelTxt 'Noto Sans TC' (11.5 * $S) (165 * $S)
-    Draw-BaselineText $g $labelTxt $fConn ([System.Drawing.Brushes]::White) (8 * $S) (117 * $S) ([System.Drawing.StringAlignment]::Near)
-    $fConn.Dispose()
-
-    # Draw up to 4 mini line badges for the connecting station on the right of the strip
-    if ($cs.lines -and $cs.lines.Count -gt 0) {
-      $cMax = [Math]::Min($cs.lines.Count, 4)
-      $cd = 18.0
-      $cGap = 3.0
-      $rx = 250.0 - ($cMax * $cd + ($cMax - 1) * $cGap)
-      for ($ci = 0; $ci -lt $cMax; $ci++) {
-        $cl = $cs.lines[$ci]
-        $cx = ($rx + $ci * ($cd + $cGap) + $cd / 2.0) * $S
-        $cy = 113.5 * $S
-        Draw-LineBadge $g $cx $cy ($cd * $S) $cl.badge (Parse-HexColor $cl.colour_hex)
-      }
     }
   }
 
@@ -707,24 +687,7 @@ function Get-PillarBg([string]$en) {
 }
 function Get-ConnectingStations([string]$en) {
   if (-not $connRaw -or -not $connRaw.PSObject.Properties[$en]) { return @() }
-  $names = @($connRaw.PSObject.Properties[$en].Value)
-  $res = @()
-  foreach ($cn in $names) {
-    if ($stationLookup.ContainsKey($cn)) {
-      $info = $stationLookup[$cn]
-      # Deduplicate lines
-      $dedup = @()
-      $seen = @{}
-      foreach ($cl in $info.lines) {
-        $k = "$($cl.company):$($cl.line_code)"
-        if (-not $seen.ContainsKey($k)) { $seen[$k] = $true; $dedup += $cl }
-      }
-      $res += [PSCustomObject]@{ en = $info.en; zh = $info.zh; lines = $dedup }
-    } else {
-      $res += [PSCustomObject]@{ en = $cn; zh = ''; lines = @() }
-    }
-  }
-  return $res
+  return @($connRaw.PSObject.Properties[$en].Value)
 }
 
 if ($PreviewOnly) {
@@ -732,18 +695,14 @@ if ($PreviewOnly) {
   New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
 
   $a1 = $network | Where-Object { $_.line_code -eq 'A1' }
-  $a1Upl = $a1.stops | Where-Object { $_.name_en -eq 'Upper Plains' }
-  $a1Cit = $a1.stops | Where-Object { $_.name_en -eq 'Citadelux' }
+  $a1At  = $a1.stops | Where-Object { $_.name_en -eq 'Allied Twilight' }
+  $a1Ls  = $a1.stops | Where-Object { $_.name_en -eq 'Luk Shui' }
   $a1Etr = $a1.stops | Where-Object { $_.name_en -eq 'Etrior' }
 
-  # Verify L track-wall matches LukShui_P1 (Attachment 1) 1:1!
-  Render-TrackWallSign $a1 'Luk Shui' '鹿穗' (Get-Hira 'Luk Shui') 'Allied Twilight' '聯夕' (Get-Hira 'Allied Twilight') 'L' (Join-Path $prevDir 'TEST_A1_LukShui_to_AlliedTwilight_L.png') $Scale
-  # Verify redesigned Interchange tiles (3-row Upper Plains + Connecting Station, 4-row Citadelux, 2-row Etrior with eta-2/eta-4)
-  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Upl.interchanges) (Get-ConnectingStations 'Upper Plains') (Join-Path $prevDir 'TEST_A1_Interchange_UpperPlains.png') $Scale
-  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Cit.interchanges) @() (Join-Path $prevDir 'TEST_A1_Interchange_Citadelux.png') $Scale
-  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Etr.interchanges) @() (Join-Path $prevDir 'TEST_A1_Interchange_Etrior.png') $Scale
-
-  Write-Output "Generated v3 verification previews in $prevDir"
+  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1At.interchanges  (Get-ConnectingStations 'Allied Twilight')) (Join-Path $prevDir 'TEST_A1_Interchange_AlliedTwilight.png') $Scale
+  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Ls.interchanges  (Get-ConnectingStations 'Luk Shui'))        (Join-Path $prevDir 'TEST_A1_Interchange_LukShui.png') $Scale
+  Render-InterchangeTile $a1 (Get-StationBadges $a1 $a1Etr.interchanges (Get-ConnectingStations 'Etrior'))          (Join-Path $prevDir 'TEST_A1_Interchange_Etrior.png') $Scale
+  Write-Output "Generated connected-station interchange previews in $prevDir"
   exit 0
 }
 
@@ -800,8 +759,8 @@ foreach ($ln in $targetLines) {
     $zh = [string]$st.name_zh
     $hi = Get-Hira $en
     $stSlug = Sanitize-FileName $en
-    $stBadges = Get-StationBadges $ln $st.interchanges
     $stConns  = Get-ConnectingStations $en
+    $stBadges = Get-StationBadges $ln $st.interchanges $stConns
 
     if (-not $seenStation.ContainsKey($stSlug)) {
       $seenStation[$stSlug] = $true
@@ -809,7 +768,7 @@ foreach ($ln in $targetLines) {
       Render-ViaTile         $ln 'L' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_L_${stSlug}.png") $Scale; $totalFiles++
       Render-ViaTile         $ln 'R' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_R_${stSlug}.png") $Scale; $totalFiles++
       Render-NSStationTile   $ln $en $zh $hi (Join-Path $ovDir "${lineFolder}_NS_${stSlug}.png") $Scale; $totalFiles++
-      Render-InterchangeTile $ln $stBadges $stConns (Join-Path $ovDir "${lineFolder}_Interchange_${stSlug}.png") $Scale; $totalFiles++
+      Render-InterchangeTile $ln $stBadges (Join-Path $ovDir "${lineFolder}_Interchange_${stSlug}.png") $Scale; $totalFiles++
 
       $bgHex = Get-PillarBg $en
       Render-StationPillar $ln $en $zh $hi $bgHex (Join-Path $piDir "${stSlug}_${lineFolder}.png") $Scale; $totalFiles++
@@ -817,8 +776,9 @@ foreach ($ln in $targetLines) {
       if ($idx + 1 -lt $stops.Count) {
         $fwd = $stops[$idx + 1]
         $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
+        $fConns = Get-ConnectingStations $fEn
         Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++
-        Render-InterchangeTile $ln (Get-StationBadges $ln $fwd.interchanges) (Get-ConnectingStations $fEn) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
+        Render-InterchangeTile $ln (Get-StationBadges $ln $fwd.interchanges $fConns) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
       } else {
@@ -828,8 +788,9 @@ foreach ($ln in $targetLines) {
       if ($idx - 1 -ge 0) {
         $bwd = $stops[$idx - 1]
         $bEn = [string]$bwd.name_en; $bZh = [string]$bwd.name_zh; $bHi = Get-Hira $bEn
+        $bConns = Get-ConnectingStations $bEn
         Render-NSStationTile   $ln $bEn $bZh $bHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Backward.png") $Scale; $totalFiles++
-        Render-InterchangeTile $ln (Get-StationBadges $ln $bwd.interchanges) (Get-ConnectingStations $bEn) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Backward.png") $Scale; $totalFiles++
+        Render-InterchangeTile $ln (Get-StationBadges $ln $bwd.interchanges $bConns) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Backward.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $bEn $bZh $bHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
         Render-TrackWallSign   $ln $en $zh $hi $bEn $bZh $bHi 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_L.png") $Scale; $totalFiles++
       } else {
@@ -859,9 +820,11 @@ foreach ($ln in $targetLines) {
     }
 
     $xchSummary = @($stBadges | ForEach-Object {
-      [PSCustomObject]@{ co = $_.company; code = $_.line_code; badge = $_.badge; color = $_.colour_hex; name = $_.name; zh = $_.name_zh }
+      [PSCustomObject]@{ co = $_.company; code = $_.line_code; badge = $_.badge; color = $_.colour_hex; name = $_.name; zh = $_.name_zh; viaConn = $_.connected }
     })
-    $connSummary = @($stConns | ForEach-Object { [PSCustomObject]@{ en = $_.en; zh = $_.zh } })
+    $connSummary = @($stConns | ForEach-Object {
+      [PSCustomObject]@{ en = $_.name_en; zh = $_.name_zh; passage = [bool]$_.physical_passageway }
+    })
 
     $stopList += [PSCustomObject]@{
       seq = $st.sequence
