@@ -10,7 +10,7 @@
 param(
   [string]$SupabaseUrl = $env:AR_SUPABASE_URL,
   [string]$AnonKey     = $env:AR_SUPABASE_ANON_KEY,
-  [string]$OutFile     = 'c:\Users\user\Desktop\Project\data\ar_network.json'
+  [string]$OutFile     = (Join-Path (Split-Path $PSScriptRoot -Parent) 'data\ar_network.json')
 )
 
 $ErrorActionPreference = 'Stop'

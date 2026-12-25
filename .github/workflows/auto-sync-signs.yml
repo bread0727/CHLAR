@@ -1,0 +1,98 @@
+name: Auto-Sync Allied Railways Signage
+
+on:
+  schedule:
+    # Automatically check the live railway database every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      force_rerender_all:
+        description: 'Force re-render all 49 AR lines (uncheck for fast changed-only sync)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ar-signage-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-and-render:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout CHLAR repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Verify Supabase Secrets are configured
+        shell: pwsh
+        env:
+          AR_SUPABASE_URL: ${{ secrets.AR_SUPABASE_URL }}
+          AR_SUPABASE_ANON_KEY: ${{ secrets.AR_SUPABASE_ANON_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:AR_SUPABASE_URL) -or [string]::IsNullOrWhiteSpace($env:AR_SUPABASE_ANON_KEY)) {
+            Write-Error "Please add AR_SUPABASE_URL and AR_SUPABASE_ANON_KEY in GitHub Repo -> Settings -> Secrets and variables -> Actions."
+            exit 1
+          }
+
+      - name: Install Noto Sans / TC / JP fonts for HD renderer
+        shell: pwsh
+        run: |
+          $fontsDir = "$env:WINDIR\Fonts"
+          $regPath = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+          $specs = @(
+            @{ name='Noto Sans';    css='https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700';    file='NotoSans-Regular.ttf' },
+            @{ name='Noto Sans TC'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400';     file='NotoSansTC-Regular.ttf' },
+            @{ name='Noto Sans JP'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400';     file='NotoSansJP-Regular.ttf' }
+          )
+          foreach ($sp in $specs) {
+            try {
+              # Legacy UA asks Google Fonts for direct static TTF URL
+              $css = (Invoke-WebRequest -Uri $sp.css -Headers @{ 'User-Agent' = 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)' } -UseBasicParsing).Content
+              if ($css -match 'url\((https://[^)]+\.ttf)\)') {
+                $ttfUrl = $matches[1]
+                $dest = Join-Path $fontsDir $sp.file
+                Invoke-WebRequest -Uri $ttfUrl -OutFile $dest -UseBasicParsing
+                New-ItemProperty -Path $regPath -Name "$($sp.name) (TrueType)" -Value $sp.file -PropertyType String -Force | Out-Null
+                Write-Host "Installed $($sp.name) -> $dest"
+              }
+            } catch {
+              Write-Warning "Could not install $($sp.name): $_"
+            }
+          }
+
+      - name: Sync live Supabase railway database
+        shell: powershell
+        env:
+          AR_SUPABASE_URL: ${{ secrets.AR_SUPABASE_URL }}
+          AR_SUPABASE_ANON_KEY: ${{ secrets.AR_SUPABASE_ANON_KEY }}
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\scripts\sync_database.ps1
+
+      - name: Re-render changed Allied Railways signs (4x HD)
+        shell: powershell
+        run: |
+          if ("${{ inputs.force_rerender_all }}" -eq "true") {
+            powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -AllLines
+          } else {
+            powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -AllLines -ChangedOnly
+          }
+
+      - name: Commit and push updated signs if anything changed
+        shell: pwsh
+        run: |
+          git config user.name "AR Signage Bot"
+          git config user.email "actions@users.noreply.github.com"
+          $status = git status --porcelain
+          if (-not $status) {
+            Write-Host "No database or signage changes detected. Everything is already up to date!"
+            exit 0
+          }
+          git add data signs
+          $ts = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm UTC")
+          git commit -m "Auto-sync AR signage from live database ($ts)"
+          git push origin main

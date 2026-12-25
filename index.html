@@ -370,16 +370,25 @@
     <div class="topbar">
       <div id="linePill" class="line-pill">載入中...</div>
       <div class="pill-controls">
-        <span style="font-size:0.78rem;color:var(--muted);font-weight:600;" data-i18n="lblLinkMode">連結模式：</span>
+        <button id="topSyncBtn" class="btn btn-green btn-sm" style="font-weight:700;" title="讀取最新資料庫、自動重繪並上傳 GitHub">☁️ 雲端同步資料庫</button>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:600;" data-i18n="lblLinkMode">網址類型：</span>
         <div class="seg-group">
-          <button id="modeLiveBtn" class="seg-btn live-active" data-i18n="btnModeLive">自動更新連結 (live/)</button>
-          <button id="modeFixedBtn" class="seg-btn" data-i18n="btnModeFixed">固定站名連結</button>
+          <button id="modeLiveBtn" class="seg-btn live-active" data-i18n="btnModeLive">⚡ 自動更新 (live/)</button>
+          <button id="modeFixedBtn" class="seg-btn" data-i18n="btnModeFixed">📌 指定站名</button>
         </div>
         <div class="seg-group">
           <button id="langZhBtn" class="seg-btn active">繁體中文</button>
           <button id="langEnBtn" class="seg-btn">English</button>
         </div>
       </div>
+    </div>
+
+    <div id="localSyncPanel" class="card" style="display:none;border-color:#2ea043;">
+      <h2 style="margin-bottom:8px;">
+        <span id="localSyncTitle">🔄 正在讀取資料庫並自動上傳 GitHub...</span>
+        <button id="closeSyncPanelBtn" class="btn btn-sm">收合</button>
+      </h2>
+      <pre id="localSyncLog" style="margin:0;padding:12px;background:#0d1016;border:1px solid var(--border);border-radius:8px;max-height:220px;overflow:auto;font-size:0.8rem;color:#c9d1d9;white-space:pre-wrap;"></pre>
     </div>
 
     <!-- ==================== TAB 1: SIGN BUILDER ==================== -->
@@ -547,7 +556,17 @@
     <!-- ==================== TAB 4: DATABASE RECHECK & EDITOR ==================== -->
     <section id="tab-sync" class="tab-pane">
       <div class="callout warn" data-i18n="syncNote">
-        <strong>更新原理說明：</strong>上方「自動更新連結 (live/)」按鈕是選擇使用自動更新網址；而本頁的「檢查即時資料庫」會即時對比伺服器資料庫與 GitHub 現有檔案。如發現新車站或改動，點「複製更新指令給 AI」貼給我，我就會自動重新生成並推送至 GitHub！金鑰只存在你的瀏覽器本地 <code>localStorage</code>，絕不會上傳到 GitHub。
+        <strong>自動同步說明：</strong>GitHub Actions 會每 6 小時自動讀取資料庫並更新圖檔；隨時想手動立即更新，只要雙擊你電腦 <code>/Project/Start_AR_Dashboard.bat</code> 按上方綠色按鈕，或點下方「開啟 GitHub 雲端立即同步」即可！金鑰只存在你本機，絕不上傳到公開儲存庫。
+      </div>
+
+      <div class="card">
+        <h2>🚀 一鍵讀取資料庫並自動上傳 GitHub（本機按鈕 + 雲端排程）</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button id="localSyncFastBtn" class="btn btn-green">🔄 本機一鍵同步（只重繪有變動的路線，約 10 秒）</button>
+          <button id="localSyncFullBtn" class="btn">♻️ 強制全部 49 條重新渲染並上傳</button>
+          <a id="ghActionsLink" class="btn btn-primary" href="https://github.com/bread0727/CHLAR/actions/workflows/auto-sync-signs.yml" target="_blank" rel="noopener">☁️ 開啟 GitHub 雲端同步 / 排程頁面</a>
+        </div>
+        <div id="localStudioHint" class="note" style="margin-top:8px;"></div>
       </div>
 
       <div class="card">
@@ -564,6 +583,7 @@
         </div>
         <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
           <button id="checkDbBtn" class="btn btn-green" data-i18n="btnCheckDb">檢查即時資料庫更新</button>
+          <button id="saveLocalEnvBtn" class="btn btn-primary" style="display:none;">💾 儲存金鑰供本機一鍵同步使用</button>
           <button id="copyRecheckPromptBtn" class="btn btn-primary" disabled data-i18n="btnCopyAi">複製更新清單給 AI 重新生成</button>
           <button id="clearDbCredsBtn" class="btn" data-i18n="btnClearCreds">清除已儲存金鑰</button>
         </div>
@@ -620,9 +640,9 @@
         statPngs: '指示牌圖片總數',
         statPins: '已釘選連結',
         statSync: '最後同步日期',
-        lblLinkMode: '連結模式：',
-        btnModeLive: '自動更新連結 (live/)',
-        btnModeFixed: '固定站名連結',
+        lblLinkMode: '網址類型：',
+        btnModeLive: '⚡ 自動更新 (live/)',
+        btnModeFixed: '📌 指定站名',
         secSelect: '選擇路線、車站與月台',
         lblLine: '聯合鐵路路線 (49條)',
         lblStation: '目前車站',
@@ -656,7 +676,7 @@
         noteBulk: '提示：如果月台使用的是「自動更新連結 (live/)」，當路線延伸或加站後，只需重新同步 GitHub 並在遊戲執行 /signpic refresh <群組>，完全不用改連結！',
         secPins: '已釘選／常用指示牌連結',
         btnClearPins: '清空全部釘選',
-        syncNote: '<strong>更新原理說明：</strong>上方「自動更新連結 (live/)」按鈕用來選擇「固定不變的角色連結」；而本頁的「檢查即時資料庫」會即時比對伺服器資料庫與 CHLAR 現有檔案。如有新增車站或改動，按「複製更新清單給 AI」貼給我，我就會自動重新生成並推送至 GitHub（金鑰只存於你的瀏覽器，不會上傳）。',
+        syncNote: '<strong>自動同步說明：</strong>GitHub Actions 會每 6 小時自動讀取資料庫並更新圖檔；隨時想手動立即更新，只要雙擊你電腦 <code>/Project/Start_AR_Dashboard.bat</code> 按上方綠色按鈕，或點下方「開啟 GitHub 雲端同步」即可！金鑰只存在你本機，絕不上傳到公開儲存庫。',
         secDbCheck: '1. 即時檢查伺服器鐵路資料庫（對比現有 CHLAR 檔案）',
         btnCheckDb: '檢查即時資料庫更新',
         btnCopyAi: '複製更新清單給 AI 重新生成',
@@ -1430,6 +1450,96 @@
       populateSpSelectors();
       renderStationEditor();
       applyLang();
+      initLocalStudio();
+    }
+
+    let isLocalStudio = false;
+    let syncPollTimer = null;
+
+    async function initLocalStudio() {
+      const topBtn = $('topSyncBtn');
+      const hint = $('localStudioHint');
+      const saveEnvBtn = $('saveLocalEnvBtn');
+      const fastBtn = $('localSyncFastBtn');
+      const fullBtn = $('localSyncFullBtn');
+      $('closeSyncPanelBtn').addEventListener('click', () => { $('localSyncPanel').style.display = 'none'; });
+
+      try {
+        const res = await fetch('/api/status', { cache: 'no-store' });
+        if (res.ok) {
+          const st = await res.json();
+          if (st && st.mode === 'local-studio') {
+            isLocalStudio = true;
+            topBtn.textContent = lang === 'zh' ? '🔄 立即同步資料庫並上傳 GitHub' : '🔄 Sync DB & Upload to GitHub';
+            saveEnvBtn.style.display = 'inline-block';
+            hint.innerHTML = st.hasEnv
+              ? '<span style="color:#4ade80;font-weight:700;">✅ 本機同步引擎已連線！</span> 按上方或這裡的按鈕即可直接讀取最新資料庫、重繪並自動推送至 GitHub。'
+              : '<span style="color:#fbbf24;font-weight:700;">⚠️ 本機同步引擎已連線，但尚未儲存資料庫金鑰。</span> 請在下方填入 Supabase URL 與 Anon Key 並按「儲存金鑰供本機一鍵同步使用」。';
+            if (st.running) pollLocalSync();
+          }
+        }
+      } catch (_) {}
+
+      if (!isLocalStudio) {
+        topBtn.textContent = lang === 'zh' ? '☁️ 雲端立即同步 (GitHub)' : '☁️ Cloud Sync (GitHub Actions)';
+        hint.innerHTML = '目前為 GitHub 網頁版（可點「☁️ 開啟 GitHub 雲端同步」在雲端一鍵執行，或每 6 小時自動更新）。若要在本機 10 秒快速同步，請雙擊 <code>/Project/Start_AR_Dashboard.bat</code> 開啟本機版。';
+        fastBtn.disabled = true;
+        fullBtn.disabled = true;
+      }
+
+      topBtn.addEventListener('click', () => {
+        if (isLocalStudio) triggerLocalSync(false);
+        else window.open($('ghActionsLink').href, '_blank', 'noopener');
+      });
+      fastBtn.addEventListener('click', () => triggerLocalSync(false));
+      fullBtn.addEventListener('click', () => triggerLocalSync(true));
+      saveEnvBtn.addEventListener('click', async () => {
+        const url = $('sbUrl').value.trim(), key = $('sbKey').value.trim();
+        if (!url || !key) { showToast('請先填入 Supabase URL 與 Anon Key'); return; }
+        localStorage.setItem('ar_sbUrl', url); localStorage.setItem('ar_sbKey', key);
+        const r = await fetch('/api/save-env', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, key }) });
+        if (r.ok) { showToast('✅ 已儲存至本機 .env.local！現在可以直接按一鍵同步'); initLocalStudio(); }
+        else showToast('儲存失敗');
+      });
+    }
+
+    async function triggerLocalSync(forceAll) {
+      if (!isLocalStudio) return;
+      $('localSyncPanel').style.display = 'block';
+      $('localSyncTitle').textContent = forceAll ? '♻️ 正在強制重繪全部 49 條路線並上傳 GitHub...' : '🔄 正在讀取資料庫、重繪變動路線並上傳 GitHub...';
+      $('localSyncLog').textContent = '啟動中...\n';
+      const r = await fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ forceAll }) });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        $('localSyncLog').textContent += (e.error || '無法啟動同步') + '\n';
+        return;
+      }
+      pollLocalSync();
+    }
+
+    function pollLocalSync() {
+      if (syncPollTimer) clearInterval(syncPollTimer);
+      syncPollTimer = setInterval(async () => {
+        try {
+          const r = await fetch('/api/sync-status', { cache: 'no-store' });
+          const st = await r.json();
+          if (st.log) {
+            $('localSyncLog').textContent = st.log;
+            $('localSyncLog').scrollTop = $('localSyncLog').scrollHeight;
+          }
+          if (!st.running) {
+            clearInterval(syncPollTimer);
+            syncPollTimer = null;
+            if (st.exitCode === 0) {
+              $('localSyncTitle').textContent = '✅ 同步並上傳 GitHub 完成！正在重新載入最新資料...';
+              showToast('✅ 同步與上傳完成！');
+              setTimeout(() => location.reload(), 1200);
+            } else {
+              $('localSyncTitle').textContent = '❌ 同步失敗（請查看下方紀錄）';
+            }
+          }
+        } catch (_) {}
+      }, 1000);
     }
 
     init().catch(err => {

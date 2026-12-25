@@ -1,9 +1,11 @@
 ﻿param(
-  [string]$DataDir = 'c:\Users\user\Desktop\Project\data',
-  [string]$OutDir  = 'c:\Users\user\Desktop\Project\signs',
+  [string]$DataDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'data'),
+  [string]$OutDir  = (Join-Path (Split-Path $PSScriptRoot -Parent) 'signs'),
   [string[]]$Lines = @(),
   [switch]$PreviewOnly,
   [switch]$AllLines,
+  [switch]$ChangedOnly,
+  [switch]$WriteHashesOnly,
   [int]$MaxPlatform = 16,
   [int]$Scale = 4
 )
@@ -863,8 +865,37 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
   $targetLines = @($targetLines | Where-Object { $Lines -contains $_.line_code })
 }
 
+function Get-LineFingerprint($ln, [int]$S) {
+  $sb = New-Object System.Text.StringBuilder
+  [void]$sb.Append("v4-designB-scale$S|")
+  [void]$sb.Append(($ln | ConvertTo-Json -Depth 6 -Compress))
+  foreach ($st in @($ln.stops)) {
+    $en = [string]$st.name_en
+    [void]$sb.Append("|H:$en=" + (Get-Hira $en))
+    [void]$sb.Append("|P:$en=" + (Get-PillarBg $en))
+    $cs = Get-ConnectingStations $en
+    if ($cs.Count -gt 0) { [void]$sb.Append("|C:$en=" + ($cs | ConvertTo-Json -Depth 5 -Compress)) }
+  }
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  $bytes = [System.Text.Encoding]::UTF8.GetBytes($sb.ToString())
+  $hash = ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') }) -join ''
+  $sha.Dispose()
+  return $hash
+}
+
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$hashPath = Join-Path $DataDir 'line_hashes.json'
+$prevHashes = @{}
+if (Test-Path $hashPath) {
+  $hObj = Get-Content $hashPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  foreach ($prop in $hObj.PSObject.Properties) { $prevHashes[$prop.Name] = [string]$prop.Value }
+}
+$newHashes = @{}
+foreach ($k in $prevHashes.Keys) { $newHashes[$k] = $prevHashes[$k] }
+
 $totalFiles = 0
+$renderedLineCount = 0
+$skippedLineCount = 0
 $manifestLines = @()
 
 foreach ($ln in $targetLines) {
@@ -874,12 +905,9 @@ foreach ($ln in $targetLines) {
   $piDir = Join-Path $baseLineDir 'pillar'
   $twDir = Join-Path $baseLineDir 'trackwall'
   $lvDir = Join-Path $baseLineDir 'live'
-  New-Item -ItemType Directory -Force -Path $ovDir, $piDir, $twDir, $lvDir | Out-Null
 
-  Render-BlankTile   $ln (Join-Path $ovDir "Blank_$lineFolder.png") $Scale; $totalFiles++
-  Render-NSLabelTile $ln (Join-Path $ovDir "${lineFolder}_NS.png")  $Scale; $totalFiles++
-  Render-ViaTile     $ln 'L' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_L.png") $Scale; $totalFiles++
-  Render-ViaTile     $ln 'R' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_R.png") $Scale; $totalFiles++
+  $fp = Get-LineFingerprint $ln $Scale
+  $newHashes[$ln.line_code] = $fp
 
   $platNums = 1..$MaxPlatform | ForEach-Object { [string]$_ }
   foreach ($st in $ln.stops) {
@@ -889,6 +917,42 @@ foreach ($ln in $targetLines) {
       }
     }
   }
+
+  $canSkip = $WriteHashesOnly -or ($ChangedOnly -and $prevHashes.ContainsKey($ln.line_code) -and ($prevHashes[$ln.line_code] -eq $fp) -and (Test-Path (Join-Path $ovDir "Blank_$lineFolder.png")))
+  if ($canSkip) {
+    $skippedLineCount++
+    $stopList = @()
+    foreach ($st in @($ln.stops)) {
+      $en = [string]$st.name_en; $zh = [string]$st.name_zh; $hi = Get-Hira $en; $stSlug = Sanitize-FileName $en
+      $stConns = Get-ConnectingStations $en
+      $stXch   = Get-StationInterchangeData $ln $st.interchanges $stConns
+      $xchSummary = @($stXch.allForManifest | ForEach-Object {
+        [PSCustomObject]@{ co = $_.company; code = $_.line_code; badge = $_.badge; color = $_.colour_hex; name = $_.name; zh = $_.name_zh; viaConn = $_.connected }
+      })
+      $connSummary = @($stConns | ForEach-Object {
+        [PSCustomObject]@{ en = $_.name_en; zh = $_.name_zh; passage = [bool]$_.physical_passageway }
+      })
+      $stopList += [PSCustomObject]@{
+        seq = $st.sequence; en = $en; zh = $zh; hira = $hi; slug = $stSlug
+        xchCount = $xchSummary.Count; interchanges = $xchSummary; connecting = $connSummary
+      }
+    }
+    $manifestLines += [PSCustomObject]@{
+      code = $ln.line_code; folder = $lineFolder; badge = (Get-BadgeText 'AR' $ln.line_code)
+      name = $ln.name; name_zh = $ln.name_zh; color = $ln.colour_hex; status = $ln.status
+      platforms = $platNums; stops = $stopList
+    }
+    continue
+  }
+
+  $renderedLineCount++
+  New-Item -ItemType Directory -Force -Path $ovDir, $piDir, $twDir, $lvDir | Out-Null
+
+  Render-BlankTile   $ln (Join-Path $ovDir "Blank_$lineFolder.png") $Scale; $totalFiles++
+  Render-NSLabelTile $ln (Join-Path $ovDir "${lineFolder}_NS.png")  $Scale; $totalFiles++
+  Render-ViaTile     $ln 'L' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_L.png") $Scale; $totalFiles++
+  Render-ViaTile     $ln 'R' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_R.png") $Scale; $totalFiles++
+
   foreach ($pn in $platNums) {
     Render-PlatformHeader $ln $pn (Join-Path $ovDir "${lineFolder}_P${pn}.png") $Scale; $totalFiles++
   }
@@ -1004,13 +1068,16 @@ foreach ($ln in $targetLines) {
   Write-Output ("Rendered [{0,-4}] {1,-26} ({2} stops)" -f $ln.line_code, $ln.name, $stops.Count)
 }
 
+$newHashes | ConvertTo-Json -Depth 3 | Set-Content $hashPath -Encoding UTF8
+
+$allPngCount = @(Get-ChildItem $OutDir -Recurse -File -Filter '*.png' -ErrorAction SilentlyContinue).Count
 $manifest = [PSCustomObject]@{
   generatedAt = (Get-Date).ToString('o')
   scale = $Scale
   hasLiveAliases = $true
   lineCount = $manifestLines.Count
-  totalPngs = $totalFiles
+  totalPngs = $allPngCount
   lines = $manifestLines
 }
 $manifest | ConvertTo-Json -Depth 7 | Set-Content (Join-Path $DataDir 'manifest.json') -Encoding UTF8
-Write-Output "`nDONE! Generated $totalFiles PNGs across $($manifestLines.Count) Allied Railways lines."
+Write-Output "`nDONE! Rendered $renderedLineCount lines ($totalFiles PNGs), skipped $skippedLineCount unchanged lines. Total on disk: $allPngCount PNGs."
