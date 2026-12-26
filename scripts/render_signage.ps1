@@ -978,22 +978,29 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
   $nM  = $mp.Count
   $nB  = $bp.Count
 
-  # Layout X columns symmetrically for R or L!
+  # Layout X columns symmetrically for R or L across ALL trunk lengths (nTr = 1..5 -> dist 0..4)!
   if ($nTr -eq 1) {
     $trunkXs = @(if ($dir -eq 'R') { 54.0 } else { 458.0 })
     $prongStart = if ($dir -eq 'R') { 134.0 } else { 378.0 }
   } elseif ($nTr -eq 2) {
     $trunkXs = if ($dir -eq 'R') { @(42.0, 122.0) } else { @(470.0, 390.0) }
     $prongStart = if ($dir -eq 'R') { 186.0 } else { 326.0 }
-  } else {
+  } elseif ($nTr -eq 3) {
     $trunkXs = if ($dir -eq 'R') { @(38.0, 102.0, 166.0) } else { @(474.0, 410.0, 346.0) }
     $prongStart = if ($dir -eq 'R') { 216.0 } else { 296.0 }
+  } elseif ($nTr -eq 4) {
+    $trunkXs = if ($dir -eq 'R') { @(38.0, 104.0, 170.0, 236.0) } else { @(474.0, 408.0, 342.0, 276.0) }
+    $prongStart = if ($dir -eq 'R') { 286.0 } else { 226.0 }
+  } else {
+    $trunkXs = if ($dir -eq 'R') { @(36.0, 100.0, 164.0, 228.0, 292.0) } else { @(476.0, 412.0, 348.0, 284.0, 220.0) }
+    $prongStart = if ($dir -eq 'R') { 344.0 } else { 168.0 }
   }
   $xCur  = $trunkXs[0]
   $xJunc = $trunkXs[$nTr - 1]
 
+  $handoffIsLast = ($throughInfo -and $nB -gt 0 -and ([string]$bp[$nB - 1].name_en -eq [string]$throughInfo.atStation))
   $mainEnd = if ($dir -eq 'R') { $(if ($mainHasMore) { 485.0 } else { 496.0 }) } else { $(if ($mainHasMore) { 27.0 } else { 16.0 }) }
-  $brEnd   = if ($dir -eq 'R') { $(if ($brHasMore)   { 485.0 } else { 496.0 }) } else { $(if ($brHasMore)   { 27.0 } else { 16.0 }) }
+  $brEnd   = if ($dir -eq 'R') { $(if ($handoffIsLast) { 456.0 } elseif ($brHasMore) { 485.0 } else { 496.0 }) } else { $(if ($handoffIsLast) { 56.0 } elseif ($brHasMore) { 27.0 } else { 16.0 }) }
 
   $mSpan = [Math]::Abs($mainEnd - $prongStart)
   $mStep = $mSpan / [Math]::Max($nM, 1)
@@ -1092,8 +1099,8 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
           $g.FillPolygon($bThBrush, $ap)
         }
       }
-      # Sleek minimalist Through-Service indicator right above the color-change segment!
-      $nextThX = if ($handoffIdx + 1 -lt $nB) { ($xHandoff + $bXs[$handoffIdx + 1]) / 2.0 } else { $xHandoff + $(if($dir -eq 'R'){24}else{-24}) }
+      # Sleek minimalist Through-Service indicator right above the green transition segment (zero collision even when handoff is last shown stop!)
+      $nextThX = if ($handoffIdx + 1 -lt $nB) { ($xHandoff + $bXs[$handoffIdx + 1]) / 2.0 } elseif ($dir -eq 'R') { 476.0 } else { 36.0 }
       Draw-ThroughTag $g $nextThX $yBot $throughInfo.badge $throughInfo.color $S $true
     } else {
       if ($dir -eq 'R') {
@@ -1115,7 +1122,7 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
   }
 
   # 6. Draw Trunk Stations (Current + any intermediate + Junction) with real interchanges!
-  $trColW = if ($nTr -eq 1) { 74.0 } elseif ($nTr -eq 2) { 64.0 } else { 58.0 }
+  $trColW = if ($nTr -eq 1) { 74.0 } elseif ($nTr -eq 2) { 64.0 } elseif ($nTr -eq 3) { 58.0 } elseif ($nTr -eq 4) { 60.0 } else { 58.0 }
   for ($i = 0; $i -lt $nTr; $i++) {
     $tst = $tr[$i]; $tx = $trunkXs[$i]
     $tEn = [string]$tst.name_en; $tZh = [string]$tst.name_zh; $tHi = Get-Hira $tEn
@@ -1808,11 +1815,11 @@ foreach ($ln in $targetLines) {
       $seenStation[$stSlug] = $true
 
       # New 4x1 Variant 1A / Design F2 Y-Fork Route Strips (Forward & Backward, Right & Left) in live/!
-      # Helper: check if this station is AT or 1-2 stops BEFORE a branch divergence heading in this direction!
+      # Helper: check if this station is AT or 1-4 stops BEFORE a branch divergence heading in this direction (ALL visible forks!)
       $fwdForkBr = $null; $fwdDivIdx = -1
       foreach ($candBr in @($ln.branches)) {
         if ([string]$candBr.divergence_direction -eq 'UP' -and @($candBr.branch_stops).Count -gt 0) {
-          for ($di = $idx; $di -le [Math]::Min($stops.Count - 1, $idx + 2); $di++) {
+          for ($di = $idx; $di -le [Math]::Min($stops.Count - 1, $idx + 4); $di++) {
             if ([string]$stops[$di].name_en -eq [string]$candBr.divergence_station_en) { $fwdForkBr = $candBr; $fwdDivIdx = $di; break }
           }
         }
@@ -1820,18 +1827,24 @@ foreach ($ln in $targetLines) {
       }
       if ($fwdForkBr) {
         $trSts = @($stops[$idx..$fwdDivIdx])
+        $dist = $fwdDivIdx - $idx
+        $maxProng = [Math]::Min(3, [Math]::Max(1, 5 - $dist))
         $mRem = $stops.Count - 1 - $fwdDivIdx
-        $mProng = @(); for ($k = 1; $k -le [Math]::Min(3, $mRem); $k++) { $mProng += $stops[$fwdDivIdx + $k] }
-        $mMore = ($mRem -gt 3)
+        $mProng = @(); for ($k = 1; $k -le [Math]::Min($maxProng, $mRem); $k++) { $mProng += $stops[$fwdDivIdx + $k] }
+        $mMore = ($mRem -gt $maxProng)
         $bOnly = @($fwdForkBr.branch_stops)
-        $bProng = @(); for ($k = 0; $k -lt [Math]::Min(3, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
-        $bMore = ($bOnly.Count -gt 3)
+        $bProng = @(); for ($k = 0; $k -lt [Math]::Min($maxProng, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
+        $bMore = ($bOnly.Count -gt $maxProng)
         $thInfo = $null
-        if ($bProng.Count -lt 3 -and $bProng.Count -gt 0) {
+        if ($bProng.Count -gt 0) {
           $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
-          $thInfo = Get-ThroughServiceInfo $ln.line_code ([string]$fwdForkBr.branch_code) $lastBrEn (3 - $bProng.Count)
-          if ($thInfo -and $thInfo.stops.Count -gt 0) {
-            $bProng += $thInfo.stops
+          $extraSlots = $maxProng - $bProng.Count
+          $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$fwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
+          if ($thCheck -and $thCheck.stops.Count -gt 0) {
+            $thInfo = $thCheck
+            if ($extraSlots -gt 0) {
+              $bProng += @($thCheck.stops | Select-Object -First $extraSlots)
+            }
             $bMore = $true # Through-service continues onward along target line!
           }
         }
@@ -1849,7 +1862,7 @@ foreach ($ln in $targetLines) {
       $bwdForkBr = $null; $bwdDivIdx = -1
       foreach ($candBr in @($ln.branches)) {
         if ([string]$candBr.divergence_direction -eq 'DOWN' -and @($candBr.branch_stops).Count -gt 0) {
-          for ($di = $idx; $di -ge [Math]::Max(0, $idx - 2); $di--) {
+          for ($di = $idx; $di -ge [Math]::Max(0, $idx - 4); $di--) {
             if ([string]$stops[$di].name_en -eq [string]$candBr.divergence_station_en) { $bwdForkBr = $candBr; $bwdDivIdx = $di; break }
           }
         }
@@ -1857,17 +1870,24 @@ foreach ($ln in $targetLines) {
       }
       if ($bwdForkBr) {
         $trSts = @(); for ($ti = $idx; $ti -ge $bwdDivIdx; $ti--) { $trSts += $stops[$ti] }
+        $dist = $idx - $bwdDivIdx
+        $maxProng = [Math]::Min(3, [Math]::Max(1, 5 - $dist))
         $mRem = $bwdDivIdx
-        $mProng = @(); for ($k = 1; $k -le [Math]::Min(3, $mRem); $k++) { $mProng += $stops[$bwdDivIdx - $k] }
-        $mMore = ($mRem -gt 3)
+        $mProng = @(); for ($k = 1; $k -le [Math]::Min($maxProng, $mRem); $k++) { $mProng += $stops[$bwdDivIdx - $k] }
+        $mMore = ($mRem -gt $maxProng)
         $bOnly = @($bwdForkBr.branch_stops)
-        $bProng = @(); for ($k = 0; $k -lt [Math]::Min(3, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
-        $bMore = ($bOnly.Count -gt 3)
+        $bProng = @(); for ($k = 0; $k -lt [Math]::Min($maxProng, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
+        $bMore = ($bOnly.Count -gt $maxProng)
         $thInfo = $null
-        if ($bProng.Count -lt 3 -and $bProng.Count -gt 0) {
+        if ($bProng.Count -gt 0) {
           $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
-          $thInfo = Get-ThroughServiceInfo $ln.line_code ([string]$bwdForkBr.branch_code) $lastBrEn (3 - $bProng.Count)
-          if ($thInfo -and $thInfo.stops.Count -gt 0) { $bProng += $thInfo.stops; $bMore = $true }
+          $extraSlots = $maxProng - $bProng.Count
+          $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$bwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
+          if ($thCheck -and $thCheck.stops.Count -gt 0) {
+            $thInfo = $thCheck
+            if ($extraSlots -gt 0) { $bProng += @($thCheck.stops | Select-Object -First $extraSlots) }
+            $bMore = $true
+          }
         }
         Render-RouteFork4x1 $ln $trSts ($idx -lt ($stops.Count - 1)) $mProng $mMore $bProng $bMore $thInfo 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale; $totalFiles++
         Render-RouteFork4x1 $ln $trSts ($idx -lt ($stops.Count - 1)) $mProng $mMore $bProng $bMore $thInfo 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale; $totalFiles++
