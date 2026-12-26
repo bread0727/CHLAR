@@ -478,6 +478,23 @@
             <span class="badge">1×2</span>
           </h2>
           <img id="pillarImg" class="preview-img" style="max-height:270px;margin:0 auto;" alt="Pillar preview" />
+          <div id="pillarCustomizer" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span style="font-size:0.82rem;font-weight:700;">🎨 自訂此站站名牌顏色</span>
+              <span id="pillarColorStatus" style="font-size:0.74rem;color:var(--muted);"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input type="color" id="pillarColorPicker" value="#545454" style="width:42px;height:32px;padding:2px;cursor:pointer;" />
+              <input type="text" id="pillarColorHex" value="#545454" maxlength="7" style="width:88px;font-family:monospace;padding:6px 8px;" />
+              <button id="pillarUseLineColBtn" class="btn btn-sm" title="使用目前路線顏色">跟路線色</button>
+              <button id="pillarResetColBtn" class="btn btn-sm" title="還原預設深灰 #545454">預設灰</button>
+            </div>
+            <div id="pillarSwatches" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button id="pillarPreviewBtn" class="btn btn-sm" style="flex:1;">👁️ 本地生成預覽</button>
+              <button id="pillarGenUploadBtn" class="btn btn-green btn-sm" style="flex:1;font-weight:700;">🚀 生成並上傳 GitHub</button>
+            </div>
+          </div>
           <div class="cmd-box">
             <span id="pillarUrl" class="code" style="font-size:0.71rem;"></span>
             <button class="btn btn-primary btn-sm" id="copyPillarBtn" data-i18n="btnCopy">複製</button>
@@ -602,6 +619,7 @@
         <h2>
           <span data-i18n="secEditor">2. 平假名讀音與車站底色視覺化編輯器</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="applyBatchEditsBtn" class="btn btn-green btn-sm" style="display:none;font-weight:700;">🚀 儲存修改並生成上傳 GitHub</button>
             <button id="dlHiraBtn" class="btn btn-sm" data-i18n="btnDlHira">下載 hiragana.json</button>
             <button id="dlStyleBtn" class="btn btn-sm" data-i18n="btnDlStyle">下載 station_styles.json</button>
             <button id="copyEditPromptBtn" class="btn btn-primary btn-sm" data-i18n="btnCopyEdits">複製修改內容給 AI 套用</button>
@@ -1143,10 +1161,11 @@
         $('pinTwBtn').onclick = () => addPin(`${l.code} ${cur.zh} 軌道牆 (${tDir}/${aDir})`, '6×1', twFull);
 
         const piRel = `${lf}/pillar/${cur.slug}_${lf}.png`;
-        $('pillarImg').src = `${localBase}/${piRel}`;
+        $('pillarImg').src = `${localBase}/${piRel}?t=${pillarCacheBust}`;
         const piFull = `${base}/${piRel}`;
         $('pillarUrl').textContent = formatCopyOutput(piFull, '1×2');
         $('copyPillarBtn').onclick = () => copyText(formatCopyOutput(piFull, '1×2'));
+        syncPillarColorPicker(cur.en);
       } else {
         tiles.push({ label: `箭咀 (${aDir})`, size: '1×1', mode: 'Static', rel: `${lf}/overhead/${lf}_Via_${aDir}.png` });
         tiles.push({ label: '下一站標籤 (NS)', size: '1×1', mode: 'Static', rel: nsRel });
@@ -1543,13 +1562,142 @@
 
     let isLocalStudio = false;
     let syncPollTimer = null;
+    let pillarCacheBust = Date.now();
+    const PILLAR_SWATCHES = ['#545454','#FFEC9E','#50C8C4','#C8102E','#1D4ED8','#15803D','#D97706','#7C3AED','#0F766E','#DB2777','#1E293B','#F8FAFC'];
+
+    function getSavedPillarColor(stEn) {
+      if (editedStyles[stEn]) return editedStyles[stEn].toUpperCase();
+      if (styleData && styleData[stEn] && styleData[stEn].pillarBg) return styleData[stEn].pillarBg.toUpperCase();
+      return ((styleData && styleData._default && styleData._default.pillarBg) || '#545454').toUpperCase();
+    }
+
+    function syncPillarColorPicker(stEn) {
+      const col = getSavedPillarColor(stEn);
+      if ($('pillarColorPicker')) $('pillarColorPicker').value = col;
+      if ($('pillarColorHex')) $('pillarColorHex').value = col;
+      if ($('pillarColorStatus')) {
+        const isCustom = !!(styleData && styleData[stEn] && styleData[stEn].pillarBg);
+        $('pillarColorStatus').textContent = isCustom ? `已自訂 (${col})` : `預設色 (${col})`;
+        $('pillarColorStatus').style.color = isCustom ? '#4ade80' : 'var(--muted)';
+      }
+    }
+
+    async function runPillarGenerate(uploadToGitHub) {
+      if (!isLocalStudio) {
+        showToast('請先雙擊 /Project/Start_AR_Dashboard.bat 使用本機版生成並上傳！');
+        return;
+      }
+      const stops = activeStops();
+      if (!stops.length) return;
+      const cur = stops[parseInt($('stationSel').value || '0', 10)];
+      let col = ($('pillarColorHex').value || '').trim().toUpperCase();
+      if (!col.startsWith('#')) col = '#' + col;
+      if (!/^#[0-9A-F]{6}$/.test(col)) {
+        showToast('請輸入有效色碼（例如 #1E4D8C）');
+        return;
+      }
+      const statusEl = $('pillarColorStatus');
+      const prevBtn = $('pillarPreviewBtn');
+      const upBtn = $('pillarGenUploadBtn');
+      prevBtn.disabled = true; upBtn.disabled = true;
+      statusEl.style.color = '#fbbf24';
+      statusEl.textContent = uploadToGitHub ? '⏳ 正在生成 4× HD 站名牌並上傳 GitHub...' : '⏳ 正在本地生成 4× HD 預覽...';
+      try {
+        const r = await fetch('/api/pillar-generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ station: cur.en, color: col, upload: !!uploadToGitHub })
+        });
+        const data = await r.json();
+        if (!r.ok || !data.ok) throw new Error(data.error || ('HTTP ' + r.status));
+        styleData[cur.en] = { pillarBg: col };
+        editedStyles[cur.en] = col;
+        pillarCacheBust = Date.now();
+        renderBuilder();
+        renderStationEditor();
+        statusEl.style.color = '#4ade80';
+        statusEl.textContent = uploadToGitHub
+          ? `✅ 已生成並上傳 GitHub！(更新 ${data.count} 張${data.commit ? ' · ' + data.commit : ''})`
+          : `👁️ 本地預覽已更新（共 ${data.count} 張，尚未上傳 GitHub）`;
+        showToast(uploadToGitHub ? '✅ 站名牌已生成並上傳至 GitHub！' : '👁️ 本地站名牌預覽已更新！');
+      } catch (err) {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = '❌ 失敗：' + err.message;
+        showToast('生成失敗：' + err.message);
+      } finally {
+        prevBtn.disabled = false; upBtn.disabled = false;
+      }
+    }
+
+    function initPillarCustomizer() {
+      const swWrap = $('pillarSwatches');
+      if (swWrap) {
+        swWrap.innerHTML = PILLAR_SWATCHES.map(c =>
+          `<button type="button" data-swatch="${c}" title="${c}" style="width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,0.28);background:${c};cursor:pointer;padding:0;"></button>`
+        ).join('');
+        swWrap.querySelectorAll('[data-swatch]').forEach(b => b.addEventListener('click', () => {
+          const c = b.dataset.swatch;
+          $('pillarColorPicker').value = c;
+          $('pillarColorHex').value = c;
+        }));
+      }
+      $('pillarColorPicker').addEventListener('input', () => {
+        $('pillarColorHex').value = $('pillarColorPicker').value.toUpperCase();
+      });
+      $('pillarColorHex').addEventListener('input', () => {
+        let v = $('pillarColorHex').value.trim().toUpperCase();
+        if (v && !v.startsWith('#')) v = '#' + v;
+        if (/^#[0-9A-F]{6}$/.test(v)) $('pillarColorPicker').value = v;
+      });
+      $('pillarUseLineColBtn').addEventListener('click', () => {
+        const col = (currentLine().color || '#545454').toUpperCase();
+        $('pillarColorPicker').value = col;
+        $('pillarColorHex').value = col;
+      });
+      $('pillarResetColBtn').addEventListener('click', () => {
+        $('pillarColorPicker').value = '#545454';
+        $('pillarColorHex').value = '#545454';
+      });
+      $('pillarPreviewBtn').addEventListener('click', () => runPillarGenerate(false));
+      $('pillarGenUploadBtn').addEventListener('click', () => runPillarGenerate(true));
+
+      $('applyBatchEditsBtn').addEventListener('click', async () => {
+        const hasStyles = Object.keys(editedStyles).length > 0;
+        const hasHira = Object.keys(editedHira).length > 0;
+        if (!hasStyles && !hasHira) { showToast('尚未修改任何車站顏色或平假名'); return; }
+        const btn = $('applyBatchEditsBtn');
+        btn.disabled = true; btn.textContent = '⏳ 正在批量生成並上傳 GitHub...';
+        try {
+          const r = await fetch('/api/pillar-generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ styles: editedStyles, hiragana: editedHira, upload: true })
+          });
+          const data = await r.json();
+          if (!r.ok || !data.ok) throw new Error(data.error || ('HTTP ' + r.status));
+          Object.entries(editedStyles).forEach(([k, v]) => { styleData[k] = { pillarBg: v }; });
+          Object.entries(editedHira).forEach(([k, v]) => { hiraData[k] = v; });
+          editedStyles = {}; editedHira = {};
+          pillarCacheBust = Date.now();
+          renderBuilder();
+          renderStationEditor();
+          showToast(`✅ 已批量生成 ${data.count} 張站名牌並上傳 GitHub！`);
+        } catch (err) {
+          showToast('批量上傳失敗：' + err.message);
+        } finally {
+          btn.disabled = false; btn.textContent = '🚀 儲存修改並生成上傳 GitHub';
+        }
+      });
+    }
 
     async function initLocalStudio() {
+      initPillarCustomizer();
       const topBtn = $('topSyncBtn');
       const hint = $('localStudioHint');
       const saveEnvBtn = $('saveLocalEnvBtn');
       const fastBtn = $('localSyncFastBtn');
       const fullBtn = $('localSyncFullBtn');
+      const batchBtn = $('applyBatchEditsBtn');
       $('closeSyncPanelBtn').addEventListener('click', () => { $('localSyncPanel').style.display = 'none'; });
 
       try {
@@ -1560,6 +1708,7 @@
             isLocalStudio = true;
             topBtn.textContent = lang === 'zh' ? '🔄 立即同步資料庫並上傳 GitHub' : '🔄 Sync DB & Upload to GitHub';
             saveEnvBtn.style.display = 'inline-block';
+            if (batchBtn) batchBtn.style.display = 'inline-block';
             hint.innerHTML = st.hasEnv
               ? '<span style="color:#4ade80;font-weight:700;">✅ 本機同步引擎已連線！</span> 按上方或這裡的按鈕即可直接讀取最新資料庫、重繪並自動推送至 GitHub。'
               : '<span style="color:#fbbf24;font-weight:700;">⚠️ 本機同步引擎已連線，但尚未儲存資料庫金鑰。</span> 請在下方填入 Supabase URL 與 Anon Key 並按「儲存金鑰供本機一鍵同步使用」。';
@@ -1573,6 +1722,9 @@
         hint.innerHTML = '目前為 GitHub 網頁版（可點「☁️ 開啟 GitHub 雲端同步」在雲端一鍵執行，或每 6 小時自動更新）。若要在本機 10 秒快速同步，請雙擊 <code>/Project/Start_AR_Dashboard.bat</code> 開啟本機版。';
         fastBtn.disabled = true;
         fullBtn.disabled = true;
+        if ($('pillarPreviewBtn')) $('pillarPreviewBtn').disabled = true;
+        if ($('pillarGenUploadBtn')) $('pillarGenUploadBtn').disabled = true;
+        if ($('pillarColorStatus')) $('pillarColorStatus').textContent = '請用本機版 Start_AR_Dashboard.bat 啟用即時生成上傳';
       }
 
       topBtn.addEventListener('click', () => {

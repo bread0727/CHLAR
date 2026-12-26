@@ -1,7 +1,8 @@
-﻿param(
+param(
   [string]$DataDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'data'),
   [string]$OutDir  = (Join-Path (Split-Path $PSScriptRoot -Parent) 'signs'),
   [string[]]$Lines = @(),
+  [string[]]$StationPillarOnly = @(),
   [switch]$PreviewOnly,
   [switch]$AllLines,
   [switch]$ChangedOnly,
@@ -276,7 +277,7 @@ function Render-BlankTile($line, [string]$outFile, [int]$S) {
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# 1b. [Line]_P[N] (2x1) Platform Header
+# 1b. [Line]_P[N] (2x1) Platform Header — with 3 languages (English / 中文 / Japanese Hiragana)
 function Render-PlatformHeader($line, [string]$platNum, [string]$outFile, [int]$S) {
   $cv = New-Canvas 2 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -286,15 +287,34 @@ function Render-PlatformHeader($line, [string]$platNum, [string]$outFile, [int]$
   $bAcc.Dispose()
 
   $badge = Get-BadgeText 'AR' $line.line_code
-  Draw-LineBadge $g (58 * $S) (39 * $S) (50 * $S) $badge $acc
+  $lineHi = Get-LineHira $line.line_code
 
-  $fEn = New-FitFont $g $line.name 'Noto Sans' (11.5 * $S) (112 * $S)
-  Draw-BaselineText $g $line.name $fEn ([System.Drawing.Brushes]::White) (58 * $S) (82 * $S) ([System.Drawing.StringAlignment]::Center)
-  $fEn.Dispose()
+  if ($lineHi) {
+    Draw-LineBadge $g (58 * $S) (34 * $S) (46 * $S) $badge $acc
 
-  $fZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (21 * $S) (112 * $S)
-  Draw-BaselineText $g $line.name_zh $fZh ([System.Drawing.Brushes]::White) (58 * $S) (110 * $S) ([System.Drawing.StringAlignment]::Center)
-  $fZh.Dispose()
+    $fEn = New-FitFont $g $line.name 'Noto Sans' (11.0 * $S) (112 * $S) ([System.Drawing.FontStyle]::Regular) (6.0 * $S)
+    Draw-BaselineText $g $line.name $fEn ([System.Drawing.Brushes]::White) (58 * $S) (73.5 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fEn.Dispose()
+
+    $fZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (20.0 * $S) (112 * $S) ([System.Drawing.FontStyle]::Regular) (9.0 * $S)
+    Draw-BaselineText $g $line.name_zh $fZh ([System.Drawing.Brushes]::White) (58 * $S) (98.5 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fZh.Dispose()
+
+    $bHi = New-Object System.Drawing.SolidBrush (Parse-HexColor '#DCE2EA')
+    $fHi = New-FitFont $g $lineHi 'Noto Sans JP' (11.5 * $S) (112 * $S) ([System.Drawing.FontStyle]::Regular) (6.0 * $S)
+    Draw-BaselineText $g $lineHi $fHi $bHi (58 * $S) (115.5 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fHi.Dispose(); $bHi.Dispose()
+  } else {
+    Draw-LineBadge $g (58 * $S) (39 * $S) (50 * $S) $badge $acc
+
+    $fEn = New-FitFont $g $line.name 'Noto Sans' (11.5 * $S) (112 * $S)
+    Draw-BaselineText $g $line.name $fEn ([System.Drawing.Brushes]::White) (58 * $S) (82 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fEn.Dispose()
+
+    $fZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (21 * $S) (112 * $S)
+    Draw-BaselineText $g $line.name_zh $fZh ([System.Drawing.Brushes]::White) (58 * $S) (110 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fZh.Dispose()
+  }
 
   $bDiv = New-Object System.Drawing.SolidBrush (Parse-HexColor '#B8B8B8')
   $g.FillRectangle($bDiv, (126.5 * $S), (19 * $S), (2.5 * $S), (98 * $S))
@@ -748,39 +768,40 @@ function Draw-Route3LangStation($g, [float]$cx, [float]$maxW, [string]$hi, [stri
   $colE = $bMut
 
   if ($isCurrent) {
-    $rp = New-RoundRectPath (($cx - $maxW / 2.0 - 1.0) * $S) (10.5 * $S) (($maxW + 2.0) * $S) (38.5 * $S) (5.0 * $S)
+    $rp = New-RoundRectPath (($cx - $maxW / 2.0 - 1.5) * $S) (10.5 * $S) (($maxW + 3.0) * $S) (38.5 * $S) (5.0 * $S)
     $g.FillPath([System.Drawing.Brushes]::White, $rp); $rp.Dispose()
     $colZ = [System.Drawing.Brushes]::Black
     $colH = New-Object System.Drawing.SolidBrush (Parse-HexColor '#334155')
     $colE = New-Object System.Drawing.SolidBrush (Parse-HexColor '#334155')
   }
 
-  $zhPx = if ($isCurrent) { 14.5 } else { 14.2 }
-  $enFit = New-FitFont $g $en 'Noto Sans' (7.8 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
-  $wrapEn = ($enFit.Size -lt (5.3 * $S) -and $en.Length -ge 12)
+  $padW = if ($isCurrent) { $maxW - 4.0 } else { $maxW - 3.5 }
+  $zhPx = if ($isCurrent) { 14.0 } else { 14.0 }
+  $enFit = New-FitFont $g $en 'Noto Sans' (7.6 * $S) ($padW * $S) ([System.Drawing.FontStyle]::Regular) (3.0 * $S)
+  $wrapEn = ($enFit.Size -lt (5.1 * $S) -and $en.Length -ge 12)
   $enFit.Dispose()
 
   if ($hi) {
-    $yHi = if ($wrapEn) { 17.5 } else { 20.0 }
-    $fHi = New-FitFont $g $hi 'Noto Sans JP' (7.4 * $S) (($maxW - 1.5) * $S) ([System.Drawing.FontStyle]::Regular) (4.2 * $S)
+    $yHi = if ($wrapEn) { 17.5 } else { 19.8 }
+    $fHi = New-FitFont $g $hi 'Noto Sans JP' (7.2 * $S) ($padW * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
     Draw-BaselineText $g $hi $fHi $colH ($cx * $S) ($yHi * $S) ([System.Drawing.StringAlignment]::Center)
     $fHi.Dispose()
   }
-  $yZh = if ($wrapEn) { 31.8 } else { 35.5 }
-  $fZh = New-FitFont $g $zh 'Noto Sans TC' ($zhPx * $S) (($maxW - 1.5) * $S) ([System.Drawing.FontStyle]::Bold) (7.0 * $S)
+  $yZh = if ($wrapEn) { 31.8 } else { 35.2 }
+  $fZh = New-FitFont $g $zh 'Noto Sans TC' ($zhPx * $S) ($padW * $S) ([System.Drawing.FontStyle]::Bold) (6.2 * $S)
   Draw-BaselineText $g $zh $fZh $colZ ($cx * $S) ($yZh * $S) ([System.Drawing.StringAlignment]::Center)
   $fZh.Dispose()
 
   if ($wrapEn) {
     $ep = Split-TwoLines $en $false
-    $fE1 = New-FitFont $g $ep[0] 'Noto Sans' (6.4 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (4.0 * $S)
-    $fE2 = New-FitFont $g $ep[1] 'Noto Sans' (6.4 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (4.0 * $S)
+    $fE1 = New-FitFont $g $ep[0] 'Noto Sans' (6.2 * $S) ($padW * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
+    $fE2 = New-FitFont $g $ep[1] 'Noto Sans' (6.2 * $S) ($padW * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
     Draw-BaselineText $g $ep[0] $fE1 $colE ($cx * $S) (40.5 * $S) ([System.Drawing.StringAlignment]::Center)
-    Draw-BaselineText $g $ep[1] $fE2 $colE ($cx * $S) (47.2 * $S) ([System.Drawing.StringAlignment]::Center)
+    Draw-BaselineText $g $ep[1] $fE2 $colE ($cx * $S) (47.0 * $S) ([System.Drawing.StringAlignment]::Center)
     $fE1.Dispose(); $fE2.Dispose()
   } else {
-    $fEn = New-FitFont $g $en 'Noto Sans' (7.8 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
-    Draw-BaselineText $g $en $fEn $colE ($cx * $S) (45.8 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fEn = New-FitFont $g $en 'Noto Sans' (7.6 * $S) ($padW * $S) ([System.Drawing.FontStyle]::Regular) (3.0 * $S)
+    Draw-BaselineText $g $en $fEn $colE ($cx * $S) (45.5 * $S) ([System.Drawing.StringAlignment]::Center)
     $fEn.Dispose()
   }
 
@@ -792,9 +813,9 @@ function Draw-RouteConnCapsules($g, $connGroups, [float]$cx, [float]$colW, [floa
   $conns = @($connGroups)
   if ($conns.Count -eq 0 -or $availH -lt 12.0) { return }
 
-  $bCap = New-Object System.Drawing.SolidBrush (Parse-HexColor '#2B3038')
-  $pCap = New-Object System.Drawing.Pen (Parse-HexColor '#6B7482'), (0.9 * $S)
-  $bSub = New-Object System.Drawing.SolidBrush (Parse-HexColor '#CBD5E1')
+  $bCap = New-Object System.Drawing.SolidBrush (Parse-HexColor '#3D4148')
+  $pCap = New-Object System.Drawing.Pen (Parse-HexColor '#828A96'), (0.9 * $S)
+  $bSub = New-Object System.Drawing.SolidBrush (Parse-HexColor '#DCE2EA')
 
   $cGap = 1.6
   $maxCaps = [Math]::Min($conns.Count, 3)
@@ -898,64 +919,67 @@ function Draw-RouteConnCapsules($g, $connGroups, [float]$cx, [float]$colW, [floa
   $bCap.Dispose(); $pCap.Dispose(); $bSub.Dispose()
 }
 
-# Sleek minimalist Through-Service indicator (small target-line circle badge + "直通 / Through", NO "A" prefix & NO bulky box!)
-function Draw-ThroughTag($g, [float]$cx, [float]$yTrack, [string]$badgeTxt, [string]$colorHex, [int]$S, [bool]$compact = $false) {
+# Sleek minimalist Through-Service indicator (small target-line circle badge + "直通 / Through", clamped strictly clear of arrowheads!)
+function Draw-ThroughTag($g, [float]$cx, [float]$yTrack, [string]$badgeTxt, [string]$colorHex, [int]$S, [bool]$compact = $false, [float]$minX = 4.0, [float]$maxX = 508.0) {
   $bMut = New-Object System.Drawing.SolidBrush (Parse-HexColor '#E2E8F0')
-  $bd = if ($compact) { 10.5 } else { 12.5 }
-  $yMid = $yTrack - $(if ($compact) { 11.5 } else { 14.0 })
-  $fZ = New-FitFont $g '直通' 'Noto Sans TC' ($(if($compact){6.2}else{7.4}) * $S) (24 * $S) ([System.Drawing.FontStyle]::Bold) (4.5 * $S)
-  $fE = New-FitFont $g 'Through' 'Noto Sans' ($(if($compact){4.8}else{5.6}) * $S) (28 * $S) ([System.Drawing.FontStyle]::Regular) (3.8 * $S)
+  $bd = if ($compact) { 9.8 } else { 11.8 }
+  $yMid = $yTrack - $(if ($compact) { 14.0 } else { 16.0 })
+  $fZ = New-FitFont $g '直通' 'Noto Sans TC' ($(if($compact){5.8}else{7.0}) * $S) (22 * $S) ([System.Drawing.FontStyle]::Bold) (4.2 * $S)
+  $fE = New-FitFont $g 'Through' 'Noto Sans' ($(if($compact){4.4}else{5.2}) * $S) (24 * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
   $sfM = [System.Drawing.StringFormat]::GenericTypographic
   $tw = [Math]::Max($g.MeasureString('直通', $fZ, 999, $sfM).Width, $g.MeasureString('Through', $fE, 999, $sfM).Width) / $S
-  $totW = $bd + 2.2 + $tw
+  $totW = $bd + 2.0 + $tw
   $x0 = $cx - $totW / 2.0
+  if (($x0 + $totW) -gt $maxX) { $x0 = $maxX - $totW }
+  if ($x0 -lt $minX) { $x0 = $minX }
 
   Draw-LineBadge $g (($x0 + $bd / 2.0) * $S) ($yMid * $S) ($bd * $S) $badgeTxt (Parse-HexColor $colorHex)
-  $tx = $x0 + $bd + 2.2
-  Draw-BaselineText $g '直通' $fZ ([System.Drawing.Brushes]::White) ($tx * $S) (($yMid - 0.3) * $S) ([System.Drawing.StringAlignment]::Near)
-  Draw-BaselineText $g 'Through' $fE $bMut ($tx * $S) (($yMid + $(if($compact){4.8}else{5.6})) * $S) ([System.Drawing.StringAlignment]::Near)
+  $tx = $x0 + $bd + 2.0
+  Draw-BaselineText $g '直通' $fZ ([System.Drawing.Brushes]::White) ($tx * $S) (($yMid - 0.5) * $S) ([System.Drawing.StringAlignment]::Near)
+  Draw-BaselineText $g 'Through' $fE $bMut ($tx * $S) (($yMid + $(if($compact){4.3}else{5.1})) * $S) ([System.Drawing.StringAlignment]::Near)
 
   $fZ.Dispose(); $fE.Dispose(); $bMut.Dispose()
 }
 
-# Compact 3-language station header for Design F2 dual-track Y-fork rows
+# Compact 3-language station header for Design F2 dual-track Y-fork rows (generous top/middle clearance & auto-shrink!)
 function Draw-Fork3LangStation($g, [float]$cx, [float]$yTrack, [float]$maxW, [string]$hi, [string]$zh, [string]$en, [bool]$isCurrent, [int]$S) {
-  $bMut = New-Object System.Drawing.SolidBrush (Parse-HexColor '#CBD5E1')
-  $bHi  = New-Object System.Drawing.SolidBrush (Parse-HexColor '#E2E8F0')
+  $bMut = New-Object System.Drawing.SolidBrush (Parse-HexColor '#D8DFE8')
+  $bHi  = New-Object System.Drawing.SolidBrush (Parse-HexColor '#E8EDF3')
   $colZ = [System.Drawing.Brushes]::White; $colH = $bHi; $colE = $bMut
 
-  $boxH = 28.0
+  $boxH = 25.0
   $topY = $yTrack - $boxH - 5.5
 
   if ($isCurrent) {
-    $rp = New-RoundRectPath (($cx - $maxW / 2.0 - 1.0) * $S) ($topY * $S) (($maxW + 2.0) * $S) ($boxH * $S) (4.5 * $S)
+    $rp = New-RoundRectPath (($cx - $maxW / 2.0 - 1.5) * $S) ($topY * $S) (($maxW + 3.0) * $S) ($boxH * $S) (4.5 * $S)
     $g.FillPath([System.Drawing.Brushes]::White, $rp); $rp.Dispose()
     $colZ = [System.Drawing.Brushes]::Black
     $colH = New-Object System.Drawing.SolidBrush (Parse-HexColor '#334155')
     $colE = New-Object System.Drawing.SolidBrush (Parse-HexColor '#334155')
   }
 
+  $fitW = ($maxW - 4.0) * $S
   if ($hi) {
-    $fH = New-FitFont $g $hi 'Noto Sans JP' (5.6 * $S) (($maxW - 1.0) * $S) ([System.Drawing.FontStyle]::Regular) (3.6 * $S)
-    Draw-BaselineText $g $hi $fH $colH ($cx * $S) (($topY + 6.6) * $S) ([System.Drawing.StringAlignment]::Center)
+    $fH = New-FitFont $g $hi 'Noto Sans JP' (5.3 * $S) $fitW ([System.Drawing.FontStyle]::Regular) (3.2 * $S)
+    Draw-BaselineText $g $hi $fH $colH ($cx * $S) (($topY + 5.8) * $S) ([System.Drawing.StringAlignment]::Center)
     $fH.Dispose()
   }
-  $fZ = New-FitFont $g $zh 'Noto Sans TC' (11.5 * $S) (($maxW - 1.0) * $S) ([System.Drawing.FontStyle]::Bold) (6.2 * $S)
-  Draw-BaselineText $g $zh $fZ $colZ ($cx * $S) (($topY + 17.8) * $S) ([System.Drawing.StringAlignment]::Center)
+  $fZ = New-FitFont $g $zh 'Noto Sans TC' (10.8 * $S) $fitW ([System.Drawing.FontStyle]::Bold) (5.6 * $S)
+  Draw-BaselineText $g $zh $fZ $colZ ($cx * $S) (($topY + 16.0) * $S) ([System.Drawing.StringAlignment]::Center)
   $fZ.Dispose()
 
-  $fE = New-FitFont $g $en 'Noto Sans' (6.0 * $S) (($maxW - 1.0) * $S) ([System.Drawing.FontStyle]::Regular) (3.6 * $S)
-  Draw-BaselineText $g $en $fE $colE ($cx * $S) (($topY + 25.0) * $S) ([System.Drawing.StringAlignment]::Center)
+  $fE = New-FitFont $g $en 'Noto Sans' (5.7 * $S) $fitW ([System.Drawing.FontStyle]::Regular) (3.2 * $S)
+  Draw-BaselineText $g $en $fE $colE ($cx * $S) (($topY + 22.8) * $S) ([System.Drawing.StringAlignment]::Center)
   $fE.Dispose()
 
   if ($isCurrent) { $colH.Dispose(); $colE.Dispose() }
   $bMut.Dispose(); $bHi.Dispose()
 }
 
-# Design F2: Symmetric Centered Y-Fork 4x1 Route Strip (MTR Po Lam / LOHAS Park concept with symmetric Y-fork + Through-Service color switch!)
-# - Zero floating cringe boxes!
-# - Full 3 languages & real Rule A/B interchanges on BOTH Upper (Main) & Lower (Branch) prongs!
-# - Through-service segment seamlessly switches to target line color (e.g. A16 green) with sleek "(16) 直通/Through" & excludes target line from self-transfer!
+# Design F2: Seamless Frameless Symmetric Y-Fork 4x1 Route Strip
+# - Seamless #545454 background (zero outer dark box!)
+# - Upper Main & Lower Branch stations STRICTLY vertically aligned on shared column X coordinates!
+# - Zero top/bottom/arrowhead clipping + full 3 languages & Rule A/B interchanges!
 function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bool]$mainHasMore, $branchProng, [bool]$brHasMore, $throughInfo, [string]$dir, [string]$outFile, [int]$S) {
   $cv = New-Canvas 4 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -963,66 +987,63 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
   $bAcc = New-Object System.Drawing.SolidBrush $acc
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
 
-  $rpBg = New-RoundRectPath (4 * $S) (9 * $S) (504 * $S) (115 * $S) (7 * $S)
-  $bCard = New-Object System.Drawing.SolidBrush (Parse-HexColor '#3A3E46')
-  $g.FillPath($bCard, $rpBg); $rpBg.Dispose(); $bCard.Dispose()
-
-  $bMut = New-Object System.Drawing.SolidBrush (Parse-HexColor '#CBD5E1')
-  $yMid = 69.0; $yTop = 40.0; $yBot = 97.5
+  $bMut = New-Object System.Drawing.SolidBrush (Parse-HexColor '#D8DFE8')
+  $yMid = 69.5; $yTop = 40.5; $yBot = 98.5
 
   $tr = @($trunkStops)   # [0] = Current station, ..., [-1] = Junction station!
   $mp = @($mainProng)    # Up to 3 main stations after junction
-  $bp = @($branchProng)  # Up to 3 branch stations after junction (may include through-service stations tagged with _throughLineCode!)
+  $bp = @($branchProng)  # Up to 3 branch stations after junction
 
   $nTr = $tr.Count
   $nM  = $mp.Count
   $nB  = $bp.Count
+  $nCols = [Math]::Max($nM, $nB)
 
   # Layout X columns symmetrically for R or L across ALL trunk lengths (nTr = 1..5 -> dist 0..4)!
   if ($nTr -eq 1) {
-    $trunkXs = @(if ($dir -eq 'R') { 54.0 } else { 458.0 })
-    $prongStart = if ($dir -eq 'R') { 134.0 } else { 378.0 }
+    $trunkXs = @(if ($dir -eq 'R') { 52.0 } else { 460.0 })
+    $prongStart = if ($dir -eq 'R') { 130.0 } else { 382.0 }
   } elseif ($nTr -eq 2) {
-    $trunkXs = if ($dir -eq 'R') { @(42.0, 122.0) } else { @(470.0, 390.0) }
-    $prongStart = if ($dir -eq 'R') { 186.0 } else { 326.0 }
+    $trunkXs = if ($dir -eq 'R') { @(40.0, 120.0) } else { @(472.0, 392.0) }
+    $prongStart = if ($dir -eq 'R') { 184.0 } else { 328.0 }
   } elseif ($nTr -eq 3) {
     $trunkXs = if ($dir -eq 'R') { @(38.0, 102.0, 166.0) } else { @(474.0, 410.0, 346.0) }
     $prongStart = if ($dir -eq 'R') { 216.0 } else { 296.0 }
   } elseif ($nTr -eq 4) {
-    $trunkXs = if ($dir -eq 'R') { @(38.0, 104.0, 170.0, 236.0) } else { @(474.0, 408.0, 342.0, 276.0) }
-    $prongStart = if ($dir -eq 'R') { 286.0 } else { 226.0 }
+    $trunkXs = if ($dir -eq 'R') { @(38.0, 102.0, 166.0, 230.0) } else { @(474.0, 410.0, 346.0, 282.0) }
+    $prongStart = if ($dir -eq 'R') { 280.0 } else { 232.0 }
   } else {
-    $trunkXs = if ($dir -eq 'R') { @(36.0, 100.0, 164.0, 228.0, 292.0) } else { @(476.0, 412.0, 348.0, 284.0, 220.0) }
-    $prongStart = if ($dir -eq 'R') { 344.0 } else { 168.0 }
+    $trunkXs = if ($dir -eq 'R') { @(36.0, 99.0, 162.0, 225.0, 288.0) } else { @(476.0, 413.0, 350.0, 287.0, 224.0) }
+    $prongStart = if ($dir -eq 'R') { 340.0 } else { 172.0 }
   }
   $xCur  = $trunkXs[0]
   $xJunc = $trunkXs[$nTr - 1]
 
+  # SHARED prongEnd & colXs so Upper Main & Lower Branch stations are 100% VERTICALLY ALIGNED!
   $handoffIsLast = ($throughInfo -and $nB -gt 0 -and ([string]$bp[$nB - 1].name_en -eq [string]$throughInfo.atStation))
-  $mainEnd = if ($dir -eq 'R') { $(if ($mainHasMore) { 485.0 } else { 496.0 }) } else { $(if ($mainHasMore) { 27.0 } else { 16.0 }) }
-  $brEnd   = if ($dir -eq 'R') { $(if ($handoffIsLast) { 456.0 } elseif ($brHasMore) { 485.0 } else { 496.0 }) } else { $(if ($handoffIsLast) { 56.0 } elseif ($brHasMore) { 27.0 } else { 16.0 }) }
-
-  $mSpan = [Math]::Abs($mainEnd - $prongStart)
-  $mStep = $mSpan / [Math]::Max($nM, 1)
-  $mColW = [Math]::Min(108.0, $mStep)
-  $mXs = @()
-  for ($i = 0; $i -lt $nM; $i++) {
-    $mXs += if ($dir -eq 'R') { $prongStart + $mStep * ($i + 0.5) } else { $prongStart - $mStep * ($i + 0.5) }
+  $anyHasMore = ($mainHasMore -or $brHasMore)
+  $prongEnd = if ($dir -eq 'R') {
+    if ($handoffIsLast) { 436.0 } elseif ($anyHasMore) { 484.0 } else { 498.0 }
+  } else {
+    if ($handoffIsLast) { 76.0 } elseif ($anyHasMore) { 28.0 } else { 14.0 }
   }
 
-  $bSpan = [Math]::Abs($brEnd - $prongStart)
-  $bStep = $bSpan / [Math]::Max($nB, 1)
-  $bColW = [Math]::Min(108.0, $bStep)
-  $bXs = @()
-  for ($i = 0; $i -lt $nB; $i++) {
-    $bXs += if ($dir -eq 'R') { $prongStart + $bStep * ($i + 0.5) } else { $prongStart - $bStep * ($i + 0.5) }
+  $pSpan = [Math]::Abs($prongEnd - $prongStart)
+  $pStep = $pSpan / [Math]::Max($nCols, 1)
+  $pColW = [Math]::Min(108.0, $pStep)
+  $colXs = @()
+  for ($i = 0; $i -lt $nCols; $i++) {
+    $colXs += if ($dir -eq 'R') { $prongStart + $pStep * ($i + 0.5) } else { $prongStart - $pStep * ($i + 0.5) }
   }
+  $mColW = $pColW; $bColW = $pColW
+  $mXs = @(); for ($i = 0; $i -lt $nM; $i++) { $mXs += $colXs[$i] }
+  $bXs = @(); for ($i = 0; $i -lt $nB; $i++) { $bXs += $colXs[$i] }
 
-  # 1. Gray PASSED-SECTION line behind Current Station
+  # 1. Gray PASSED-SECTION line behind Current Station (extends seamlessly to tile edge!)
   if ($hasPrev) {
-    $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#7B818C')
-    if ($dir -eq 'R') { $g.FillRectangle($bGray, (4 * $S), (($yMid - 3.2) * $S), (($xCur - 4) * $S), (6.4 * $S)) }
-    else              { $g.FillRectangle($bGray, ($xCur * $S), (($yMid - 3.2) * $S), ((508 - $xCur) * $S), (6.4 * $S)) }
+    $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#8C929C')
+    if ($dir -eq 'R') { $g.FillRectangle($bGray, 0, (($yMid - 3.2) * $S), ($xCur * $S), (6.4 * $S)) }
+    else              { $g.FillRectangle($bGray, ($xCur * $S), (($yMid - 3.2) * $S), ((512 - $xCur) * $S), (6.4 * $S)) }
     $bGray.Dispose()
   }
 
@@ -1099,9 +1120,17 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
           $g.FillPolygon($bThBrush, $ap)
         }
       }
-      # Sleek minimalist Through-Service indicator right above the green transition segment (zero collision even when handoff is last shown stop!)
-      $nextThX = if ($handoffIdx + 1 -lt $nB) { ($xHandoff + $bXs[$handoffIdx + 1]) / 2.0 } elseif ($dir -eq 'R') { 476.0 } else { 36.0 }
-      Draw-ThroughTag $g $nextThX $yBot $throughInfo.badge $throughInfo.color $S $true
+      # Sleek minimalist Through-Service indicator strictly clamped clear of BOTH station label & arrowhead!
+      if ($handoffIdx + 1 -lt $nB) {
+        $nextThX = ($xHandoff + $bXs[$handoffIdx + 1]) / 2.0
+        Draw-ThroughTag $g $nextThX $yBot $throughInfo.badge $throughInfo.color $S $true 26.0 486.0
+      } elseif ($dir -eq 'R') {
+        $nextThX = ($prongEnd + 485.0) / 2.0
+        Draw-ThroughTag $g $nextThX $yBot $throughInfo.badge $throughInfo.color $S $true ($prongEnd + 2.0) 485.0
+      } else {
+        $nextThX = ($prongEnd + 27.0) / 2.0
+        Draw-ThroughTag $g $nextThX $yBot $throughInfo.badge $throughInfo.color $S $true 27.0 ($prongEnd - 2.0)
+      }
     } else {
       if ($dir -eq 'R') {
         $bBarEnd = if ($brHasMore) { 491.0 } else { $bXs[$nB - 1] }
@@ -1159,8 +1188,8 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
     }
     $mConns = Get-ConnectingStations $mEn
     $mXch   = Get-StationInterchangeData $line $mst.interchanges $mConns
-    $mAvailH = 18.5
-    $afterY = Draw-SmartDirectBadges $g $mXch.direct $mx ($yTop + 6.8) ($mColW - 4.0) $mAvailH $S
+    $mAvailH = 16.5
+    $afterY = Draw-SmartDirectBadges $g $mXch.direct $mx ($yTop + 6.6) ($mColW - 4.0) $mAvailH $S
   }
 
   # 8. Draw Lower Branch Prong Stations with 100% REAL Rule A/B Interchanges (and EXCLUDE through-service target line on through segment — fixes Attachment 1!)
@@ -1184,7 +1213,7 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
     $extraEx = if ($isOnThrough -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
     $bConns = Get-ConnectingStations $bEn
     $bXch   = Get-StationInterchangeData $line $bst.interchanges $bConns $extraEx
-    $afterY = Draw-SmartDirectBadges $g $bXch.direct $bx ($yBot + 6.8) ($bColW - 4.0) 18.0 $S
+    $afterY = Draw-SmartDirectBadges $g $bXch.direct $bx ($yBot + 6.6) ($bColW - 4.0) 20.5 $S
   }
 
   if ($bThBrush) { $bThBrush.Dispose() }
@@ -1199,26 +1228,21 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
   $bAcc = New-Object System.Drawing.SolidBrush $acc
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
 
-  # Recessed Variant 1A dark rounded card
-  $rpBg = New-RoundRectPath (4 * $S) (9 * $S) (504 * $S) (115 * $S) (7 * $S)
-  $bCard = New-Object System.Drawing.SolidBrush (Parse-HexColor '#3A3E46')
-  $g.FillPath($bCard, $rpBg); $rpBg.Dispose(); $bCard.Dispose()
-
   $yLine = 56.0
   $up = @($upcomingStops)
   $nUp = $up.Count
-  $bMut = New-Object System.Drawing.SolidBrush (Parse-HexColor '#CBD5E1')
+  $bMut = New-Object System.Drawing.SolidBrush (Parse-HexColor '#D8DFE8')
   $curEn = [string]$curStop.name_en
   $curZh = [string]$curStop.name_zh
   $curHi = Get-Hira $curEn
 
   if ($nUp -eq 0) {
     # Terminus state (no further stops in this direction)
-    $xCur = if ($dir -eq 'R') { 256.0 } else { 256.0 }
+    $xCur = 256.0
     if ($hasPrev) {
-      $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#7B818C')
-      if ($dir -eq 'R') { $g.FillRectangle($bGray, (4 * $S), (($yLine - 3.5) * $S), (($xCur - 4) * $S), (7 * $S)) }
-      else              { $g.FillRectangle($bGray, ($xCur * $S), (($yLine - 3.5) * $S), ((508 - $xCur) * $S), (7 * $S)) }
+      $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#8C929C')
+      if ($dir -eq 'R') { $g.FillRectangle($bGray, 0, (($yLine - 3.5) * $S), ($xCur * $S), (7 * $S)) }
+      else              { $g.FillRectangle($bGray, ($xCur * $S), (($yLine - 3.5) * $S), ((512 - $xCur) * $S), (7 * $S)) }
       $bGray.Dispose()
     }
     Draw-Route3LangStation $g $xCur 140 $curHi $curZh $curEn $true $S
@@ -1233,8 +1257,8 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
     $hasMore = ($remainAfter5 -gt 0)
     $xCur = if ($dir -eq 'R') { 40.0 } else { 472.0 }
     # No +N remaining text under arrow -> even wider upcoming station columns!
-    $startEdge = if ($dir -eq 'R') { 74.0 } else { 438.0 }
-    $endEdge   = if ($dir -eq 'R') { $(if ($hasMore) { 485.0 } else { 496.0 }) } else { $(if ($hasMore) { 27.0 } else { 16.0 }) }
+    $startEdge = if ($dir -eq 'R') { 78.0 } else { 434.0 }
+    $endEdge   = if ($dir -eq 'R') { $(if ($hasMore) { 485.0 } else { 498.0 }) } else { $(if ($hasMore) { 27.0 } else { 14.0 }) }
     $span = [Math]::Abs($endEdge - $startEdge)
     $colW = [Math]::Min(96.0, $span / $nUp)
     $step = $span / $nUp
@@ -1245,11 +1269,11 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
     }
     $xLast = $xNexts[$nUp - 1]
 
-    # 1. Gray PASSED-SECTION line behind Current Station
+    # 1. Gray PASSED-SECTION line behind Current Station (extends seamlessly to tile edge!)
     if ($hasPrev) {
-      $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#7B818C')
-      if ($dir -eq 'R') { $g.FillRectangle($bGray, (4 * $S), (($yLine - 3.5) * $S), (($xCur - 4) * $S), (7 * $S)) }
-      else              { $g.FillRectangle($bGray, ($xCur * $S), (($yLine - 3.5) * $S), ((508 - $xCur) * $S), (7 * $S)) }
+      $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#8C929C')
+      if ($dir -eq 'R') { $g.FillRectangle($bGray, 0, (($yLine - 3.5) * $S), ($xCur * $S), (7 * $S)) }
+      else              { $g.FillRectangle($bGray, ($xCur * $S), (($yLine - 3.5) * $S), ((512 - $xCur) * $S), (7 * $S)) }
       $bGray.Dispose()
     }
 
@@ -1274,7 +1298,7 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
           $g.FillPolygon($bThBrush, $arrowPts)
         }
         $nextTx = if ($curIsHandoff) { ($xCur + $xNexts[0]) / 2.0 } elseif ($handoffIdx + 1 -lt $nUp) { ($xSwitch + $xNexts[$handoffIdx + 1]) / 2.0 } else { $xSwitch + 24.0 }
-        Draw-ThroughTag $g $nextTx $yLine $throughInfo.badge $throughInfo.color $S $false
+        Draw-ThroughTag $g $nextTx $yLine $throughInfo.badge $throughInfo.color $S $false 26.0 484.0
       } else {
         $g.FillRectangle($bAcc, ($xCur * $S), (($yLine - 3.5) * $S), (($xBarEnd - $xCur) * $S), (7 * $S))
         if ($hasMore) {
@@ -1292,7 +1316,7 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
           $g.FillPolygon($bThBrush, $arrowPts)
         }
         $nextTx = if ($curIsHandoff) { ($xCur + $xNexts[0]) / 2.0 } elseif ($handoffIdx + 1 -lt $nUp) { ($xSwitch + $xNexts[$handoffIdx + 1]) / 2.0 } else { $xSwitch - 24.0 }
-        Draw-ThroughTag $g $nextTx $yLine $throughInfo.badge $throughInfo.color $S $false
+        Draw-ThroughTag $g $nextTx $yLine $throughInfo.badge $throughInfo.color $S $false 28.0 486.0
       } else {
         $g.FillRectangle($bAcc, ($xBarEnd * $S), (($yLine - 3.5) * $S), (($xCur - $xBarEnd) * $S), (7 * $S))
         if ($hasMore) {
@@ -1303,7 +1327,7 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
     }
 
     # 3. Current station (THIS STATION — bright white card + double-ring dot + 本站 / Here · 当駅)
-    Draw-Route3LangStation $g $xCur 56 $curHi $curZh $curEn $true $S
+    Draw-Route3LangStation $g $xCur 62 $curHi $curZh $curEn $true $S
     $g.FillEllipse([System.Drawing.Brushes]::White, (($xCur - 7.5) * $S), (($yLine - 7.5) * $S), (15 * $S), (15 * $S))
     $g.FillEllipse($bAcc, (($xCur - 4.0) * $S), (($yLine - 4.0) * $S), (8 * $S), (8 * $S))
     $fH1 = New-FitFont $g '本站' 'Noto Sans TC' (9.0 * $S) (50 * $S) ([System.Drawing.FontStyle]::Bold)
@@ -1335,12 +1359,12 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
 
       # Reserve clean bottom height for 3-language connecting-station capsules so direct badges never collide!
       $connH = if ($nConns -eq 0) { 0.0 } elseif ($nConns -eq 1) { 21.5 } elseif ($nConns -eq 2) { 39.5 } else { 49.0 }
-      $directAvailH = 122.0 - 65.5 - $(if ($nConns -gt 0) { $connH + 1.5 } else { 0.0 })
+      $directAvailH = 125.0 - 65.5 - $(if ($nConns -gt 0) { $connH + 1.5 } else { 0.0 })
       $afterY = Draw-SmartDirectBadges $g $uXch.direct $ux 65.5 ($colW - 4.0) $directAvailH $S
 
       if ($nConns -gt 0) {
         $capY = [Math]::Max($afterY, 65.5)
-        $remCapH = 122.0 - $capY
+        $remCapH = 125.0 - $capY
         Draw-RouteConnCapsules $g $uXch.connGroups $ux $colW $capY $remCapH $S
       }
     }
@@ -1441,15 +1465,30 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
   $bWht  = [System.Drawing.Brushes]::White
 
   $badge = Get-BadgeText 'AR' $line.line_code
+  $lineHi = Get-LineHira $line.line_code
 
-  # Left white panel: ALWAYS on the left (matching both Origin_P11 and LukShui_P1!)
-  Draw-LineBadge $g (68 * $S) (38 * $S) (52 * $S) $badge $acc
-  $fLEn = New-FitFont $g $line.name 'Noto Sans' (11.5 * $S) (124 * $S)
-  Draw-BaselineText $g $line.name $fLEn $bBlk (68 * $S) (82 * $S) ([System.Drawing.StringAlignment]::Center)
-  $fLEn.Dispose()
-  $fLZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (20 * $S) (124 * $S)
-  Draw-BaselineText $g $line.name_zh $fLZh $bBlk (68 * $S) (109 * $S) ([System.Drawing.StringAlignment]::Center)
-  $fLZh.Dispose()
+  # Left white panel: ALWAYS on the left (matching both Origin_P11 and LukShui_P1!) with 3 languages!
+  if ($lineHi) {
+    Draw-LineBadge $g (68 * $S) (34 * $S) (46 * $S) $badge $acc
+    $fLEn = New-FitFont $g $line.name 'Noto Sans' (11.0 * $S) (122 * $S) ([System.Drawing.FontStyle]::Regular) (6.0 * $S)
+    Draw-BaselineText $g $line.name $fLEn $bBlk (68 * $S) (73.5 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fLEn.Dispose()
+    $fLZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (19.5 * $S) (122 * $S) ([System.Drawing.FontStyle]::Regular) (9.0 * $S)
+    Draw-BaselineText $g $line.name_zh $fLZh $bBlk (68 * $S) (98.5 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fLZh.Dispose()
+    $bLHi = New-Object System.Drawing.SolidBrush (Parse-HexColor '#334155')
+    $fLHi = New-FitFont $g $lineHi 'Noto Sans JP' (11.0 * $S) (122 * $S) ([System.Drawing.FontStyle]::Regular) (6.0 * $S)
+    Draw-BaselineText $g $lineHi $fLHi $bLHi (68 * $S) (115.5 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fLHi.Dispose(); $bLHi.Dispose()
+  } else {
+    Draw-LineBadge $g (68 * $S) (38 * $S) (52 * $S) $badge $acc
+    $fLEn = New-FitFont $g $line.name 'Noto Sans' (11.5 * $S) (124 * $S)
+    Draw-BaselineText $g $line.name $fLEn $bBlk (68 * $S) (82 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fLEn.Dispose()
+    $fLZh = New-FitFont $g $line.name_zh 'Noto Sans TC' (20 * $S) (124 * $S)
+    Draw-BaselineText $g $line.name_zh $fLZh $bBlk (68 * $S) (109 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fLZh.Dispose()
+  }
 
   if ($dir -eq 'R') {
     $chev = @(
@@ -1551,6 +1590,8 @@ function Render-TrackWallSign($line, [string]$curEn, [string]$curZh, [string]$cu
 # ---- Load Data ----
 $network  = Get-Content (Join-Path $DataDir 'ar_network.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $hiraRaw  = Get-Content (Join-Path $DataDir 'hiragana.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$lineHiraPath = Join-Path $DataDir 'line_hiragana.json'
+$lineHiraRaw  = if (Test-Path $lineHiraPath) { Get-Content $lineHiraPath -Raw -Encoding UTF8 | ConvertFrom-Json } else { $null }
 $styleRaw = Get-Content (Join-Path $DataDir 'station_styles.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $connPath = Join-Path $DataDir 'connecting_stations.json'
 $connRaw  = if (Test-Path $connPath) { Get-Content $connPath -Raw -Encoding UTF8 | ConvertFrom-Json } else { $null }
@@ -1627,6 +1668,10 @@ function Get-Hira([string]$en) {
   if ($hiraRaw.PSObject.Properties[$en]) { return [string]$hiraRaw.PSObject.Properties[$en].Value }
   return ''
 }
+function Get-LineHira([string]$lineCode) {
+  if ($lineHiraRaw -and $lineHiraRaw.PSObject.Properties[$lineCode]) { return [string]$lineHiraRaw.PSObject.Properties[$lineCode].Value }
+  return ''
+}
 function Get-PillarBg([string]$en) {
   if ($styleRaw.PSObject.Properties[$en]) { return [string]$styleRaw.PSObject.Properties[$en].Value.pillarBg }
   return [string]$styleRaw._default.pillarBg
@@ -1634,6 +1679,35 @@ function Get-PillarBg([string]$en) {
 function Get-ConnectingStations([string]$en) {
   if (-not $connRaw -or -not $connRaw.PSObject.Properties[$en]) { return @() }
   return @($connRaw.PSObject.Properties[$en].Value)
+}
+
+# ---- Fast Single-Station Pillar Mode (On-Demand Custom Color Generate & Upload!) ----
+if ($StationPillarOnly.Count -gt 0) {
+  $targetSet = @{}
+  foreach ($sn in $StationPillarOnly) { if (-not [string]::IsNullOrWhiteSpace($sn)) { $targetSet[$sn.Trim()] = $true } }
+  $rendered = @()
+  $arLinesOnly = @($network | Where-Object { $_.line_code -ne 'CO' })
+  foreach ($ln in $arLinesOnly) {
+    $lineFolder = Sanitize-FileName $ln.line_code
+    $piDir = Join-Path (Join-Path $OutDir $lineFolder) 'pillar'
+    $allSts = @($ln.stops)
+    foreach ($br in @($ln.branches | Where-Object { $_ -ne $null })) { $allSts += @($br.stops) }
+    $doneHere = @{}
+    foreach ($st in @($allSts | Where-Object { $_ -ne $null })) {
+      $en = [string]$st.name_en
+      if (-not $targetSet.ContainsKey($en) -or $doneHere.ContainsKey($en)) { continue }
+      $doneHere[$en] = $true
+      New-Item -ItemType Directory -Force -Path $piDir | Out-Null
+      $stSlug = Sanitize-FileName $en
+      $outPng = Join-Path $piDir "${stSlug}_${lineFolder}.png"
+      Render-StationPillar $ln $en ([string]$st.name_zh) (Get-Hira $en) (Get-PillarBg $en) $outPng $Scale
+      $relPng = "signs/${lineFolder}/pillar/${stSlug}_${lineFolder}.png"
+      $rendered += $relPng
+      Write-Output "PILLAR_FILE:$relPng"
+    }
+  }
+  Write-Output "DONE_PILLARS:$($rendered.Count)"
+  exit 0
 }
 
 if ($PreviewOnly) {
@@ -1668,7 +1742,8 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
 
 function Get-LineFingerprint($ln, [int]$S) {
   $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append("v7-forkF2-through-scale$S|")
+  [void]$sb.Append("v8-noframe-align-linehira-scale$S|")
+  [void]$sb.Append("|LH:" + (Get-LineHira $ln.line_code))
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
   if ($lnTh.Count -gt 0) { [void]$sb.Append("|TH:" + ($lnTh | ConvertTo-Json -Depth 4 -Compress)) }
