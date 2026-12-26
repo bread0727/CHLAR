@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2026-12-26T20:16:45.7726532+08:00",
+    "generatedAt":  "2026-12-27T00:12:16.6918333+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -8287,7 +8287,7 @@
                                         "zh":  "聯鐵總部",
                                         "hira":  "れんてつほんぶ",
                                         "slug":  "ARHQ",
-                                        "xchCount":  3,
+                                        "xchCount":  4,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -8314,6 +8314,15 @@
                                                                  "color":  "#F28C28",
                                                                  "name":  "Velaria Line",
                                                                  "zh":  "雲錦線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U28A",
+                                                                 "badge":  "U28A",
+                                                                 "color":  "#D4237A",
+                                                                 "name":  "Palettia Line",
+                                                                 "zh":  "帕雷線",
                                                                  "viaConn":  false
                                                              }
                                                          ],
@@ -8817,7 +8826,7 @@
                                         "zh":  "彩邊",
                                         "hira":  "さいへん",
                                         "slug":  "PaintedVerge",
-                                        "xchCount":  2,
+                                        "xchCount":  3,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "UR",
@@ -8826,6 +8835,15 @@
                                                                  "color":  "#00A2E8",
                                                                  "name":  "Celestial Circuit",
                                                                  "zh":  "天環線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U1C",
+                                                                 "badge":  "U1C",
+                                                                 "color":  "#00A2E8",
+                                                                 "name":  "Pristine Line",
+                                                                 "zh":  "蒼空線",
                                                                  "viaConn":  false
                                                              },
                                                              {
@@ -9973,7 +9991,7 @@
                                         "zh":  "聯鐵總部",
                                         "hira":  "れんてつほんぶ",
                                         "slug":  "ARHQ",
-                                        "xchCount":  3,
+                                        "xchCount":  4,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -10000,6 +10018,15 @@
                                                                  "color":  "#F28C28",
                                                                  "name":  "Velaria Line",
                                                                  "zh":  "雲錦線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U28A",
+                                                                 "badge":  "U28A",
+                                                                 "color":  "#D4237A",
+                                                                 "name":  "Palettia Line",
+                                                                 "zh":  "帕雷線",
                                                                  "viaConn":  false
                                                              }
                                                          ],
@@ -12661,7 +12688,7 @@
                                         "zh":  "聯鐵總部",
                                         "hira":  "れんてつほんぶ",
                                         "slug":  "ARHQ",
-                                        "xchCount":  3,
+                                        "xchCount":  4,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -12688,6 +12715,15 @@
                                                                  "color":  "#F28C28",
                                                                  "name":  "Velaria Line",
                                                                  "zh":  "雲錦線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U28A",
+                                                                 "badge":  "U28A",
+                                                                 "color":  "#D4237A",
+                                                                 "name":  "Palettia Line",
+                                                                 "zh":  "帕雷線",
                                                                  "viaConn":  false
                                                              }
                                                          ],

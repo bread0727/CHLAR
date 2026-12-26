@@ -7253,6 +7253,13 @@
                                                    "name":  "Velaria Line",
                                                    "name_zh":  "雲錦線",
                                                    "colour_hex":  "#F28C28"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U28A",
+                                                   "name":  "Palettia Line",
+                                                   "name_zh":  "帕雷線",
+                                                   "colour_hex":  "#D4237A"
                                                }
                                            ]
                       },
@@ -7718,6 +7725,13 @@
                                                    "line_code":  "U1",
                                                    "name":  "Celestial Circuit",
                                                    "name_zh":  "天環線",
+                                                   "colour_hex":  "#00A2E8"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U1C",
+                                                   "name":  "Pristine Line",
+                                                   "name_zh":  "蒼空線",
                                                    "colour_hex":  "#00A2E8"
                                                },
                                                {
@@ -8663,6 +8677,13 @@
                                                    "name":  "Velaria Line",
                                                    "name_zh":  "雲錦線",
                                                    "colour_hex":  "#F28C28"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U28A",
+                                                   "name":  "Palettia Line",
+                                                   "name_zh":  "帕雷線",
+                                                   "colour_hex":  "#D4237A"
                                                }
                                            ]
                       },
@@ -11257,6 +11278,13 @@
                                                    "name":  "Velaria Line",
                                                    "name_zh":  "雲錦線",
                                                    "colour_hex":  "#F28C28"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U28A",
+                                                   "name":  "Palettia Line",
+                                                   "name_zh":  "帕雷線",
+                                                   "colour_hex":  "#D4237A"
                                                }
                                            ]
                       },
@@ -15230,6 +15258,13 @@
                                                    "name":  "Velaria Line",
                                                    "name_zh":  "雲錦線",
                                                    "colour_hex":  "#F28C28"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U28A",
+                                                   "name":  "Palettia Line",
+                                                   "name_zh":  "帕雷線",
+                                                   "colour_hex":  "#D4237A"
                                                }
                                            ]
                       },

@@ -10,5 +10,8 @@
                    },
     "Upper Plains":  {
                          "pillarBg":  "#545454"
-                     }
+                     },
+    "Citadelux":  {
+                      "pillarBg":  "#C8102E"
+                  }
 }
