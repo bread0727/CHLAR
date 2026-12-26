@@ -8,6 +8,7 @@
   [switch]$ChangedOnly,
   [switch]$WriteHashesOnly,
   [switch]$RouteOnly,
+  [switch]$RenderPillarPalette,
   [int]$MaxPlatform = 16,
   [int]$Scale = 4
 )
@@ -1255,17 +1256,28 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
     $fT1.Dispose(); $fT2.Dispose()
   } else {
     $hasMore = ($remainAfter5 -gt 0)
-    $xCur = if ($dir -eq 'R') { 40.0 } else { 472.0 }
-    # No +N remaining text under arrow -> even wider upcoming station columns!
-    $startEdge = if ($dir -eq 'R') { 78.0 } else { 434.0 }
-    $endEdge   = if ($dir -eq 'R') { $(if ($hasMore) { 485.0 } else { 498.0 }) } else { $(if ($hasMore) { 27.0 } else { 14.0 }) }
-    $span = [Math]::Abs($endEdge - $startEdge)
-    $colW = [Math]::Min(96.0, $span / $nUp)
-    $step = $span / $nUp
-    $xNexts = @()
-    for ($i = 0; $i -lt $nUp; $i++) {
-      if ($dir -eq 'R') { $xNexts += ($startEdge + $step * ($i + 0.5)) }
-      else              { $xNexts += ($startEdge - $step * ($i + 0.5)) }
+    # EXACT UNIFORM SPACING across ALL stations (xCur + xNext[0..nUp-1])!
+    # When no arrow (e.g. 2 upcoming stops: Cur -> Mid -> Term), xCur=56/456 & xLast=456/56 so Mid sits at EXACT center 256.0!
+    if ($nUp -eq 1) {
+      $xCur = if ($dir -eq 'R') { 52.0 } else { 460.0 }
+      $xNexts = @(256.0)
+      $step = 204.0
+      $colW = 148.0
+    } else {
+      if ($hasMore) {
+        $xCur        = if ($dir -eq 'R') { 44.0 } else { 468.0 }
+        $xLastTarget = if ($dir -eq 'R') { 444.0 } else { 68.0 }
+      } else {
+        $xCur        = if ($dir -eq 'R') { 56.0 } else { 456.0 }
+        $xLastTarget = if ($dir -eq 'R') { 456.0 } else { 56.0 }
+      }
+      $step = [Math]::Abs($xLastTarget - $xCur) / $nUp
+      $colW = [Math]::Min(124.0, $step - 4.0)
+      $xNexts = @()
+      for ($i = 0; $i -lt $nUp; $i++) {
+        if ($dir -eq 'R') { $xNexts += ($xCur + $step * ($i + 1)) }
+        else              { $xNexts += ($xCur - $step * ($i + 1)) }
+      }
     }
     $xLast = $xNexts[$nUp - 1]
 
@@ -1343,7 +1355,9 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
       $uEn = [string]$ust.name_en; $uZh = [string]$ust.name_zh; $uHi = Get-Hira $uEn
       $isTermNode = (-not $hasMore -and $i -eq ($nUp - 1))
 
-      Draw-Route3LangStation $g $ux ($colW - 3.0) $uHi $uZh $uEn $false $S
+      $edgeDist = [Math]::Min($ux, 512.0 - $ux)
+      $stColW = [Math]::Min($colW, [Math]::Max(54.0, 2.0 * ($edgeDist - 4.0)))
+      Draw-Route3LangStation $g $ux ($stColW - 2.0) $uHi $uZh $uEn $false $S
       if ($isTermNode) {
         $g.FillEllipse([System.Drawing.Brushes]::White, (($ux - 7.2) * $S), (($yLine - 7.2) * $S), (14.4 * $S), (14.4 * $S))
         $g.FillEllipse($bAcc, (($ux - 3.5) * $S), (($yLine - 3.5) * $S), (7.0 * $S), (7.0 * $S))
@@ -1360,12 +1374,12 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
       # Reserve clean bottom height for 3-language connecting-station capsules so direct badges never collide!
       $connH = if ($nConns -eq 0) { 0.0 } elseif ($nConns -eq 1) { 21.5 } elseif ($nConns -eq 2) { 39.5 } else { 49.0 }
       $directAvailH = 125.0 - 65.5 - $(if ($nConns -gt 0) { $connH + 1.5 } else { 0.0 })
-      $afterY = Draw-SmartDirectBadges $g $uXch.direct $ux 65.5 ($colW - 4.0) $directAvailH $S
+      $afterY = Draw-SmartDirectBadges $g $uXch.direct $ux 65.5 ($stColW - 3.0) $directAvailH $S
 
       if ($nConns -gt 0) {
         $capY = [Math]::Max($afterY, 65.5)
         $remCapH = 125.0 - $capY
-        Draw-RouteConnCapsules $g $uXch.connGroups $ux $colW $capY $remCapH $S
+        Draw-RouteConnCapsules $g $uXch.connGroups $ux $stColW $capY $remCapH $S
       }
     }
     if ($bThBrush) { $bThBrush.Dispose() }
@@ -1376,15 +1390,22 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# 2. [Station]_[Line] (1x2 Vertical Station Nameboard)
+# 2. [Station]_[Line] (1x2 Vertical Station Nameboard — supports solid hex OR TRANSPARENT_WHITE / TRANSPARENT_DARK!)
 function Render-StationPillar($line, [string]$en, [string]$zh, [string]$hira, [string]$bgHex, [string]$outFile, [int]$S) {
   $cv = New-Canvas 1 2 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
-  $bg  = Parse-HexColor $bgHex
-  $fg  = Get-ContrastColor $bg 150
+  if ($bgHex -eq 'TRANSPARENT_WHITE') {
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $fg = [System.Drawing.Color]::White
+  } elseif ($bgHex -eq 'TRANSPARENT_DARK') {
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $fg = [System.Drawing.Color]::FromArgb(24, 24, 24)
+  } else {
+    $bg = Parse-HexColor $bgHex
+    $g.Clear($bg)
+    $fg = Get-ContrastColor $bg 150
+  }
   $bFg = New-Object System.Drawing.SolidBrush $fg
-
-  $g.Clear($bg)
   $bAcc = New-Object System.Drawing.SolidBrush $acc
   $g.FillRectangle($bAcc, 0, 0, 7 * $S, $cv.H)
   $bAcc.Dispose()
@@ -1710,6 +1731,57 @@ if ($StationPillarOnly.Count -gt 0) {
   exit 0
 }
 
+# ---- In-Game Pillar Color Palette Mode (2 Transparent + 16 Solid MTR/MC Colors for /ar GUI!) ----
+if ($RenderPillarPalette) {
+  $paletteMap = [ordered]@{
+    'trans_w' = 'TRANSPARENT_WHITE'
+    'trans_b' = 'TRANSPARENT_DARK'
+    'gray'    = '#545454'
+    'red'     = '#C62828'
+    'orange'  = '#E65100'
+    'amber'   = '#F59E0B'
+    'cream'   = '#FFEC9E'
+    'lime'    = '#65A30D'
+    'green'   = '#15803D'
+    'teal'    = '#50C8C4'
+    'cyan'    = '#0E7490'
+    'sky'     = '#38BDF8'
+    'blue'    = '#1D4ED8'
+    'navy'    = '#1E3A5F'
+    'purple'  = '#6D28D9'
+    'magenta' = '#BE185D'
+    'pink'    = '#F472B6'
+    'white'   = '#F3F4F6'
+    'black'   = '#1F242B'
+  }
+  $pCount = 0
+  $arLinesOnly = @($network | Where-Object { $_.line_code -ne 'CO' })
+  if ($Lines.Count -gt 0) { $arLinesOnly = @($arLinesOnly | Where-Object { $Lines -contains $_.line_code }) }
+  foreach ($ln in $arLinesOnly) {
+    $lineFolder = Sanitize-FileName $ln.line_code
+    $cDir = Join-Path (Join-Path (Join-Path $OutDir $lineFolder) 'pillar') 'c'
+    $allSts = @($ln.stops)
+    foreach ($br in @($ln.branches | Where-Object { $_ -ne $null })) { $allSts += @($br.stops) }
+    $doneSt = @{}
+    foreach ($st in @($allSts | Where-Object { $_ -ne $null })) {
+      $en = [string]$st.name_en
+      if ($doneSt.ContainsKey($en)) { continue }
+      $doneSt[$en] = $true
+      New-Item -ItemType Directory -Force -Path $cDir | Out-Null
+      $stSlug = Sanitize-FileName $en
+      $hi = Get-Hira $en
+      foreach ($ck in $paletteMap.Keys) {
+        $outPng = Join-Path $cDir "${stSlug}_${lineFolder}_${ck}.png"
+        Render-StationPillar $ln $en ([string]$st.name_zh) $hi $paletteMap[$ck] $outPng $Scale
+        $pCount++
+      }
+    }
+    Write-Output ("Palette [{0,-4}] done ({1} stations)" -f $ln.line_code, $doneSt.Count)
+  }
+  Write-Output "DONE_PALETTE:$pCount PNGs"
+  exit 0
+}
+
 if ($PreviewOnly) {
   $prevDir = 'c:\Users\user\Desktop\Project\previews'
   New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
@@ -1742,7 +1814,7 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
 
 function Get-LineFingerprint($ln, [int]$S) {
   $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append("v8-noframe-align-linehira-scale$S|")
+  [void]$sb.Append("v9-uniform-center-scale$S|")
   [void]$sb.Append("|LH:" + (Get-LineHira $ln.line_code))
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
