@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2026-12-26T17:54:00.1994791+08:00",
+    "generatedAt":  "2026-12-26T18:14:30.8505716+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -11662,9 +11662,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -11695,9 +11695,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -11728,9 +11728,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -13641,9 +13641,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -13674,66 +13674,64 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
-                                    {
-                                        "seq":  1,
-                                        "en":  "Dreamspire",
-                                        "zh":  "搖夢",
-                                        "hira":  "ようむ",
-                                        "slug":  "Dreamspire",
-                                        "xchCount":  5,
-                                        "interchanges":  [
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A1",
-                                                                 "badge":  "1",
-                                                                 "color":  "#FF0000",
-                                                                 "name":  "Rephoenix Line",
-                                                                 "zh":  "丹鳳線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A15",
-                                                                 "badge":  "15",
-                                                                 "color":  "#138F27",
-                                                                 "name":  "Pictrealm Line",
-                                                                 "zh":  "繪天線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A16",
-                                                                 "badge":  "16",
-                                                                 "color":  "#587F59",
-                                                                 "name":  "Brightpine Line",
-                                                                 "zh":  "顯松線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "ISR",
-                                                                 "code":  "O9",
-                                                                 "badge":  "O9",
-                                                                 "color":  "#00674F",
-                                                                 "name":  "Emervæ Line",
-                                                                 "zh":  "玉瀾線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U3",
-                                                                 "badge":  "U3",
-                                                                 "color":  "#DB5858",
-                                                                 "name":  "Zenith Line",
-                                                                 "zh":  "極望線",
-                                                                 "viaConn":  false
-                                                             }
-                                                         ],
-                                        "connecting":  [
+                      "stops":  {
+                                    "seq":  1,
+                                    "en":  "Dreamspire",
+                                    "zh":  "搖夢",
+                                    "hira":  "ようむ",
+                                    "slug":  "Dreamspire",
+                                    "xchCount":  5,
+                                    "interchanges":  [
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A1",
+                                                             "badge":  "1",
+                                                             "color":  "#FF0000",
+                                                             "name":  "Rephoenix Line",
+                                                             "zh":  "丹鳳線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A15",
+                                                             "badge":  "15",
+                                                             "color":  "#138F27",
+                                                             "name":  "Pictrealm Line",
+                                                             "zh":  "繪天線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A16",
+                                                             "badge":  "16",
+                                                             "color":  "#587F59",
+                                                             "name":  "Brightpine Line",
+                                                             "zh":  "顯松線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "ISR",
+                                                             "code":  "O9",
+                                                             "badge":  "O9",
+                                                             "color":  "#00674F",
+                                                             "name":  "Emervæ Line",
+                                                             "zh":  "玉瀾線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U3",
+                                                             "badge":  "U3",
+                                                             "color":  "#DB5858",
+                                                             "name":  "Zenith Line",
+                                                             "zh":  "極望線",
+                                                             "viaConn":  false
+                                                         }
+                                                     ],
+                                    "connecting":  [
 
-                                                       ]
-                                    }
-                                ],
+                                                   ]
+                                },
                       "branches":  {
 
                                    }
@@ -15151,138 +15149,136 @@
                                         "43",
                                         "44"
                                     ],
-                      "stops":  [
-                                    {
-                                        "seq":  null,
-                                        "en":  "Archebay Peninsula",
-                                        "zh":  "原灣半島",
-                                        "hira":  "げんわんはんとう",
-                                        "slug":  "ArchebayPeninsula",
-                                        "xchCount":  13,
-                                        "interchanges":  [
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A10",
-                                                                 "badge":  "10",
-                                                                 "color":  "#495B24",
-                                                                 "name":  "Crescent Line",
-                                                                 "zh":  "伴月線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A16",
-                                                                 "badge":  "16",
-                                                                 "color":  "#587F59",
-                                                                 "name":  "Brightpine Line",
-                                                                 "zh":  "顯松線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A24",
-                                                                 "badge":  "24",
-                                                                 "color":  "#CFA6BF",
-                                                                 "name":  "Elm Creek Line",
-                                                                 "zh":  "榆浦線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "α4",
-                                                                 "badge":  "α4",
-                                                                 "color":  "#E2F3E4",
-                                                                 "name":  "Alpha 4",
-                                                                 "zh":  "特快 · 肆",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "β1",
-                                                                 "badge":  "β1",
-                                                                 "color":  "#00B2E5",
-                                                                 "name":  "Keihaku-tōhoku Line",
-                                                                 "zh":  "京白東北線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "β2",
-                                                                 "badge":  "β2",
-                                                                 "color":  "#F68B1E",
-                                                                 "name":  "Nankaidō Line",
-                                                                 "zh":  "南海道線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "KCR",
-                                                                 "code":  "K19",
-                                                                 "badge":  "K19",
-                                                                 "color":  "#F77B00",
-                                                                 "name":  "Sakagaba Line",
-                                                                 "zh":  "坂樺綫",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "KCR",
-                                                                 "code":  "K20",
-                                                                 "badge":  "K20",
-                                                                 "color":  "#7B3808",
-                                                                 "name":  "Aragaki Line",
-                                                                 "zh":  "新垣綫",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U3",
-                                                                 "badge":  "U3",
-                                                                 "color":  "#DB5858",
-                                                                 "name":  "Zenith Line",
-                                                                 "zh":  "極望線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U3X",
-                                                                 "badge":  "U3X",
-                                                                 "color":  "#EF5252",
-                                                                 "name":  "Zenith Express",
-                                                                 "zh":  "極望特快",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U7",
-                                                                 "badge":  "U7",
-                                                                 "color":  "#EFEF69",
-                                                                 "name":  "Equinox Line",
-                                                                 "zh":  "晝平線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U9",
-                                                                 "badge":  "U9",
-                                                                 "color":  "#6700B0",
-                                                                 "name":  "Polaris Line",
-                                                                 "zh":  "極曜線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U29",
-                                                                 "badge":  "U29",
-                                                                 "color":  "#C1440E",
-                                                                 "name":  "Terrestrial Circuit",
-                                                                 "zh":  "地環線",
-                                                                 "viaConn":  false
-                                                             }
-                                                         ],
-                                        "connecting":  [
+                      "stops":  {
+                                    "seq":  null,
+                                    "en":  "Archebay Peninsula",
+                                    "zh":  "原灣半島",
+                                    "hira":  "げんわんはんとう",
+                                    "slug":  "ArchebayPeninsula",
+                                    "xchCount":  13,
+                                    "interchanges":  [
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A10",
+                                                             "badge":  "10",
+                                                             "color":  "#495B24",
+                                                             "name":  "Crescent Line",
+                                                             "zh":  "伴月線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A16",
+                                                             "badge":  "16",
+                                                             "color":  "#587F59",
+                                                             "name":  "Brightpine Line",
+                                                             "zh":  "顯松線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A24",
+                                                             "badge":  "24",
+                                                             "color":  "#CFA6BF",
+                                                             "name":  "Elm Creek Line",
+                                                             "zh":  "榆浦線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "α4",
+                                                             "badge":  "α4",
+                                                             "color":  "#E2F3E4",
+                                                             "name":  "Alpha 4",
+                                                             "zh":  "特快 · 肆",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "β1",
+                                                             "badge":  "β1",
+                                                             "color":  "#00B2E5",
+                                                             "name":  "Keihaku-tōhoku Line",
+                                                             "zh":  "京白東北線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "β2",
+                                                             "badge":  "β2",
+                                                             "color":  "#F68B1E",
+                                                             "name":  "Nankaidō Line",
+                                                             "zh":  "南海道線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "KCR",
+                                                             "code":  "K19",
+                                                             "badge":  "K19",
+                                                             "color":  "#F77B00",
+                                                             "name":  "Sakagaba Line",
+                                                             "zh":  "坂樺綫",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "KCR",
+                                                             "code":  "K20",
+                                                             "badge":  "K20",
+                                                             "color":  "#7B3808",
+                                                             "name":  "Aragaki Line",
+                                                             "zh":  "新垣綫",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U3",
+                                                             "badge":  "U3",
+                                                             "color":  "#DB5858",
+                                                             "name":  "Zenith Line",
+                                                             "zh":  "極望線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U3X",
+                                                             "badge":  "U3X",
+                                                             "color":  "#EF5252",
+                                                             "name":  "Zenith Express",
+                                                             "zh":  "極望特快",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U7",
+                                                             "badge":  "U7",
+                                                             "color":  "#EFEF69",
+                                                             "name":  "Equinox Line",
+                                                             "zh":  "晝平線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U9",
+                                                             "badge":  "U9",
+                                                             "color":  "#6700B0",
+                                                             "name":  "Polaris Line",
+                                                             "zh":  "極曜線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U29",
+                                                             "badge":  "U29",
+                                                             "color":  "#C1440E",
+                                                             "name":  "Terrestrial Circuit",
+                                                             "zh":  "地環線",
+                                                             "viaConn":  false
+                                                         }
+                                                     ],
+                                    "connecting":  [
 
-                                                       ]
-                                    }
-                                ],
+                                                   ]
+                                },
                       "branches":  {
 
                                    }
@@ -20338,9 +20334,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -20371,9 +20367,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -20404,9 +20400,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -20437,9 +20433,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -20470,138 +20466,136 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
-                                    {
-                                        "seq":  null,
-                                        "en":  "Archebay Peninsula",
-                                        "zh":  "原灣半島",
-                                        "hira":  "げんわんはんとう",
-                                        "slug":  "ArchebayPeninsula",
-                                        "xchCount":  13,
-                                        "interchanges":  [
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A10",
-                                                                 "badge":  "10",
-                                                                 "color":  "#495B24",
-                                                                 "name":  "Crescent Line",
-                                                                 "zh":  "伴月線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A16",
-                                                                 "badge":  "16",
-                                                                 "color":  "#587F59",
-                                                                 "name":  "Brightpine Line",
-                                                                 "zh":  "顯松線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A24",
-                                                                 "badge":  "24",
-                                                                 "color":  "#CFA6BF",
-                                                                 "name":  "Elm Creek Line",
-                                                                 "zh":  "榆浦線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A52",
-                                                                 "badge":  "52",
-                                                                 "color":  "#F6B26B",
-                                                                 "name":  "Tōkitsu Line",
-                                                                 "zh":  "橙橘線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "α4",
-                                                                 "badge":  "α4",
-                                                                 "color":  "#E2F3E4",
-                                                                 "name":  "Alpha 4",
-                                                                 "zh":  "特快 · 肆",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "β2",
-                                                                 "badge":  "β2",
-                                                                 "color":  "#F68B1E",
-                                                                 "name":  "Nankaidō Line",
-                                                                 "zh":  "南海道線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "KCR",
-                                                                 "code":  "K19",
-                                                                 "badge":  "K19",
-                                                                 "color":  "#F77B00",
-                                                                 "name":  "Sakagaba Line",
-                                                                 "zh":  "坂樺綫",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "KCR",
-                                                                 "code":  "K20",
-                                                                 "badge":  "K20",
-                                                                 "color":  "#7B3808",
-                                                                 "name":  "Aragaki Line",
-                                                                 "zh":  "新垣綫",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U3",
-                                                                 "badge":  "U3",
-                                                                 "color":  "#DB5858",
-                                                                 "name":  "Zenith Line",
-                                                                 "zh":  "極望線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U3X",
-                                                                 "badge":  "U3X",
-                                                                 "color":  "#EF5252",
-                                                                 "name":  "Zenith Express",
-                                                                 "zh":  "極望特快",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U7",
-                                                                 "badge":  "U7",
-                                                                 "color":  "#EFEF69",
-                                                                 "name":  "Equinox Line",
-                                                                 "zh":  "晝平線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U9",
-                                                                 "badge":  "U9",
-                                                                 "color":  "#6700B0",
-                                                                 "name":  "Polaris Line",
-                                                                 "zh":  "極曜線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U29",
-                                                                 "badge":  "U29",
-                                                                 "color":  "#C1440E",
-                                                                 "name":  "Terrestrial Circuit",
-                                                                 "zh":  "地環線",
-                                                                 "viaConn":  false
-                                                             }
-                                                         ],
-                                        "connecting":  [
+                      "stops":  {
+                                    "seq":  null,
+                                    "en":  "Archebay Peninsula",
+                                    "zh":  "原灣半島",
+                                    "hira":  "げんわんはんとう",
+                                    "slug":  "ArchebayPeninsula",
+                                    "xchCount":  13,
+                                    "interchanges":  [
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A10",
+                                                             "badge":  "10",
+                                                             "color":  "#495B24",
+                                                             "name":  "Crescent Line",
+                                                             "zh":  "伴月線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A16",
+                                                             "badge":  "16",
+                                                             "color":  "#587F59",
+                                                             "name":  "Brightpine Line",
+                                                             "zh":  "顯松線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A24",
+                                                             "badge":  "24",
+                                                             "color":  "#CFA6BF",
+                                                             "name":  "Elm Creek Line",
+                                                             "zh":  "榆浦線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A52",
+                                                             "badge":  "52",
+                                                             "color":  "#F6B26B",
+                                                             "name":  "Tōkitsu Line",
+                                                             "zh":  "橙橘線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "α4",
+                                                             "badge":  "α4",
+                                                             "color":  "#E2F3E4",
+                                                             "name":  "Alpha 4",
+                                                             "zh":  "特快 · 肆",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "β2",
+                                                             "badge":  "β2",
+                                                             "color":  "#F68B1E",
+                                                             "name":  "Nankaidō Line",
+                                                             "zh":  "南海道線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "KCR",
+                                                             "code":  "K19",
+                                                             "badge":  "K19",
+                                                             "color":  "#F77B00",
+                                                             "name":  "Sakagaba Line",
+                                                             "zh":  "坂樺綫",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "KCR",
+                                                             "code":  "K20",
+                                                             "badge":  "K20",
+                                                             "color":  "#7B3808",
+                                                             "name":  "Aragaki Line",
+                                                             "zh":  "新垣綫",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U3",
+                                                             "badge":  "U3",
+                                                             "color":  "#DB5858",
+                                                             "name":  "Zenith Line",
+                                                             "zh":  "極望線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U3X",
+                                                             "badge":  "U3X",
+                                                             "color":  "#EF5252",
+                                                             "name":  "Zenith Express",
+                                                             "zh":  "極望特快",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U7",
+                                                             "badge":  "U7",
+                                                             "color":  "#EFEF69",
+                                                             "name":  "Equinox Line",
+                                                             "zh":  "晝平線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U9",
+                                                             "badge":  "U9",
+                                                             "color":  "#6700B0",
+                                                             "name":  "Polaris Line",
+                                                             "zh":  "極曜線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U29",
+                                                             "badge":  "U29",
+                                                             "color":  "#C1440E",
+                                                             "name":  "Terrestrial Circuit",
+                                                             "zh":  "地環線",
+                                                             "viaConn":  false
+                                                         }
+                                                     ],
+                                    "connecting":  [
 
-                                                       ]
-                                    }
-                                ],
+                                                   ]
+                                },
                       "branches":  {
 
                                    }
@@ -20634,138 +20628,136 @@
                                         "25",
                                         "26"
                                     ],
-                      "stops":  [
-                                    {
-                                        "seq":  null,
-                                        "en":  "Archebay Peninsula",
-                                        "zh":  "原灣半島",
-                                        "hira":  "げんわんはんとう",
-                                        "slug":  "ArchebayPeninsula",
-                                        "xchCount":  13,
-                                        "interchanges":  [
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A10",
-                                                                 "badge":  "10",
-                                                                 "color":  "#495B24",
-                                                                 "name":  "Crescent Line",
-                                                                 "zh":  "伴月線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A16",
-                                                                 "badge":  "16",
-                                                                 "color":  "#587F59",
-                                                                 "name":  "Brightpine Line",
-                                                                 "zh":  "顯松線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A24",
-                                                                 "badge":  "24",
-                                                                 "color":  "#CFA6BF",
-                                                                 "name":  "Elm Creek Line",
-                                                                 "zh":  "榆浦線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "A52",
-                                                                 "badge":  "52",
-                                                                 "color":  "#F6B26B",
-                                                                 "name":  "Tōkitsu Line",
-                                                                 "zh":  "橙橘線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "α4",
-                                                                 "badge":  "α4",
-                                                                 "color":  "#E2F3E4",
-                                                                 "name":  "Alpha 4",
-                                                                 "zh":  "特快 · 肆",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "AR",
-                                                                 "code":  "β1",
-                                                                 "badge":  "β1",
-                                                                 "color":  "#00B2E5",
-                                                                 "name":  "Keihaku-tōhoku Line",
-                                                                 "zh":  "京白東北線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "KCR",
-                                                                 "code":  "K19",
-                                                                 "badge":  "K19",
-                                                                 "color":  "#F77B00",
-                                                                 "name":  "Sakagaba Line",
-                                                                 "zh":  "坂樺綫",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "KCR",
-                                                                 "code":  "K20",
-                                                                 "badge":  "K20",
-                                                                 "color":  "#7B3808",
-                                                                 "name":  "Aragaki Line",
-                                                                 "zh":  "新垣綫",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U3",
-                                                                 "badge":  "U3",
-                                                                 "color":  "#DB5858",
-                                                                 "name":  "Zenith Line",
-                                                                 "zh":  "極望線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U3X",
-                                                                 "badge":  "U3X",
-                                                                 "color":  "#EF5252",
-                                                                 "name":  "Zenith Express",
-                                                                 "zh":  "極望特快",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U7",
-                                                                 "badge":  "U7",
-                                                                 "color":  "#EFEF69",
-                                                                 "name":  "Equinox Line",
-                                                                 "zh":  "晝平線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U9",
-                                                                 "badge":  "U9",
-                                                                 "color":  "#6700B0",
-                                                                 "name":  "Polaris Line",
-                                                                 "zh":  "極曜線",
-                                                                 "viaConn":  false
-                                                             },
-                                                             {
-                                                                 "co":  "UR",
-                                                                 "code":  "U29",
-                                                                 "badge":  "U29",
-                                                                 "color":  "#C1440E",
-                                                                 "name":  "Terrestrial Circuit",
-                                                                 "zh":  "地環線",
-                                                                 "viaConn":  false
-                                                             }
-                                                         ],
-                                        "connecting":  [
+                      "stops":  {
+                                    "seq":  null,
+                                    "en":  "Archebay Peninsula",
+                                    "zh":  "原灣半島",
+                                    "hira":  "げんわんはんとう",
+                                    "slug":  "ArchebayPeninsula",
+                                    "xchCount":  13,
+                                    "interchanges":  [
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A10",
+                                                             "badge":  "10",
+                                                             "color":  "#495B24",
+                                                             "name":  "Crescent Line",
+                                                             "zh":  "伴月線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A16",
+                                                             "badge":  "16",
+                                                             "color":  "#587F59",
+                                                             "name":  "Brightpine Line",
+                                                             "zh":  "顯松線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A24",
+                                                             "badge":  "24",
+                                                             "color":  "#CFA6BF",
+                                                             "name":  "Elm Creek Line",
+                                                             "zh":  "榆浦線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "A52",
+                                                             "badge":  "52",
+                                                             "color":  "#F6B26B",
+                                                             "name":  "Tōkitsu Line",
+                                                             "zh":  "橙橘線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "α4",
+                                                             "badge":  "α4",
+                                                             "color":  "#E2F3E4",
+                                                             "name":  "Alpha 4",
+                                                             "zh":  "特快 · 肆",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "AR",
+                                                             "code":  "β1",
+                                                             "badge":  "β1",
+                                                             "color":  "#00B2E5",
+                                                             "name":  "Keihaku-tōhoku Line",
+                                                             "zh":  "京白東北線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "KCR",
+                                                             "code":  "K19",
+                                                             "badge":  "K19",
+                                                             "color":  "#F77B00",
+                                                             "name":  "Sakagaba Line",
+                                                             "zh":  "坂樺綫",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "KCR",
+                                                             "code":  "K20",
+                                                             "badge":  "K20",
+                                                             "color":  "#7B3808",
+                                                             "name":  "Aragaki Line",
+                                                             "zh":  "新垣綫",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U3",
+                                                             "badge":  "U3",
+                                                             "color":  "#DB5858",
+                                                             "name":  "Zenith Line",
+                                                             "zh":  "極望線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U3X",
+                                                             "badge":  "U3X",
+                                                             "color":  "#EF5252",
+                                                             "name":  "Zenith Express",
+                                                             "zh":  "極望特快",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U7",
+                                                             "badge":  "U7",
+                                                             "color":  "#EFEF69",
+                                                             "name":  "Equinox Line",
+                                                             "zh":  "晝平線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U9",
+                                                             "badge":  "U9",
+                                                             "color":  "#6700B0",
+                                                             "name":  "Polaris Line",
+                                                             "zh":  "極曜線",
+                                                             "viaConn":  false
+                                                         },
+                                                         {
+                                                             "co":  "UR",
+                                                             "code":  "U29",
+                                                             "badge":  "U29",
+                                                             "color":  "#C1440E",
+                                                             "name":  "Terrestrial Circuit",
+                                                             "zh":  "地環線",
+                                                             "viaConn":  false
+                                                         }
+                                                     ],
+                                    "connecting":  [
 
-                                                       ]
-                                    }
-                                ],
+                                                   ]
+                                },
                       "branches":  {
 
                                    }
@@ -20796,9 +20788,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -20829,9 +20821,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -20862,9 +20854,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }
@@ -20895,9 +20887,9 @@
                                         "15",
                                         "16"
                                     ],
-                      "stops":  [
+                      "stops":  {
 
-                                ],
+                                },
                       "branches":  {
 
                                    }

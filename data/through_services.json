@@ -1,0 +1,9 @@
+[
+  {
+    "from_line": "A24",
+    "from_branch": "A",
+    "at_station": "Archebay Peninsula",
+    "to_line": "A16",
+    "to_direction": "Backward"
+  }
+]
