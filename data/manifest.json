@@ -1,9 +1,9 @@
 ﻿{
-    "generatedAt":  "2026-12-26T05:35:32.6458903+08:00",
+    "generatedAt":  "2026-12-26T15:37:21.5218268+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "lineCount":  49,
-    "totalPngs":  6746,
+    "totalPngs":  6864,
     "lines":  [
                   {
                       "code":  "A1",
@@ -3658,9 +3658,17 @@
                                         "zh":  "緣斫山",
                                         "hira":  "えんしゃくざん",
                                         "slug":  "BushwhackHill",
-                                        "xchCount":  0,
+                                        "xchCount":  1,
                                         "interchanges":  [
-
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A20",
+                                                                 "badge":  "20",
+                                                                 "color":  "#007BE2",
+                                                                 "name":  "Skyward Line",
+                                                                 "zh":  "凌霄線",
+                                                                 "viaConn":  false
+                                                             }
                                                          ],
                                         "connecting":  [
 
@@ -8146,8 +8154,17 @@
                                         "zh":  "天岬灣",
                                         "hira":  "てんこうわん",
                                         "slug":  "MeridianCape",
-                                        "xchCount":  3,
+                                        "xchCount":  4,
                                         "interchanges":  [
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A20",
+                                                                 "badge":  "20",
+                                                                 "color":  "#007BE2",
+                                                                 "name":  "Skyward Line",
+                                                                 "zh":  "凌霄線",
+                                                                 "viaConn":  false
+                                                             },
                                                              {
                                                                  "co":  "AR",
                                                                  "code":  "α2",
@@ -8210,38 +8227,47 @@
                                     ],
                       "stops":  [
                                     {
-                                        "seq":  null,
-                                        "en":  "Echelon Ridge",
-                                        "zh":  "階級嶺",
-                                        "hira":  "かいきゅうれい",
-                                        "slug":  "EchelonRidge",
-                                        "xchCount":  3,
+                                        "seq":  1,
+                                        "en":  "Meridian Cape",
+                                        "zh":  "天岬灣",
+                                        "hira":  "てんこうわん",
+                                        "slug":  "MeridianCape",
+                                        "xchCount":  4,
                                         "interchanges":  [
                                                              {
-                                                                 "co":  "ISR",
-                                                                 "code":  "O29",
-                                                                 "badge":  "O29",
-                                                                 "color":  "#2D2F8F",
-                                                                 "name":  "Shiozaki Line",
-                                                                 "zh":  "潮崎線",
+                                                                 "co":  "AR",
+                                                                 "code":  "A2",
+                                                                 "badge":  "2",
+                                                                 "color":  "#A9309F",
+                                                                 "name":  "Crapemyrtle Line",
+                                                                 "zh":  "紫薇線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "α2",
+                                                                 "badge":  "α2",
+                                                                 "color":  "#46878F",
+                                                                 "name":  "Alpha 2",
+                                                                 "zh":  "特快 · 貳",
                                                                  "viaConn":  false
                                                              },
                                                              {
                                                                  "co":  "UR",
-                                                                 "code":  "U1",
-                                                                 "badge":  "U1",
-                                                                 "color":  "#00A2E8",
-                                                                 "name":  "Celestial Circuit",
-                                                                 "zh":  "天環線",
+                                                                 "code":  "U2",
+                                                                 "badge":  "U2",
+                                                                 "color":  "#F28C28",
+                                                                 "name":  "Velaria Line",
+                                                                 "zh":  "雲錦線",
                                                                  "viaConn":  false
                                                              },
                                                              {
                                                                  "co":  "UR",
-                                                                 "code":  "U13",
-                                                                 "badge":  "U13",
-                                                                 "color":  "#FF7DF8",
-                                                                 "name":  "Origin Line",
-                                                                 "zh":  "原生線",
+                                                                 "code":  "U2X",
+                                                                 "badge":  "U2X",
+                                                                 "color":  "#F28C28",
+                                                                 "name":  "Velaria Express",
+                                                                 "zh":  "雲錦特快",
                                                                  "viaConn":  false
                                                              }
                                                          ],
@@ -8250,7 +8276,91 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  null,
+                                        "seq":  2,
+                                        "en":  "Ascendants",
+                                        "zh":  "冪上",
+                                        "hira":  "べきじょう",
+                                        "slug":  "Ascendants",
+                                        "xchCount":  1,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A8",
+                                                                 "badge":  "8",
+                                                                 "color":  "#64209C",
+                                                                 "name":  "Luminaught Line",
+                                                                 "zh":  "啟輝線",
+                                                                 "viaConn":  false
+                                                             }
+                                                         ],
+                                        "connecting":  [
+
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  3,
+                                        "en":  "Bushwhack Hill",
+                                        "zh":  "緣斫山",
+                                        "hira":  "えんしゃくざん",
+                                        "slug":  "BushwhackHill",
+                                        "xchCount":  1,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A13",
+                                                                 "badge":  "13",
+                                                                 "color":  "#3EEB58",
+                                                                 "name":  "Serenjade Line",
+                                                                 "zh":  "安翠線",
+                                                                 "viaConn":  false
+                                                             }
+                                                         ],
+                                        "connecting":  [
+
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  4,
+                                        "en":  "UCC",
+                                        "zh":  "中京蔡大",
+                                        "hira":  "ちゅうきょうさいだい",
+                                        "slug":  "UCC",
+                                        "xchCount":  3,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A9",
+                                                                 "badge":  "9",
+                                                                 "color":  "#D5658F",
+                                                                 "name":  "Wayper Line",
+                                                                 "zh":  "韋帕線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "KCR",
+                                                                 "code":  "K3",
+                                                                 "badge":  "K3",
+                                                                 "color":  "#DA0808",
+                                                                 "name":  "Tōkai Circular",
+                                                                 "zh":  "東海環狀綫",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "KCR",
+                                                                 "code":  "K13",
+                                                                 "badge":  "K13",
+                                                                 "color":  "#E17388",
+                                                                 "name":  "Chōsetsu Line",
+                                                                 "zh":  "蝶雪綫",
+                                                                 "viaConn":  false
+                                                             }
+                                                         ],
+                                        "connecting":  [
+
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  5,
                                         "en":  "Mistglass River",
                                         "zh":  "琉緲河",
                                         "hira":  "りゅうびょうがわ",
@@ -8326,7 +8436,47 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  null,
+                                        "seq":  6,
+                                        "en":  "Echelon Ridge",
+                                        "zh":  "階級嶺",
+                                        "hira":  "かいきゅうれい",
+                                        "slug":  "EchelonRidge",
+                                        "xchCount":  3,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O29",
+                                                                 "badge":  "O29",
+                                                                 "color":  "#2D2F8F",
+                                                                 "name":  "Shiozaki Line",
+                                                                 "zh":  "潮崎線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U1",
+                                                                 "badge":  "U1",
+                                                                 "color":  "#00A2E8",
+                                                                 "name":  "Celestial Circuit",
+                                                                 "zh":  "天環線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U13",
+                                                                 "badge":  "U13",
+                                                                 "color":  "#FF7DF8",
+                                                                 "name":  "Origin Line",
+                                                                 "zh":  "原生線",
+                                                                 "viaConn":  false
+                                                             }
+                                                         ],
+                                        "connecting":  [
+
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  7,
                                         "en":  "The One Realm",
                                         "zh":  "顥氣俱",
                                         "hira":  "こうきぐ",
@@ -8402,7 +8552,60 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  null,
+                                        "seq":  8,
+                                        "en":  "Kingsmere",
+                                        "zh":  "群湖",
+                                        "hira":  "",
+                                        "slug":  "Kingsmere",
+                                        "xchCount":  2,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U17",
+                                                                 "badge":  "U17",
+                                                                 "color":  "#CBC3E3",
+                                                                 "name":  "Viviana Line",
+                                                                 "zh":  "蔚雅線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U30",
+                                                                 "badge":  "U30",
+                                                                 "color":  "#008000",
+                                                                 "name":  "Verdantis Line",
+                                                                 "zh":  "碧萌線",
+                                                                 "viaConn":  false
+                                                             }
+                                                         ],
+                                        "connecting":  [
+
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  9,
+                                        "en":  "Thorned Halo",
+                                        "zh":  "荊環",
+                                        "hira":  "",
+                                        "slug":  "ThornedHalo",
+                                        "xchCount":  1,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "UR",
+                                                                 "code":  "U6",
+                                                                 "badge":  "U6",
+                                                                 "color":  "#0077B6",
+                                                                 "name":  "Nautis Line",
+                                                                 "zh":  "海瀾線",
+                                                                 "viaConn":  false
+                                                             }
+                                                         ],
+                                        "connecting":  [
+
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  10,
                                         "en":  "Painted Verge",
                                         "zh":  "彩邊",
                                         "hira":  "さいへん",
@@ -15833,9 +16036,17 @@
                                         "zh":  "冪上",
                                         "hira":  "べきじょう",
                                         "slug":  "Ascendants",
-                                        "xchCount":  0,
+                                        "xchCount":  1,
                                         "interchanges":  [
-
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A20",
+                                                                 "badge":  "20",
+                                                                 "color":  "#007BE2",
+                                                                 "name":  "Skyward Line",
+                                                                 "zh":  "凌霄線",
+                                                                 "viaConn":  false
+                                                             }
                                                          ],
                                         "connecting":  [
 
@@ -16362,8 +16573,17 @@
                                         "zh":  "中京蔡大",
                                         "hira":  "ちゅうきょうさいだい",
                                         "slug":  "UCC",
-                                        "xchCount":  2,
+                                        "xchCount":  3,
                                         "interchanges":  [
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A20",
+                                                                 "badge":  "20",
+                                                                 "color":  "#007BE2",
+                                                                 "name":  "Skyward Line",
+                                                                 "zh":  "凌霄線",
+                                                                 "viaConn":  false
+                                                             },
                                                              {
                                                                  "co":  "KCR",
                                                                  "code":  "K3",
@@ -17267,7 +17487,7 @@
                                         "zh":  "天岬灣",
                                         "hira":  "てんこうわん",
                                         "slug":  "MeridianCape",
-                                        "xchCount":  3,
+                                        "xchCount":  4,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -17276,6 +17496,15 @@
                                                                  "color":  "#A9309F",
                                                                  "name":  "Crapemyrtle Line",
                                                                  "zh":  "紫薇線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A20",
+                                                                 "badge":  "20",
+                                                                 "color":  "#007BE2",
+                                                                 "name":  "Skyward Line",
+                                                                 "zh":  "凌霄線",
                                                                  "viaConn":  false
                                                              },
                                                              {

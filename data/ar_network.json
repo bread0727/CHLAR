@@ -2933,7 +2933,13 @@
                           "platform_number":  null,
                           "level":  null,
                           "interchanges":  [
-
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A20",
+                                                   "name":  "Skyward Line",
+                                                   "name_zh":  "凌霄線",
+                                                   "colour_hex":  "#007BE2"
+                                               }
                                            ]
                       }
                   ]
@@ -6573,6 +6579,13 @@
                                                    "name":  "Chuo Main Line",
                                                    "name_zh":  "中央本線",
                                                    "colour_hex":  "#3EEB58"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A20",
+                                                   "name":  "Skyward Line",
+                                                   "name_zh":  "凌霄線",
+                                                   "colour_hex":  "#007BE2"
                                                }
                                            ]
                       }
@@ -6587,42 +6600,133 @@
         "passenger_facing":  true,
         "stops":  [
                       {
-                          "sequence":  null,
+                          "sequence":  1,
                           "local_code":  null,
                           "local_name":  null,
-                          "station_id":  "cc5ba460-e8b6-497f-b97b-bea22e50b93a",
+                          "station_id":  "86ba6d05-28b5-4aef-9d1c-1491789be4cf",
                           "code":  null,
-                          "name_en":  "Echelon Ridge",
-                          "name_zh":  "階級嶺",
+                          "name_en":  "Meridian Cape",
+                          "name_zh":  "天岬灣",
                           "station_status":  null,
                           "platform_number":  null,
                           "level":  null,
                           "interchanges":  [
                                                {
-                                                   "company":  "ISR",
-                                                   "line_code":  "O29",
-                                                   "name":  "Shiozaki Line",
-                                                   "name_zh":  "潮崎線",
-                                                   "colour_hex":  "#2D2F8F"
+                                                   "company":  "AR",
+                                                   "line_code":  "α2",
+                                                   "name":  "Alpha 2",
+                                                   "name_zh":  "特快 · 貳",
+                                                   "colour_hex":  "#46878F"
                                                },
                                                {
                                                    "company":  "UR",
-                                                   "line_code":  "U13",
-                                                   "name":  "Origin Line",
-                                                   "name_zh":  "原生線",
-                                                   "colour_hex":  "#FF7DF8"
+                                                   "line_code":  "U2",
+                                                   "name":  "Velaria Line",
+                                                   "name_zh":  "雲錦線",
+                                                   "colour_hex":  "#F28C28"
                                                },
                                                {
                                                    "company":  "UR",
-                                                   "line_code":  "U1",
-                                                   "name":  "Celestial Circuit",
-                                                   "name_zh":  "天環線",
-                                                   "colour_hex":  "#00A2E8"
+                                                   "line_code":  "U2X",
+                                                   "name":  "Velaria Express",
+                                                   "name_zh":  "雲錦特快",
+                                                   "colour_hex":  "#F28C28"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "CO",
+                                                   "name":  "Chuo Main Line",
+                                                   "name_zh":  "中央本線",
+                                                   "colour_hex":  "#3EEB58"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A2",
+                                                   "name":  "Crapemyrtle Line",
+                                                   "name_zh":  "紫薇線",
+                                                   "colour_hex":  "#A9309F"
                                                }
                                            ]
                       },
                       {
-                          "sequence":  null,
+                          "sequence":  2,
+                          "local_code":  null,
+                          "local_name":  null,
+                          "station_id":  "f362d5a8-e020-42d9-bd9c-6c8caad36473",
+                          "code":  null,
+                          "name_en":  "Ascendants",
+                          "name_zh":  "冪上",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A8",
+                                                   "name":  "Luminaught Line",
+                                                   "name_zh":  "啟輝線",
+                                                   "colour_hex":  "#64209C"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  3,
+                          "local_code":  null,
+                          "local_name":  null,
+                          "station_id":  "232dee24-3282-4cb3-9d4a-65bbcbe1f7e7",
+                          "code":  null,
+                          "name_en":  "Bushwhack Hill",
+                          "name_zh":  "緣斫山",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A13",
+                                                   "name":  "Serenjade Line",
+                                                   "name_zh":  "安翠線",
+                                                   "colour_hex":  "#3EEB58"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  4,
+                          "local_code":  null,
+                          "local_name":  null,
+                          "station_id":  "572d5112-939e-4e1d-bc00-49bf7d8b4b72",
+                          "code":  null,
+                          "name_en":  "UCC",
+                          "name_zh":  "中京蔡大",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "KCR",
+                                                   "line_code":  "K13",
+                                                   "name":  "Chōsetsu Line",
+                                                   "name_zh":  "蝶雪綫",
+                                                   "colour_hex":  "#E17388"
+                                               },
+                                               {
+                                                   "company":  "KCR",
+                                                   "line_code":  "K3",
+                                                   "name":  "Tōkai Circular",
+                                                   "name_zh":  "東海環狀綫",
+                                                   "colour_hex":  "#DA0808"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A9",
+                                                   "name":  "Wayper Line",
+                                                   "name_zh":  "韋帕線",
+                                                   "colour_hex":  "#D5658F"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  5,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "08a63b80-76e4-4117-9e2b-4bd671365687",
@@ -6685,7 +6789,42 @@
                                            ]
                       },
                       {
-                          "sequence":  null,
+                          "sequence":  6,
+                          "local_code":  null,
+                          "local_name":  null,
+                          "station_id":  "cc5ba460-e8b6-497f-b97b-bea22e50b93a",
+                          "code":  null,
+                          "name_en":  "Echelon Ridge",
+                          "name_zh":  "階級嶺",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O29",
+                                                   "name":  "Shiozaki Line",
+                                                   "name_zh":  "潮崎線",
+                                                   "colour_hex":  "#2D2F8F"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U13",
+                                                   "name":  "Origin Line",
+                                                   "name_zh":  "原生線",
+                                                   "colour_hex":  "#FF7DF8"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U1",
+                                                   "name":  "Celestial Circuit",
+                                                   "name_zh":  "天環線",
+                                                   "colour_hex":  "#00A2E8"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  7,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "12966872-79d6-4a39-9611-6b291efd8bbb",
@@ -6748,7 +6887,56 @@
                                            ]
                       },
                       {
-                          "sequence":  null,
+                          "sequence":  8,
+                          "local_code":  null,
+                          "local_name":  null,
+                          "station_id":  "3dd5a15e-adef-4efd-b5c5-d66f599d2a48",
+                          "code":  null,
+                          "name_en":  "Kingsmere",
+                          "name_zh":  "群湖",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U30",
+                                                   "name":  "Verdantis Line",
+                                                   "name_zh":  "碧萌線",
+                                                   "colour_hex":  "#008000"
+                                               },
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U17",
+                                                   "name":  "Viviana Line",
+                                                   "name_zh":  "蔚雅線",
+                                                   "colour_hex":  "#CBC3E3"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  9,
+                          "local_code":  null,
+                          "local_name":  null,
+                          "station_id":  "87a64fde-304a-4cb4-845d-7e13170186fa",
+                          "code":  null,
+                          "name_en":  "Thorned Halo",
+                          "name_zh":  "荊環",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "UR",
+                                                   "line_code":  "U6",
+                                                   "name":  "Nautis Line",
+                                                   "name_zh":  "海瀾線",
+                                                   "colour_hex":  "#0077B6"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  10,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "5d868605-0301-48dc-9507-ce5232b6d148",
@@ -12447,7 +12635,13 @@
                           "platform_number":  null,
                           "level":  null,
                           "interchanges":  [
-
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A20",
+                                                   "name":  "Skyward Line",
+                                                   "name_zh":  "凌霄線",
+                                                   "colour_hex":  "#007BE2"
+                                               }
                                            ]
                       }
                   ]
@@ -12885,6 +13079,13 @@
                                                    "name":  "Tōkai Circular",
                                                    "name_zh":  "東海環狀綫",
                                                    "colour_hex":  "#DA0808"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A20",
+                                                   "name":  "Skyward Line",
+                                                   "name_zh":  "凌霄線",
+                                                   "colour_hex":  "#007BE2"
                                                }
                                            ]
                       },
@@ -13707,6 +13908,13 @@
                                                    "name":  "Crapemyrtle Line",
                                                    "name_zh":  "紫薇線",
                                                    "colour_hex":  "#A9309F"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A20",
+                                                   "name":  "Skyward Line",
+                                                   "name_zh":  "凌霄線",
+                                                   "colour_hex":  "#007BE2"
                                                }
                                            ]
                       }
@@ -14427,6 +14635,13 @@
                                                    "name":  "Crapemyrtle Line",
                                                    "name_zh":  "紫薇線",
                                                    "colour_hex":  "#A9309F"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A20",
+                                                   "name":  "Skyward Line",
+                                                   "name_zh":  "凌霄線",
+                                                   "colour_hex":  "#007BE2"
                                                }
                                            ]
                       }
