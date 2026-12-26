@@ -1,9 +1,10 @@
 ﻿{
-    "generatedAt":  "2026-12-26T15:51:22.8828271+08:00",
+    "generatedAt":  "2026-12-26T16:20:28.6212990+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
+    "hasRoute4x1":  true,
     "lineCount":  49,
-    "totalPngs":  6864,
+    "totalPngs":  8184,
     "lines":  [
                   {
                       "code":  "A1",

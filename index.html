@@ -438,7 +438,11 @@
       <div class="card">
         <h2>
           <span data-i18n="secOverhead">月台頂部導向指示牌 — 模組化 8×1 拼接</span>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="seg-group">
+              <button id="ovRouteBtn" class="seg-btn active">4×1 路線圖版 (新)</button>
+              <button id="ovClassicBtn" class="seg-btn">單站轉乘版 (舊)</button>
+            </div>
             <span id="modeBadge" class="badge badge-live">自動更新</span>
             <button id="copyAllOverheadBtn" class="btn btn-primary btn-sm" data-i18n="btnCopyAll">一鍵複製全部頂部連結</button>
           </div>
@@ -802,6 +806,7 @@
     let editedStyles = {};
     let lastDiffSummary = '';
     let linkMode = localStorage.getItem('ar_linkMode') || 'live';
+    let overheadLayout = localStorage.getItem('ar_ovLayout') || 'route4x1';
     let pins = JSON.parse(localStorage.getItem('ar_pins') || '[]');
     let currentOverheadUrls = [];
 
@@ -1045,7 +1050,26 @@
           rel: via ? `${lf}/overhead/${lf}_Via_${aDir}_${via.slug}.png` : `${lf}/overhead/${lf}_Via_${aDir}.png`
         });
 
-        if (next) {
+        if (overheadLayout === 'route4x1') {
+          const routeRel = `${lf}/live/${lf}_${cur.slug}_Route_${tDir}_${aDir}.png`;
+          tiles.push({
+            label: `${l.code} ${cur.zh} 未來5站路線圖 (${tDir}/${aDir})`,
+            size: '4×1',
+            mode: 'Auto',
+            rel: routeRel
+          });
+          if (next) {
+            $('interchangeBreakdown').innerHTML = `
+              <div style="font-size:0.8rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t('xchHeadingNext')} — ${next.zh} (${next.en})：</div>
+              <div class="xch-wrap">${renderXchChips(next.interchanges, next.connecting)}</div>
+            `;
+          } else {
+            $('interchangeBreakdown').innerHTML = `
+              <div style="font-size:0.8rem;color:var(--muted);font-weight:700;margin-bottom:4px;">${t('xchHeadingCur')} — ${cur.zh} (${cur.en})：</div>
+              <div class="xch-wrap">${renderXchChips(cur.interchanges, cur.connecting)}</div>
+            `;
+          }
+        } else if (next) {
           tiles.push({ label: '下一站標籤 (NS)', size: '1×1', mode: 'Static', rel: nsRel });
           const nsStRel = isLive ? `${lf}/live/${lf}_${cur.slug}_NS_${tDir}.png` : `${lf}/overhead/${lf}_NS_${next.slug}.png`;
           const icRel   = isLive ? `${lf}/live/${lf}_${cur.slug}_Interchange_${tDir}.png` : `${lf}/overhead/${lf}_Interchange_${next.slug}.png`;
@@ -1406,6 +1430,13 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       $('modeLiveBtn').addEventListener('click', () => { linkMode = 'live'; updateModeButtons(); renderBuilder(); });
       $('modeFixedBtn').addEventListener('click', () => { linkMode = 'fixed'; updateModeButtons(); renderBuilder(); });
+      const syncOvBtns = () => {
+        $('ovRouteBtn').className = 'seg-btn' + (overheadLayout === 'route4x1' ? ' active' : '');
+        $('ovClassicBtn').className = 'seg-btn' + (overheadLayout === 'classic' ? ' active' : '');
+      };
+      syncOvBtns();
+      $('ovRouteBtn').addEventListener('click', () => { overheadLayout = 'route4x1'; localStorage.setItem('ar_ovLayout', overheadLayout); syncOvBtns(); renderBuilder(); });
+      $('ovClassicBtn').addEventListener('click', () => { overheadLayout = 'classic'; localStorage.setItem('ar_ovLayout', overheadLayout); syncOvBtns(); renderBuilder(); });
       $('langZhBtn').addEventListener('click', () => { lang = 'zh'; applyLang(); });
       $('langEnBtn').addEventListener('click', () => { lang = 'en'; applyLang(); });
 
