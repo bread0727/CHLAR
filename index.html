@@ -402,6 +402,10 @@
             <label for="lineSel" data-i18n="lblLine">聯合鐵路路線 (49條)</label>
             <select id="lineSel"></select>
           </div>
+          <div id="branchWrap" style="display:none;">
+            <label for="branchSel">路線 / 支線 (Main / Branch)</label>
+            <select id="branchSel"></select>
+          </div>
           <div>
             <label for="stationSel" data-i18n="lblStation">目前車站</label>
             <select id="stationSel"></select>
@@ -909,6 +913,24 @@
       return manifest.lines.find(l => l.code === $('lineSel').value) || manifest.lines[0];
     }
 
+    function currentBranch() {
+      const l = currentLine();
+      const val = $('branchSel') ? $('branchSel').value : '';
+      if (!val || !l.branches || !l.branches.length) return null;
+      return l.branches.find(b => b.tag === val) || null;
+    }
+
+    function activeStops() {
+      const br = currentBranch();
+      return br ? (br.stops || []) : (currentLine().stops || []);
+    }
+
+    function livePrefix() {
+      const l = currentLine();
+      const br = currentBranch();
+      return br ? `${l.folder}_${br.tag}` : l.folder;
+    }
+
     function renderXchChips(list, connStations) {
       let html = '';
       if (connStations && connStations.length) {
@@ -930,16 +952,36 @@
 
     function populateLineSelectors(preserveSelection = false) {
       const l = currentLine();
-      const prevSt = $('stationSel').value;
+      const prevBr = $('branchSel').value;
       const prevPl = $('platSel').value;
-      const prevDe = $('destSel').value;
-      const prevVi = $('viaSel').value;
 
       $('linePill').innerHTML = `<span class="dot" style="background:${l.color}"></span><strong>${l.code}</strong> ${l.name_zh} · ${l.name}`;
       $('platSel').innerHTML = l.platforms.map(p => `<option value="${p}">${t('platPrefix')}${p}${t('platSuffix')}</option>`).join('');
       if (preserveSelection && prevPl && l.platforms.includes(prevPl)) $('platSel').value = prevPl;
 
-      const stops = l.stops || [];
+      const brs = l.branches || [];
+      if (brs.length > 0) {
+        $('branchWrap').style.display = '';
+        const brOpts = [`<option value="">主線 Main Line (${(l.stops || []).length} 站)</option>`]
+          .concat(brs.map(b => `<option value="${b.tag}">支線 [${b.code}] ${b.name || b.code}${b.divZh ? ` · 自 ${b.divZh} 分岔` : ''} (${(b.stops || []).length} 站)</option>`));
+        $('branchSel').innerHTML = brOpts.join('');
+        if (preserveSelection && prevBr && brs.some(b => b.tag === prevBr)) $('branchSel').value = prevBr;
+        else $('branchSel').value = '';
+      } else {
+        $('branchWrap').style.display = 'none';
+        $('branchSel').innerHTML = '<option value=""></option>';
+        $('branchSel').value = '';
+      }
+
+      populateStopSelectors(preserveSelection);
+    }
+
+    function populateStopSelectors(preserveSelection = false) {
+      const prevSt = $('stationSel').value;
+      const prevDe = $('destSel').value;
+      const prevVi = $('viaSel').value;
+      const stops = activeStops();
+
       if (!stops.length) {
         ['stationSel','destSel','viaSel'].forEach(id => $(id).innerHTML = '<option value="">—</option>');
         renderBuilder();
@@ -1017,7 +1059,9 @@
       const tDir = $('travelDirSel').value;
       const aDir = $('arrowDirSel').value;
       const isLive = linkMode === 'live';
-      const stops = l.stops || [];
+      const stops = activeStops();
+      const lp = livePrefix();
+      const br = currentBranch();
 
       const headerRel = `${lf}/overhead/${lf}_P${p}.png`;
       const blankRel  = `${lf}/overhead/Blank_${lf}.png`;
@@ -1034,10 +1078,11 @@
         const fixedDest = stops[parseInt($('destSel').value || '0', 10)];
         const viaVal = $('viaSel').value;
         const via = viaVal !== '' ? stops[parseInt(viaVal, 10)] : null;
+        const brTagTxt = br ? ` [支線${br.code}]` : '';
 
-        const toRel = isLive ? `${lf}/live/${lf}_To_${tDir}.png` : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
+        const toRel = isLive ? `${lf}/live/${lp}_To_${tDir}.png` : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
         tiles.push({
-          label: isLive ? `${l.code} 往 ${autoDest.zh} (${autoDest.en})` : `${l.code} 往 ${fixedDest.zh} (${fixedDest.en})`,
+          label: isLive ? `${l.code}${brTagTxt} 往 ${autoDest.zh} (${autoDest.en})` : `${l.code} 往 ${fixedDest.zh} (${fixedDest.en})`,
           size: '1×1',
           mode: isLive ? 'Auto' : 'Fixed',
           rel: toRel
@@ -1051,9 +1096,9 @@
         });
 
         if (overheadLayout === 'route4x1') {
-          const routeRel = `${lf}/live/${lf}_${cur.slug}_Route_${tDir}_${aDir}.png`;
+          const routeRel = `${lf}/live/${lp}_${cur.slug}_Route_${tDir}_${aDir}.png`;
           tiles.push({
-            label: `${l.code} ${cur.zh} 未來5站路線圖 (${tDir}/${aDir})`,
+            label: `${l.code}${brTagTxt} ${cur.zh} 未來5站路線圖 (${tDir}/${aDir})`,
             size: '4×1',
             mode: 'Auto',
             rel: routeRel
@@ -1071,8 +1116,8 @@
           }
         } else if (next) {
           tiles.push({ label: '下一站標籤 (NS)', size: '1×1', mode: 'Static', rel: nsRel });
-          const nsStRel = isLive ? `${lf}/live/${lf}_${cur.slug}_NS_${tDir}.png` : `${lf}/overhead/${lf}_NS_${next.slug}.png`;
-          const icRel   = isLive ? `${lf}/live/${lf}_${cur.slug}_Interchange_${tDir}.png` : `${lf}/overhead/${lf}_Interchange_${next.slug}.png`;
+          const nsStRel = isLive ? `${lf}/live/${lp}_${cur.slug}_NS_${tDir}.png` : `${lf}/overhead/${lf}_NS_${next.slug}.png`;
+          const icRel   = isLive ? `${lf}/live/${lp}_${cur.slug}_Interchange_${tDir}.png` : `${lf}/overhead/${lf}_Interchange_${next.slug}.png`;
           tiles.push({ label: `下一站：${next.zh} (${next.en})`, size: '1×1', mode: isLive ? 'Auto' : 'Fixed', rel: nsStRel });
           tiles.push({ label: `${next.zh} 轉乘路線 (${next.xchCount})`, size: '2×1', mode: isLive ? 'Auto' : 'Fixed', rel: icRel });
 
@@ -1089,7 +1134,7 @@
         }
 
         const twRel = isLive
-          ? `${lf}/live/${lf}_${cur.slug}_TrackWall_${tDir}_${aDir}.png`
+          ? `${lf}/live/${lp}_${cur.slug}_TrackWall_${tDir}_${aDir}.png`
           : (next ? `${lf}/trackwall/${lf}_${cur.slug}_to_${next.slug}_${aDir}.png` : `${lf}/trackwall/${lf}_${cur.slug}_Terminus_${aDir}.png`);
         $('twImg').src = `${localBase}/${twRel}`;
         const twFull = `${base}/${twRel}`;
@@ -1415,9 +1460,10 @@
       $('stPngs').textContent = manifest.totalPngs.toLocaleString();
       $('stDate').textContent = (manifest.generatedAt || '').slice(0, 10);
 
-      const lineOpts = manifest.lines.map(l =>
-        `<option value="${l.code}">[${l.code}] ${l.name_zh} — ${l.name} (${l.stops.length})</option>`
-      ).join('');
+      const lineOpts = manifest.lines.map(l => {
+        const bTag = (l.branches && l.branches.length) ? ` +${l.branches.length}支線` : '';
+        return `<option value="${l.code}">[${l.code}] ${l.name_zh} — ${l.name} (${l.stops.length}${bTag})</option>`;
+      }).join('');
       $('lineSel').innerHTML = lineOpts;
       $('explorerLineSel').innerHTML = lineOpts;
       $('spLineSel').innerHTML = lineOpts;
@@ -1441,6 +1487,7 @@
       $('langEnBtn').addEventListener('click', () => { lang = 'en'; applyLang(); });
 
       $('lineSel').addEventListener('change', () => populateLineSelectors(false));
+      $('branchSel').addEventListener('change', () => populateStopSelectors(false));
       ['stationSel','platSel','travelDirSel','arrowDirSel','destSel','viaSel','ghUser','ghRepo','urlMode','copyFmt']
         .forEach(id => $(id).addEventListener('change', () => { renderBuilder(); renderRouteExplorer(); updateSpCommands(); }));
       ['ghUser','ghRepo'].forEach(id => $(id).addEventListener('input', () => { renderBuilder(); updateSpCommands(); }));

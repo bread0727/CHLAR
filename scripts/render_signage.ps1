@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$DataDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'data'),
   [string]$OutDir  = (Join-Path (Split-Path $PSScriptRoot -Parent) 'signs'),
   [string[]]$Lines = @(),
@@ -179,10 +179,52 @@ function Draw-LineBadge($g, [float]$cx, [float]$cy, [float]$diameter, [string]$b
   Draw-InkCentered $g $badgeText $fontFamily $cx $cy $maxEm $maxW $maxH $fg
 }
 
+function Split-TwoLines([string]$text, [bool]$isCjk = $false) {
+  if ([string]::IsNullOrWhiteSpace($text) -or $text.Length -lt 4) { return @($text) }
+  $mid = [int][Math]::Ceiling($text.Length / 2.0)
+  if ($isCjk) {
+    return @($text.Substring(0, $mid), $text.Substring($mid))
+  }
+  # English/Latin: prefer splitting cleanly at space or hyphen closest to midpoint
+  $bestPos = -1; $bestDist = 9999; $keepBreakChar = $false
+  for ($i = 2; $i -lt ($text.Length - 2); $i++) {
+    $ch = $text[$i]
+    if ($ch -eq ' ' -or $ch -eq '-') {
+      $dist = [Math]::Abs($i - $mid)
+      if ($dist -lt $bestDist) { $bestDist = $dist; $bestPos = $i; $keepBreakChar = ($ch -eq '-') }
+    }
+  }
+  if ($bestPos -gt 0) {
+    $l1 = if ($keepBreakChar) { $text.Substring(0, $bestPos + 1).Trim() } else { $text.Substring(0, $bestPos).Trim() }
+    $l2 = $text.Substring($bestPos + 1).Trim()
+    if ($l1 -and $l2) { return @($l1, $l2) }
+  }
+  return @($text.Substring(0, $mid), $text.Substring($mid))
+}
+
+function Measure-MixedFitPx($g, [string]$prefix, [string]$main, [string]$suffix, [string]$fontFam, [float]$maxPx, [float]$maxW, [float]$prefixScale = 0.86) {
+  $px = $maxPx
+  $sfM = [System.Drawing.StringFormat]::GenericTypographic
+  while ($px -gt 6) {
+    $fMain = New-Object System.Drawing.Font($fontFam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $fSub  = New-Object System.Drawing.Font($fontFam, ($px * $prefixScale), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $wPre  = if ($prefix) { $g.MeasureString($prefix, $fSub, 9999, $sfM).Width } else { 0 }
+    $wMain = if ($main)   { $g.MeasureString($main, $fMain, 9999, $sfM).Width } else { 0 }
+    $wSuf  = if ($suffix) { $g.MeasureString($suffix, $fSub, 9999, $sfM).Width } else { 0 }
+    $gap1  = if ($prefix -and $main) { $px * 0.20 } else { 0 }
+    $gap2  = if ($suffix -and $main) { $px * 0.20 } else { 0 }
+    $sum   = $wPre + $gap1 + $wMain + $gap2 + $wSuf
+    $fMain.Dispose(); $fSub.Dispose()
+    if ($sum -le $maxW) { return $px }
+    $px -= 1.0
+  }
+  return 6.0
+}
+
 function Draw-MixedLineBaseline($g, [float]$yBase, [float]$totalW, [string]$prefix, [string]$main, [string]$suffix, [string]$fontFam, [float]$maxPx, [float]$maxW, [System.Drawing.Color]$mutedCol, [System.Drawing.Color]$mainCol, [float]$prefixScale = 0.86) {
   $px = $maxPx
   $sfM = [System.Drawing.StringFormat]::GenericTypographic
-  while ($px -gt 10) {
+  while ($px -gt 6) {
     $fMain = New-Object System.Drawing.Font($fontFam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
     $fSub  = New-Object System.Drawing.Font($fontFam, ($px * $prefixScale), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
     $wPre  = if ($prefix) { $g.MeasureString($prefix, $fSub, 9999, $sfM).Width } else { 0 }
@@ -203,6 +245,22 @@ function Draw-MixedLineBaseline($g, [float]$yBase, [float]$totalW, [string]$pref
     }
     $fMain.Dispose(); $fSub.Dispose()
     $px -= 1.0
+  }
+}
+
+# Smart 1-line or 2-line renderer for To / Via tiles (wraps long station names cleanly into 2 lines!)
+function Draw-MixedLineOrWrap($g, [float]$ySingle, [float]$yLine1, [float]$yLine2, [float]$totalW, [string]$prefix, [string]$main, [string]$suffix, [string]$fontFam, [float]$maxPx, [float]$wrapMaxPx, [float]$wrapThresholdPx, [float]$maxW, [System.Drawing.Color]$mutedCol, [System.Drawing.Color]$mainCol, [bool]$isCjk, [float]$prefixScale = 0.86) {
+  $fit1 = Measure-MixedFitPx $g $prefix $main $suffix $fontFam $maxPx $maxW $prefixScale
+  if ($fit1 -ge $wrapThresholdPx -or $main.Length -lt 6) {
+    Draw-MixedLineBaseline $g $ySingle $totalW $prefix $main $suffix $fontFam $maxPx $maxW $mutedCol $mainCol $prefixScale
+  } else {
+    $parts = Split-TwoLines $main $isCjk
+    if ($parts.Count -ge 2) {
+      Draw-MixedLineBaseline $g $yLine1 $totalW $prefix $parts[0] '' $fontFam $wrapMaxPx $maxW $mutedCol $mainCol $prefixScale
+      Draw-MixedLineBaseline $g $yLine2 $totalW '' $parts[1] $suffix $fontFam $wrapMaxPx $maxW $mutedCol $mainCol $prefixScale
+    } else {
+      Draw-MixedLineBaseline $g $ySingle $totalW $prefix $main $suffix $fontFam $maxPx $maxW $mutedCol $mainCol $prefixScale
+    }
   }
 }
 
@@ -248,7 +306,7 @@ function Render-PlatformHeader($line, [string]$platNum, [string]$outFile, [int]$
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# 1c. [Line]_To_[Dest] (1x1)
+# 1c. [Line]_To_[Dest] (1x1) — Auto-wraps very long names into 2 crisp lines!
 function Render-ToTile($line, [string]$en, [string]$zh, [string]$hira, [string]$outFile, [int]$S) {
   $cv = New-Canvas 1 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -258,10 +316,10 @@ function Render-ToTile($line, [string]$en, [string]$zh, [string]$hira, [string]$
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
   $bAcc.Dispose()
 
-  Draw-MixedLineBaseline $g (43.5 * $S) $cv.W 'To' $en '' 'Noto Sans' (14 * $S) (118 * $S) $muted ([System.Drawing.Color]::White) 0.92
-  Draw-MixedLineBaseline $g (78.5 * $S) $cv.W '往' $zh '' 'Noto Sans TC' (24 * $S) (118 * $S) $muted ([System.Drawing.Color]::White) 0.88
+  Draw-MixedLineOrWrap $g (43.5 * $S) (28.0 * $S) (43.0 * $S) $cv.W 'To' $en '' 'Noto Sans' (14 * $S) (13.0 * $S) (10.5 * $S) (118 * $S) $muted ([System.Drawing.Color]::White) $false 0.92
+  Draw-MixedLineOrWrap $g (78.5 * $S) (67.0 * $S) (87.5 * $S) $cv.W '往' $zh '' 'Noto Sans TC' (24 * $S) (18.5 * $S) (15.5 * $S) (118 * $S) $muted ([System.Drawing.Color]::White) $true 0.88
   if ($hira) {
-    Draw-MixedLineBaseline $g (104.5 * $S) $cv.W '' $hira '行' 'Noto Sans JP' (14.5 * $S) (118 * $S) $muted ([System.Drawing.Color]::White) 0.92
+    Draw-MixedLineOrWrap $g (104.5 * $S) (104.0 * $S) (118.5 * $S) $cv.W '' $hira '行' 'Noto Sans JP' (14.5 * $S) (12.5 * $S) (10.5 * $S) (118 * $S) $muted ([System.Drawing.Color]::White) $true 0.92
   }
 
   $g.Dispose()
@@ -278,10 +336,10 @@ function Render-ViaTile($line, [string]$dir, [string]$en, [string]$zh, [string]$
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
 
   if ($en) {
-    Draw-MixedLineBaseline $g (27 * $S) $cv.W 'via' $en '' 'Noto Sans' (12.5 * $S) (116 * $S) $muted ([System.Drawing.Color]::White) 0.90
-    Draw-MixedLineBaseline $g (51 * $S) $cv.W '經' $zh '' 'Noto Sans TC' (19 * $S) (116 * $S) $muted ([System.Drawing.Color]::White) 0.85
+    Draw-MixedLineOrWrap $g (27 * $S) (19.5 * $S) (30.5 * $S) $cv.W 'via' $en '' 'Noto Sans' (12.5 * $S) (10.5 * $S) (9.2 * $S) (116 * $S) $muted ([System.Drawing.Color]::White) $false 0.90
+    Draw-MixedLineOrWrap $g (51 * $S) (45.5 * $S) (59.5 * $S) $cv.W '經' $zh '' 'Noto Sans TC' (19 * $S) (13.5 * $S) (12.5 * $S) (116 * $S) $muted ([System.Drawing.Color]::White) $true 0.85
     if ($hira) {
-      Draw-MixedLineBaseline $g (70 * $S) $cv.W '' $hira '経由' 'Noto Sans JP' (11.5 * $S) (116 * $S) $muted ([System.Drawing.Color]::White) 0.90
+      Draw-MixedLineOrWrap $g (70 * $S) (68.0 * $S) (77.0 * $S) $cv.W '' $hira '経由' 'Noto Sans JP' (11.5 * $S) (9.5 * $S) (8.5 * $S) (116 * $S) $muted ([System.Drawing.Color]::White) $true 0.90
     }
   }
 
@@ -341,7 +399,7 @@ function Render-NSLabelTile($line, [string]$outFile, [int]$S) {
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
-# 1f. [Line]_NS_[Next] (1x1)
+# 1f. [Line]_NS_[Next] (1x1) — Auto-wraps very long names into 2 crisp lines!
 function Render-NSStationTile($line, [string]$en, [string]$zh, [string]$hira, [string]$outFile, [int]$S) {
   $cv = New-Canvas 1 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -350,18 +408,10 @@ function Render-NSStationTile($line, [string]$en, [string]$zh, [string]$hira, [s
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
   $bAcc.Dispose()
 
-  $fEn = New-FitFont $g $en 'Noto Sans' (15.0 * $S) (118 * $S)
-  Draw-BaselineText $g $en $fEn ([System.Drawing.Brushes]::White) (64 * $S) (43.5 * $S) ([System.Drawing.StringAlignment]::Center)
-  $fEn.Dispose()
-
-  $fZh = New-FitFont $g $zh 'Noto Sans TC' (23.0 * $S) (118 * $S)
-  Draw-BaselineText $g $zh $fZh ([System.Drawing.Brushes]::White) (64 * $S) (78.5 * $S) ([System.Drawing.StringAlignment]::Center)
-  $fZh.Dispose()
-
+  Draw-MixedLineOrWrap $g (43.5 * $S) (28.0 * $S) (43.0 * $S) $cv.W '' $en '' 'Noto Sans' (15.0 * $S) (13.0 * $S) (10.5 * $S) (118 * $S) ([System.Drawing.Color]::White) ([System.Drawing.Color]::White) $false 1.0
+  Draw-MixedLineOrWrap $g (78.5 * $S) (67.0 * $S) (87.5 * $S) $cv.W '' $zh '' 'Noto Sans TC' (23.0 * $S) (18.5 * $S) (15.5 * $S) (118 * $S) ([System.Drawing.Color]::White) ([System.Drawing.Color]::White) $true 1.0
   if ($hira) {
-    $fHi = New-FitFont $g $hira 'Noto Sans JP' (15.5 * $S) (118 * $S)
-    Draw-BaselineText $g $hira $fHi ([System.Drawing.Brushes]::White) (64 * $S) (104.5 * $S) ([System.Drawing.StringAlignment]::Center)
-    $fHi.Dispose()
+    Draw-MixedLineOrWrap $g (104.5 * $S) (104.0 * $S) (118.5 * $S) $cv.W '' $hira '' 'Noto Sans JP' (15.5 * $S) (12.5 * $S) (10.5 * $S) (118 * $S) ([System.Drawing.Color]::White) ([System.Drawing.Color]::White) $true 1.0
   }
 
   $g.Dispose()
@@ -702,18 +752,33 @@ function Draw-Route3LangStation($g, [float]$cx, [float]$maxW, [string]$hi, [stri
   }
 
   $zhPx = if ($isCurrent) { 14.5 } else { 14.2 }
+  $enFit = New-FitFont $g $en 'Noto Sans' (7.8 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
+  $wrapEn = ($enFit.Size -lt (5.3 * $S) -and $en.Length -ge 12)
+  $enFit.Dispose()
+
   if ($hi) {
-    $fHi = New-FitFont $g $hi 'Noto Sans JP' (7.4 * $S) ($maxW * $S) ([System.Drawing.FontStyle]::Regular) (4.8 * $S)
-    Draw-BaselineText $g $hi $fHi $colH ($cx * $S) (20.0 * $S) ([System.Drawing.StringAlignment]::Center)
+    $yHi = if ($wrapEn) { 17.5 } else { 20.0 }
+    $fHi = New-FitFont $g $hi 'Noto Sans JP' (7.4 * $S) (($maxW - 1.5) * $S) ([System.Drawing.FontStyle]::Regular) (4.2 * $S)
+    Draw-BaselineText $g $hi $fHi $colH ($cx * $S) ($yHi * $S) ([System.Drawing.StringAlignment]::Center)
     $fHi.Dispose()
   }
-  $fZh = New-FitFont $g $zh 'Noto Sans TC' ($zhPx * $S) ($maxW * $S) ([System.Drawing.FontStyle]::Bold) (7.5 * $S)
-  Draw-BaselineText $g $zh $fZh $colZ ($cx * $S) (35.5 * $S) ([System.Drawing.StringAlignment]::Center)
+  $yZh = if ($wrapEn) { 31.8 } else { 35.5 }
+  $fZh = New-FitFont $g $zh 'Noto Sans TC' ($zhPx * $S) (($maxW - 1.5) * $S) ([System.Drawing.FontStyle]::Bold) (7.0 * $S)
+  Draw-BaselineText $g $zh $fZh $colZ ($cx * $S) ($yZh * $S) ([System.Drawing.StringAlignment]::Center)
   $fZh.Dispose()
 
-  $fEn = New-FitFont $g $en 'Noto Sans' (7.8 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
-  Draw-BaselineText $g $en $fEn $colE ($cx * $S) (45.8 * $S) ([System.Drawing.StringAlignment]::Center)
-  $fEn.Dispose()
+  if ($wrapEn) {
+    $ep = Split-TwoLines $en $false
+    $fE1 = New-FitFont $g $ep[0] 'Noto Sans' (6.4 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (4.0 * $S)
+    $fE2 = New-FitFont $g $ep[1] 'Noto Sans' (6.4 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (4.0 * $S)
+    Draw-BaselineText $g $ep[0] $fE1 $colE ($cx * $S) (40.5 * $S) ([System.Drawing.StringAlignment]::Center)
+    Draw-BaselineText $g $ep[1] $fE2 $colE ($cx * $S) (47.2 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fE1.Dispose(); $fE2.Dispose()
+  } else {
+    $fEn = New-FitFont $g $en 'Noto Sans' (7.8 * $S) (($maxW - 2.0) * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
+    Draw-BaselineText $g $en $fEn $colE ($cx * $S) (45.8 * $S) ([System.Drawing.StringAlignment]::Center)
+    $fEn.Dispose()
+  }
 
   if ($isCurrent) { $colH.Dispose(); $colE.Dispose() }
   $bMut.Dispose(); $bHi.Dispose()
@@ -766,31 +831,37 @@ function Draw-RouteConnCapsules($g, $connGroups, [float]$cx, [float]$colW, [floa
       if ($rw -gt $actualBadgeW) { $actualBadgeW = $rw }
     }
 
-    $textW = $pillW - $actualBadgeW - 7.0
-    $tx = $px + 3.0
+    # Dedicated left ⇄ icon column (vertically centered), ALL 3 languages cleanly left-aligned right beside it!
+    $iconColW = 8.5
+    $fSym = New-Object System.Drawing.Font('Noto Sans', (7.5 * $S), [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    Draw-BaselineText $g '⇄' $fSym $bSub (($px + 5.2) * $S) (($y + $pillH / 2.0 + 2.6) * $S) ([System.Drawing.StringAlignment]::Center)
+    $fSym.Dispose()
+
+    $tx = $px + $iconColW + 1.5
+    $textW = $pillW - $actualBadgeW - $iconColW - 6.0
     $csHi = Get-Hira $cs.en
 
-    # Full 3-language stack on left of capsule: Hiragana / ⇄ ZH / English!
+    # Full 3-language stack cleanly left-aligned at $tx: Hiragana / ZH / English!
     if ($pillH -ge 17.0) {
       if ($csHi) {
-        $fH = New-FitFont $g $csHi 'Noto Sans JP' (4.7 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Regular) (3.6 * $S)
+        $fH = New-FitFont $g $csHi 'Noto Sans JP' (4.7 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
         Draw-BaselineText $g $csHi $fH $bSub ($tx * $S) (($y + 5.6) * $S) ([System.Drawing.StringAlignment]::Near)
         $fH.Dispose()
       }
-      $fZ = New-FitFont $g "⇄$($cs.zh)" 'Noto Sans TC' (6.8 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Bold) (4.5 * $S)
-      Draw-BaselineText $g "⇄$($cs.zh)" $fZ ([System.Drawing.Brushes]::White) ($tx * $S) (($y + 12.6) * $S) ([System.Drawing.StringAlignment]::Near)
+      $fZ = New-FitFont $g $cs.zh 'Noto Sans TC' (6.8 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Bold) (4.4 * $S)
+      Draw-BaselineText $g $cs.zh $fZ ([System.Drawing.Brushes]::White) ($tx * $S) (($y + 12.6) * $S) ([System.Drawing.StringAlignment]::Near)
       $fZ.Dispose()
 
-      $fE = New-FitFont $g $cs.en 'Noto Sans' (4.8 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Regular) (3.6 * $S)
+      $fE = New-FitFont $g $cs.en 'Noto Sans' (4.8 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
       Draw-BaselineText $g $cs.en $fE $bSub ($tx * $S) (($y + 18.2) * $S) ([System.Drawing.StringAlignment]::Near)
       $fE.Dispose()
     } else {
       # Ultra-compact 3-lang fallback when 3 connecting stations stack
-      $fZ = New-FitFont $g "⇄$($cs.zh)" 'Noto Sans TC' (6.2 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Bold) (4.2 * $S)
-      Draw-BaselineText $g "⇄$($cs.zh)" $fZ ([System.Drawing.Brushes]::White) ($tx * $S) (($y + 7.5) * $S) ([System.Drawing.StringAlignment]::Near)
+      $fZ = New-FitFont $g $cs.zh 'Noto Sans TC' (6.2 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Bold) (4.0 * $S)
+      Draw-BaselineText $g $cs.zh $fZ ([System.Drawing.Brushes]::White) ($tx * $S) (($y + 7.5) * $S) ([System.Drawing.StringAlignment]::Near)
       $fZ.Dispose()
       $sub3 = if ($csHi) { "$csHi · $($cs.en)" } else { $cs.en }
-      $fS = New-FitFont $g $sub3 'Noto Sans JP' (4.3 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Regular) (3.4 * $S)
+      $fS = New-FitFont $g $sub3 'Noto Sans JP' (4.3 * $S) ($textW * $S) ([System.Drawing.FontStyle]::Regular) (3.2 * $S)
       Draw-BaselineText $g $sub3 $fS $bSub ($tx * $S) (($y + 13.5) * $S) ([System.Drawing.StringAlignment]::Near)
       $fS.Dispose()
     }
@@ -863,9 +934,9 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
   } else {
     $hasMore = ($remainAfter5 -gt 0)
     $xCur = if ($dir -eq 'R') { 40.0 } else { 472.0 }
-    # Compute upcoming station centers cleanly (5 stops -> 79px cols; fewer stops -> wider luxurious cols!)
+    # No +N remaining text under arrow -> even wider upcoming station columns!
     $startEdge = if ($dir -eq 'R') { 74.0 } else { 438.0 }
-    $endEdge   = if ($dir -eq 'R') { $(if ($hasMore) { 474.0 } else { 496.0 }) } else { $(if ($hasMore) { 38.0 } else { 16.0 }) }
+    $endEdge   = if ($dir -eq 'R') { $(if ($hasMore) { 485.0 } else { 496.0 }) } else { $(if ($hasMore) { 27.0 } else { 16.0 }) }
     $span = [Math]::Abs($endEdge - $startEdge)
     $colW = [Math]::Min(96.0, $span / $nUp)
     $step = $span / $nUp
@@ -949,18 +1020,7 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
         Draw-RouteConnCapsules $g $uXch.connGroups $ux $colW $capY $remCapH $S
       }
     }
-
-    # 5. Trilingual remaining count under directional arrow (+N / 站·駅 / stops)
-    if ($hasMore) {
-      $rx = if ($dir -eq 'R') { 491.0 } else { 21.0 }
-      $fR1 = New-FitFont $g "+$remainAfter5" 'Bahnschrift SemiCondensed' (12.5 * $S) (30 * $S)
-      $fR2 = New-FitFont $g '站·駅' 'Noto Sans JP' (7.4 * $S) (30 * $S)
-      $fR3 = New-FitFont $g 'stops' 'Noto Sans' (6.8 * $S) (30 * $S)
-      Draw-BaselineText $g "+$remainAfter5" $fR1 ([System.Drawing.Brushes]::White) ($rx * $S) (76.5 * $S) ([System.Drawing.StringAlignment]::Center)
-      Draw-BaselineText $g '站·駅' $fR2 $bMut ($rx * $S) (86.0 * $S) ([System.Drawing.StringAlignment]::Center)
-      Draw-BaselineText $g 'stops' $fR3 $bMut ($rx * $S) (94.0 * $S) ([System.Drawing.StringAlignment]::Center)
-      $fR1.Dispose(); $fR2.Dispose(); $fR3.Dispose()
-    }
+    # Note: intentionally no "+N stops" text under directional arrow (avoids needless upstream re-renders!)
   }
 
   $bMut.Dispose(); $bAcc.Dispose(); $g.Dispose()
@@ -1238,9 +1298,11 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
 
 function Get-LineFingerprint($ln, [int]$S) {
   $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append("v5-route4x1-scale$S|")
-  [void]$sb.Append(($ln | ConvertTo-Json -Depth 6 -Compress))
-  foreach ($st in @($ln.stops)) {
+  [void]$sb.Append("v6-branches-wrap-scale$S|")
+  [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
+  $allSts = @($ln.stops)
+  foreach ($br in @($ln.branches)) { $allSts += @($br.stops) }
+  foreach ($st in $allSts) {
     $en = [string]$st.name_en
     [void]$sb.Append("|H:$en=" + (Get-Hira $en))
     [void]$sb.Append("|P:$en=" + (Get-PillarBg $en))
@@ -1255,6 +1317,44 @@ function Get-LineFingerprint($ln, [int]$S) {
   $hash = ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') }) -join ''
   $sha.Dispose()
   return $hash
+}
+
+function Build-ManifestStopList($ln, $stopRows) {
+  $list = @()
+  foreach ($st in @($stopRows)) {
+    $en = [string]$st.name_en; $zh = [string]$st.name_zh; $hi = Get-Hira $en; $stSlug = Sanitize-FileName $en
+    $stConns = Get-ConnectingStations $en
+    $stXch   = Get-StationInterchangeData $ln $st.interchanges $stConns
+    $xchSummary = @($stXch.allForManifest | ForEach-Object {
+      [PSCustomObject]@{ co = $_.company; code = $_.line_code; badge = $_.badge; color = $_.colour_hex; name = $_.name; zh = $_.name_zh; viaConn = $_.connected }
+    })
+    $connSummary = @($stConns | ForEach-Object {
+      [PSCustomObject]@{ en = $_.name_en; zh = $_.name_zh; passage = [bool]$_.physical_passageway }
+    })
+    $list += [PSCustomObject]@{
+      seq = $st.sequence; en = $en; zh = $zh; hira = $hi; slug = $stSlug
+      xchCount = $xchSummary.Count; interchanges = $xchSummary; connecting = $connSummary
+    }
+  }
+  return $list
+}
+
+function Build-ManifestBranchList($ln) {
+  $out = @()
+  foreach ($br in @($ln.branches)) {
+    if (-not $br -or @($br.stops).Count -eq 0) { continue }
+    $bTag = 'Br' + (Sanitize-FileName ([string]$br.branch_code))
+    $out += [PSCustomObject]@{
+      code  = [string]$br.branch_code
+      tag   = $bTag
+      name  = [string]$br.branch_name
+      divEn = [string]$br.divergence_station_en
+      divZh = [string]$br.divergence_station_zh
+      dir   = [string]$br.divergence_direction
+      stops = (Build-ManifestStopList $ln $br.stops)
+    }
+  }
+  return $out
 }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
@@ -1295,26 +1395,11 @@ foreach ($ln in $targetLines) {
   $canSkip = $WriteHashesOnly -or ($ChangedOnly -and $prevHashes.ContainsKey($ln.line_code) -and ($prevHashes[$ln.line_code] -eq $fp) -and (Test-Path (Join-Path $ovDir "Blank_$lineFolder.png")))
   if ($canSkip) {
     $skippedLineCount++
-    $stopList = @()
-    foreach ($st in @($ln.stops)) {
-      $en = [string]$st.name_en; $zh = [string]$st.name_zh; $hi = Get-Hira $en; $stSlug = Sanitize-FileName $en
-      $stConns = Get-ConnectingStations $en
-      $stXch   = Get-StationInterchangeData $ln $st.interchanges $stConns
-      $xchSummary = @($stXch.allForManifest | ForEach-Object {
-        [PSCustomObject]@{ co = $_.company; code = $_.line_code; badge = $_.badge; color = $_.colour_hex; name = $_.name; zh = $_.name_zh; viaConn = $_.connected }
-      })
-      $connSummary = @($stConns | ForEach-Object {
-        [PSCustomObject]@{ en = $_.name_en; zh = $_.name_zh; passage = [bool]$_.physical_passageway }
-      })
-      $stopList += [PSCustomObject]@{
-        seq = $st.sequence; en = $en; zh = $zh; hira = $hi; slug = $stSlug
-        xchCount = $xchSummary.Count; interchanges = $xchSummary; connecting = $connSummary
-      }
-    }
     $manifestLines += [PSCustomObject]@{
       code = $ln.line_code; folder = $lineFolder; badge = (Get-BadgeText 'AR' $ln.line_code)
       name = $ln.name; name_zh = $ln.name_zh; color = $ln.colour_hex; status = $ln.status
-      platforms = $platNums; stops = $stopList
+      platforms = $platNums; stops = (Build-ManifestStopList $ln $ln.stops)
+      branches = (Build-ManifestBranchList $ln)
     }
     continue
   }
@@ -1450,6 +1535,97 @@ foreach ($ln in $targetLines) {
     }
   }
 
+  # Render ALL branch routes (e.g. A12 Branch B, A24 Branch A, and any future AR branches!)
+  foreach ($br in @($ln.branches)) {
+    $bStops = @($br.stops)
+    if ($bStops.Count -eq 0) { continue }
+    $bTag = 'Br' + (Sanitize-FileName ([string]$br.branch_code))
+    $bPrefix = "${lineFolder}_${bTag}"
+
+    if (-not $RouteOnly) {
+      $bFirst = $bStops[0]; $bLast = $bStops[$bStops.Count - 1]
+      Render-ToTile $ln ([string]$bLast.name_en)  ([string]$bLast.name_zh)  (Get-Hira ([string]$bLast.name_en))  (Join-Path $lvDir "${bPrefix}_To_Forward.png")  $Scale; $totalFiles++
+      Render-ToTile $ln ([string]$bFirst.name_en) ([string]$bFirst.name_zh) (Get-Hira ([string]$bFirst.name_en)) (Join-Path $lvDir "${bPrefix}_To_Backward.png") $Scale; $totalFiles++
+    }
+
+    $seenBrSt = @{}
+    for ($bi = 0; $bi -lt $bStops.Count; $bi++) {
+      $bst = $bStops[$bi]
+      $ben = [string]$bst.name_en; $bzh = [string]$bst.name_zh; $bhi = Get-Hira $ben
+      $bSlug = Sanitize-FileName $ben
+      $bConns = Get-ConnectingStations $ben
+      $bXch   = Get-StationInterchangeData $ln $bst.interchanges $bConns
+
+      # Render branch-only station's individual overhead & pillar tiles if not already on main line!
+      if (-not $seenStation.ContainsKey($bSlug)) {
+        $seenStation[$bSlug] = $true
+        if (-not $RouteOnly) {
+          Render-ToTile          $ln $ben $bzh $bhi (Join-Path $ovDir "${lineFolder}_To_${bSlug}.png") $Scale; $totalFiles++
+          Render-ViaTile         $ln 'L' $ben $bzh $bhi (Join-Path $ovDir "${lineFolder}_Via_L_${bSlug}.png") $Scale; $totalFiles++
+          Render-ViaTile         $ln 'R' $ben $bzh $bhi (Join-Path $ovDir "${lineFolder}_Via_R_${bSlug}.png") $Scale; $totalFiles++
+          Render-NSStationTile   $ln $ben $bzh $bhi (Join-Path $ovDir "${lineFolder}_NS_${bSlug}.png") $Scale; $totalFiles++
+          Render-InterchangeTile $ln $bXch (Join-Path $ovDir "${lineFolder}_Interchange_${bSlug}.png") $Scale; $totalFiles++
+          Render-StationPillar   $ln $ben $bzh $bhi (Get-PillarBg $ben) (Join-Path $piDir "${bSlug}_${lineFolder}.png") $Scale; $totalFiles++
+        }
+      }
+
+      if (-not $seenBrSt.ContainsKey($bSlug)) {
+        $seenBrSt[$bSlug] = $true
+        $bfCnt = $bStops.Count - 1 - $bi
+        $bfUp = @(); for ($k = 1; $k -le [Math]::Min(5, $bfCnt); $k++) { $bfUp += $bStops[$bi + $k] }
+        $bfRem = [Math]::Max(0, $bfCnt - 5)
+        Render-RouteStrip4x1 $ln $bst ($bi -gt 0) $bfUp $bfRem 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Forward_R.png") $Scale; $totalFiles++
+        Render-RouteStrip4x1 $ln $bst ($bi -gt 0) $bfUp $bfRem 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Forward_L.png") $Scale; $totalFiles++
+
+        $bbCnt = $bi
+        $bbUp = @(); for ($k = 1; $k -le [Math]::Min(5, $bbCnt); $k++) { $bbUp += $bStops[$bi - $k] }
+        $bbRem = [Math]::Max(0, $bbCnt - 5)
+        Render-RouteStrip4x1 $ln $bst ($bi -lt ($bStops.Count - 1)) $bbUp $bbRem 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Backward_R.png") $Scale; $totalFiles++
+        Render-RouteStrip4x1 $ln $bst ($bi -lt ($bStops.Count - 1)) $bbUp $bbRem 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Backward_L.png") $Scale; $totalFiles++
+
+        if (-not $RouteOnly) {
+          if ($bi + 1 -lt $bStops.Count) {
+            $bf = $bStops[$bi + 1]; $bfEn = [string]$bf.name_en; $bfZh = [string]$bf.name_zh; $bfHi = Get-Hira $bfEn
+            Render-NSStationTile   $ln $bfEn $bfZh $bfHi (Join-Path $lvDir "${bPrefix}_${bSlug}_NS_Forward.png") $Scale; $totalFiles++
+            Render-InterchangeTile $ln (Get-StationInterchangeData $ln $bf.interchanges (Get-ConnectingStations $bfEn)) (Join-Path $lvDir "${bPrefix}_${bSlug}_Interchange_Forward.png") $Scale; $totalFiles++
+            Render-TrackWallSign   $ln $ben $bzh $bhi $bfEn $bfZh $bfHi 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
+            Render-TrackWallSign   $ln $ben $bzh $bhi $bfEn $bfZh $bfHi 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
+          } else {
+            Render-TrackWallSign   $ln $ben $bzh $bhi '' '' '' 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
+            Render-TrackWallSign   $ln $ben $bzh $bhi '' '' '' 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
+          }
+          if ($bi - 1 -ge 0) {
+            $bb = $bStops[$bi - 1]; $bbEn = [string]$bb.name_en; $bbZh = [string]$bb.name_zh; $bbHi = Get-Hira $bbEn
+            Render-NSStationTile   $ln $bbEn $bbZh $bbHi (Join-Path $lvDir "${bPrefix}_${bSlug}_NS_Backward.png") $Scale; $totalFiles++
+            Render-InterchangeTile $ln (Get-StationInterchangeData $ln $bb.interchanges (Get-ConnectingStations $bbEn)) (Join-Path $lvDir "${bPrefix}_${bSlug}_Interchange_Backward.png") $Scale; $totalFiles++
+            Render-TrackWallSign   $ln $ben $bzh $bhi $bbEn $bbZh $bbHi 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
+            Render-TrackWallSign   $ln $ben $bzh $bhi $bbEn $bbZh $bbHi 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Backward_L.png") $Scale; $totalFiles++
+          } else {
+            Render-TrackWallSign   $ln $ben $bzh $bhi '' '' '' 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
+            Render-TrackWallSign   $ln $ben $bzh $bhi '' '' '' 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Backward_L.png") $Scale; $totalFiles++
+          }
+        }
+      }
+
+      if (-not $RouteOnly) {
+        $bAdj = @()
+        if ($bi + 1 -lt $bStops.Count) { $bAdj += $bStops[$bi + 1] }
+        if ($bi - 1 -ge 0)             { $bAdj += $bStops[$bi - 1] }
+        foreach ($nx in $bAdj) {
+          $nxEn = [string]$nx.name_en; $nxZh = [string]$nx.name_zh; $nxHi = Get-Hira $nxEn; $nxSlug = Sanitize-FileName $nxEn
+          $kR = "${lineFolder}_${bSlug}_to_${nxSlug}_R.png"; $kL = "${lineFolder}_${bSlug}_to_${nxSlug}_L.png"
+          if (-not $seenTrackWall.ContainsKey($kR)) { $seenTrackWall[$kR] = $true; Render-TrackWallSign $ln $ben $bzh $bhi $nxEn $nxZh $nxHi 'R' (Join-Path $twDir $kR) $Scale; $totalFiles++ }
+          if (-not $seenTrackWall.ContainsKey($kL)) { $seenTrackWall[$kL] = $true; Render-TrackWallSign $ln $ben $bzh $bhi $nxEn $nxZh $nxHi 'L' (Join-Path $twDir $kL) $Scale; $totalFiles++ }
+        }
+        if ($bi -eq 0 -or $bi -eq ($bStops.Count - 1)) {
+          $kTR = "${lineFolder}_${bSlug}_Terminus_R.png"; $kTL = "${lineFolder}_${bSlug}_Terminus_L.png"
+          if (-not $seenTrackWall.ContainsKey($kTR)) { $seenTrackWall[$kTR] = $true; Render-TrackWallSign $ln $ben $bzh $bhi '' '' '' 'R' (Join-Path $twDir $kTR) $Scale; $totalFiles++ }
+          if (-not $seenTrackWall.ContainsKey($kTL)) { $seenTrackWall[$kTL] = $true; Render-TrackWallSign $ln $ben $bzh $bhi '' '' '' 'L' (Join-Path $twDir $kTL) $Scale; $totalFiles++ }
+        }
+      }
+    }
+  }
+
   $manifestLines += [PSCustomObject]@{
     code = $ln.line_code
     folder = $lineFolder
@@ -1460,8 +1636,10 @@ foreach ($ln in $targetLines) {
     status = $ln.status
     platforms = $platNums
     stops = $stopList
+    branches = (Build-ManifestBranchList $ln)
   }
-  Write-Output ("Rendered [{0,-4}] {1,-26} ({2} stops)" -f $ln.line_code, $ln.name, $stops.Count)
+  $brNote = if (@($ln.branches).Count -gt 0) { " + $(@($ln.branches).Count) branch(es)" } else { "" }
+  Write-Output ("Rendered [{0,-4}] {1,-26} ({2} stops{3})" -f $ln.line_code, $ln.name, $stops.Count, $brNote)
 }
 
 $newHashes | ConvertTo-Json -Depth 3 | Set-Content $hashPath -Encoding UTF8

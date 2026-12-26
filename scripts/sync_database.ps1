@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Syncs Allied Railways (AR) lines, stations, and interchanges from the server's Supabase railway database
   into data/ar_network.json.
@@ -39,11 +39,12 @@ function Fetch-TableAll([string]$table) {
   return $all
 }
 
-Write-Host "Fetching companies, lines, stations, line_stations, station_connections..."
+Write-Host "Fetching companies, lines, stations, line_stations, branches, station_connections..."
 $companies = Fetch-TableAll 'companies'
 $lines     = Fetch-TableAll 'lines'
 $stations  = Fetch-TableAll 'stations'
 $allLS     = Fetch-TableAll 'line_stations'
+$branches  = Fetch-TableAll 'branches'
 $conns     = Fetch-TableAll 'station_connections'
 
 $stMap   = @{}; foreach ($st in $stations)  { $stMap[$st.id] = $st }
@@ -53,38 +54,100 @@ $compMap = @{}; foreach ($c  in $companies) { $compMap[$c.id] = $c }
 $arComp  = $companies | Where-Object { $_.short_code -eq 'AR' } | Select-Object -First 1
 if (-not $arComp) { Write-Error "Could not find AR company in database." }
 
+function Convert-StopRow($r, $ln) {
+  $st = $stMap[$r.station_id]
+  $xch = @($allLS | Where-Object { $_.station_id -eq $r.station_id -and $_.line_id -ne $ln.id } | ForEach-Object {
+    $ol = $lineMap[$_.line_id]
+    $oc = $compMap[$ol.company_id]
+    [PSCustomObject]@{
+      company    = $oc.short_code
+      line_code  = $ol.line_code
+      name       = $ol.name
+      name_zh    = $ol.name_zh
+      colour_hex = $ol.colour_hex
+    }
+  })
+  return [PSCustomObject]@{
+    sequence        = $r.sequence
+    local_code      = $r.local_code
+    local_name      = $r.local_name
+    station_id      = $r.station_id
+    code            = $st.code
+    name_en         = $st.name_en
+    name_zh         = $st.name_zh
+    station_status  = $r.station_status
+    platform_number = $r.platform_number
+    level           = $r.level
+    branch_id       = $r.branch_id
+    interchanges    = $xch
+  }
+}
+
 $arLines = $lines | Where-Object { $_.company_id -eq $arComp.id } | Sort-Object line_code
 $out = @()
 foreach ($ln in $arLines) {
-  $rows = @($allLS | Where-Object { $_.line_id -eq $ln.id } | Sort-Object sequence)
+  $lineRows = @($allLS | Where-Object { $_.line_id -eq $ln.id })
+  # MAIN line stops ONLY (branch_id is null/empty) — prevents branch stops interleaving into main line!
+  $mainRows = @($lineRows | Where-Object { [string]::IsNullOrWhiteSpace($_.branch_id) } | Sort-Object sequence)
   $stops = @()
-  foreach ($r in $rows) {
-    $st = $stMap[$r.station_id]
-    $xch = @($allLS | Where-Object { $_.station_id -eq $r.station_id -and $_.line_id -ne $ln.id } | ForEach-Object {
-      $ol = $lineMap[$_.line_id]
-      $oc = $compMap[$ol.company_id]
-      [PSCustomObject]@{
-        company    = $oc.short_code
-        line_code  = $ol.line_code
-        name       = $ol.name
-        name_zh    = $ol.name_zh
-        colour_hex = $ol.colour_hex
+  foreach ($r in $mainRows) { $stops += (Convert-StopRow $r $ln) }
+
+  # Build clean operational branch routes from branches table!
+  $lineBranches = @($branches | Where-Object { $_.line_id -eq $ln.id } | Sort-Object branch_code)
+  $outBranches = @()
+  foreach ($br in $lineBranches) {
+    $brRows = @($lineRows | Where-Object { $_.branch_id -eq $br.id } | Sort-Object sequence)
+    if ($brRows.Count -eq 0) { continue }
+
+    $divId = [string]$br.divergence_station_id
+    $divSt = if ($divId -and $stMap.ContainsKey($divId)) { $stMap[$divId] } else { $null }
+    $divIdx = -1
+    for ($mi = 0; $mi -lt $stops.Count; $mi++) {
+      if ([string]$stops[$mi].station_id -eq $divId) { $divIdx = $mi; break }
+    }
+
+    # Branch-only stops (deduplicate divergence station if repeated as seq 1 of branch!)
+    $brOnly = @()
+    foreach ($brRow in $brRows) {
+      if ($divId -and [string]$brRow.station_id -eq $divId) { continue }
+      $brOnly += (Convert-StopRow $brRow $ln)
+    }
+
+    # Build complete ordered operational route (full_stops) for this branch!
+    $fullStops = @()
+    $effDir = [string]$br.divergence_direction
+    if ($divIdx -ge 0 -and $stops.Count -gt 0) {
+      if (-not $effDir) {
+        # Attach to the longer trunk side automatically when direction is unspecified
+        $effDir = if ($divIdx -ge ($stops.Count - 1 - $divIdx)) { 'UP' } else { 'DOWN' }
       }
-    })
-    $stops += [PSCustomObject]@{
-      sequence        = $r.sequence
-      local_code      = $r.local_code
-      local_name      = $r.local_name
-      station_id      = $r.station_id
-      code            = $st.code
-      name_en         = $st.name_en
-      name_zh         = $st.name_zh
-      station_status  = $r.station_status
-      platform_number = $r.platform_number
-      level           = $r.level
-      interchanges    = $xch
+      if ($effDir -eq 'UP') {
+        $fullStops += @($stops[0..$divIdx])
+        $fullStops += $brOnly
+      } else {
+        $revBr = @($brOnly); [array]::Reverse($revBr)
+        $fullStops += $revBr
+        $fullStops += @($stops[$divIdx..($stops.Count - 1)])
+      }
+    } else {
+      $fullStops = @($brRows | ForEach-Object { Convert-StopRow $_ $ln })
+    }
+
+    $outBranches += [PSCustomObject]@{
+      branch_id             = $br.id
+      branch_code           = $br.branch_code
+      branch_name           = $br.branch_name
+      divergence_station_id = $divId
+      divergence_station_en = if ($divSt) { $divSt.name_en } else { '' }
+      divergence_station_zh = if ($divSt) { $divSt.name_zh } else { '' }
+      divergence_direction  = $effDir
+      status                = $br.status
+      colour_hex            = $br.colour_hex
+      branch_stops          = $brOnly
+      stops                 = $fullStops
     }
   }
+
   $out += [PSCustomObject]@{
     line_code        = $ln.line_code
     name             = $ln.name
@@ -93,11 +156,12 @@ foreach ($ln in $arLines) {
     status           = $ln.status
     passenger_facing = $ln.passenger_facing
     stops            = $stops
+    branches         = $outBranches
   }
 }
 
-$out | ConvertTo-Json -Depth 6 | Set-Content -Path $OutFile -Encoding UTF8
-Write-Host "Synced $($out.Count) Allied Railways lines to $OutFile"
+$out | ConvertTo-Json -Depth 7 | Set-Content -Path $OutFile -Encoding UTF8
+Write-Host "Synced $($out.Count) Allied Railways lines (with branches) to $OutFile"
 
 # Also sync bidirectional connecting_stations.json from station_connections table
 $connOutFile = Join-Path (Split-Path $OutFile -Parent) 'connecting_stations.json'
