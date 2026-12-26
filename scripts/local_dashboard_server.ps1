@@ -1,4 +1,4 @@
-param(
+﻿param(
   [int]$Port = 8727,
   [string]$ProjectDir = (Split-Path $PSScriptRoot -Parent),
   [switch]$NoBrowser

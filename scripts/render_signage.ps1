@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$DataDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'data'),
   [string]$OutDir  = (Join-Path (Split-Path $PSScriptRoot -Parent) 'signs'),
   [string[]]$Lines = @(),
