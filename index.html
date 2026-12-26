@@ -1448,11 +1448,21 @@
     async function init() {
       loadSettings();
       const [mRes, hRes, sRes] = await Promise.all([
-        fetch('./data/manifest.json'),
-        fetch('./data/hiragana.json').catch(() => null),
-        fetch('./data/station_styles.json').catch(() => null)
+        fetch('./data/manifest.json', { cache: 'no-store' }),
+        fetch('./data/hiragana.json', { cache: 'no-store' }).catch(() => null),
+        fetch('./data/station_styles.json', { cache: 'no-store' }).catch(() => null)
       ]);
       manifest = await mRes.json();
+      const asArr = v => Array.isArray(v) ? v : (v ? [v] : []);
+      manifest.lines = asArr(manifest.lines).map(l => ({
+        ...l,
+        platforms: asArr(l.platforms),
+        stops: asArr(l.stops).map(s => ({ ...s, interchanges: asArr(s.interchanges), connecting: asArr(s.connecting) })),
+        branches: asArr(l.branches).map(b => ({
+          ...b,
+          stops: asArr(b.stops).map(s => ({ ...s, interchanges: asArr(s.interchanges), connecting: asArr(s.connecting) }))
+        }))
+      }));
       if (hRes && hRes.ok) hiraData = await hRes.json();
       if (sRes && sRes.ok) styleData = await sRes.json();
 

@@ -1692,8 +1692,8 @@ function Get-LineFingerprint($ln, [int]$S) {
 }
 
 function Build-ManifestStopList($ln, $stopRows) {
-  $list = @()
-  foreach ($st in @($stopRows)) {
+  $list = New-Object System.Collections.Generic.List[object]
+  foreach ($st in @($stopRows | Where-Object { $_ -ne $null })) {
     $en = [string]$st.name_en; $zh = [string]$st.name_zh; $hi = Get-Hira $en; $stSlug = Sanitize-FileName $en
     $stConns = Get-ConnectingStations $en
     $stXch   = Get-StationInterchangeData $ln $st.interchanges $stConns
@@ -1703,30 +1703,31 @@ function Build-ManifestStopList($ln, $stopRows) {
     $connSummary = @($stConns | ForEach-Object {
       [PSCustomObject]@{ en = $_.name_en; zh = $_.name_zh; passage = [bool]$_.physical_passageway }
     })
-    $list += [PSCustomObject]@{
+    $list.Add([PSCustomObject]@{
       seq = $st.sequence; en = $en; zh = $zh; hira = $hi; slug = $stSlug
       xchCount = $xchSummary.Count; interchanges = $xchSummary; connecting = $connSummary
-    }
+    })
   }
-  return $list
+  return ,($list.ToArray())
 }
 
 function Build-ManifestBranchList($ln) {
-  $out = @()
-  foreach ($br in @($ln.branches)) {
-    if (-not $br -or @($br.stops).Count -eq 0) { continue }
+  $out = New-Object System.Collections.Generic.List[object]
+  foreach ($br in @($ln.branches | Where-Object { $_ -ne $null })) {
+    if (@($br.stops).Count -eq 0) { continue }
     $bTag = 'Br' + (Sanitize-FileName ([string]$br.branch_code))
-    $out += [PSCustomObject]@{
+    $bStopsArr = Build-ManifestStopList $ln $br.stops
+    $out.Add([PSCustomObject]@{
       code  = [string]$br.branch_code
       tag   = $bTag
       name  = [string]$br.branch_name
       divEn = [string]$br.divergence_station_en
       divZh = [string]$br.divergence_station_zh
       dir   = [string]$br.divergence_direction
-      stops = (Build-ManifestStopList $ln $br.stops)
-    }
+      stops = @($bStopsArr)
+    })
   }
-  return $out
+  return ,($out.ToArray())
 }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
@@ -1767,11 +1768,12 @@ foreach ($ln in $targetLines) {
   $canSkip = $WriteHashesOnly -or ($ChangedOnly -and $prevHashes.ContainsKey($ln.line_code) -and ($prevHashes[$ln.line_code] -eq $fp) -and (Test-Path (Join-Path $ovDir "Blank_$lineFolder.png")))
   if ($canSkip) {
     $skippedLineCount++
+    $sArr = Build-ManifestStopList $ln $ln.stops
+    $bArr = Build-ManifestBranchList $ln
     $manifestLines += [PSCustomObject]@{
       code = $ln.line_code; folder = $lineFolder; badge = (Get-BadgeText 'AR' $ln.line_code)
       name = $ln.name; name_zh = $ln.name_zh; color = $ln.colour_hex; status = $ln.status
-      platforms = $platNums; stops = (Build-ManifestStopList $ln $ln.stops)
-      branches = (Build-ManifestBranchList $ln)
+      platforms = @($platNums); stops = @($sArr); branches = @($bArr)
     }
     continue
   }
@@ -2081,6 +2083,7 @@ foreach ($ln in $targetLines) {
     }
   }
 
+  $bArr2 = Build-ManifestBranchList $ln
   $manifestLines += [PSCustomObject]@{
     code = $ln.line_code
     folder = $lineFolder
@@ -2089,9 +2092,9 @@ foreach ($ln in $targetLines) {
     name_zh = $ln.name_zh
     color = $ln.colour_hex
     status = $ln.status
-    platforms = $platNums
-    stops = $stopList
-    branches = (Build-ManifestBranchList $ln)
+    platforms = @($platNums)
+    stops = @($stopList)
+    branches = @($bArr2)
   }
   $brNote = if (@($ln.branches).Count -gt 0) { " + $(@($ln.branches).Count) branch(es)" } else { "" }
   Write-Output ("Rendered [{0,-4}] {1,-26} ({2} stops{3})" -f $ln.line_code, $ln.name, $stops.Count, $brNote)
