@@ -493,22 +493,33 @@ function Render-DualThroughToTile($line, $mainDest, $thDest, [string]$outFile, [
     Draw-CenteredTextRuns $g $innerW $innerW (51.5 * $S) @((New-TextRun $mainDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (9.2 * $S) (5.8 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   }
 
-  # Lower deck: Through-service terminus (gray "To", Hiragana directly under Chinese, full non-abbreviated green note!)
-  Draw-ThroughBadgeToEn $g $innerCx $innerW (73.5 * $S) (69.5 * $S) (12.2 * $S) $thDest.toBadge $thCol $thDest.en (11.4 * $S) $S
-  Draw-CenteredTextRuns $g $innerW $innerW (90.5 * $S) @((New-TextRun '往' $true 0.85), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (16.2 * $S) (9.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  # Lower deck: Through-service terminus (cleanly matches upper deck: gray "To", Hiragana directly under Chinese!)
+  Draw-CenteredTextRuns $g $innerW $innerW (72.5 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $thDest.en $false 1.0)) 'Noto Sans' (11.4 * $S) (6.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (89.5 * $S) @((New-TextRun '往' $true 0.85), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (16.2 * $S) (9.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   if ($thDest.hira) {
-    Draw-CenteredTextRuns $g $innerW $innerW (102.0 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (9.0 * $S) (5.8 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+    Draw-CenteredTextRuns $g $innerW $innerW (101.0 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (9.0 * $S) (5.8 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   }
 
-  # Soft tinted highlight matching through line color (lightened for crisp readability on #545454!)
+  # Footer: [經原灣半島直通 / via Archebay Peninsula] + (16) circle badge vertically centered between ZH & EN lines!
   $noteCol = [System.Drawing.Color]::FromArgb(255, [int]([Math]::Min(255, $thCol.R * 0.55 + 125)), [int]([Math]::Min(255, $thCol.G * 0.55 + 135)), [int]([Math]::Min(255, $thCol.B * 0.55 + 125)))
   $bNote = New-Object System.Drawing.SolidBrush $noteCol
-  $zhNote = "經$($thDest.atZh)直通$($thDest.toLineZh)"
-  $enNote = "via $($thDest.atEn) (Line $($thDest.toBadge))"
-  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (7.8 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.4 * $S)
-  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (6.8 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.0 * $S)
-  Draw-BaselineText $g $zhNote $fN1 $bNote $innerCx (113.0 * $S) ([System.Drawing.StringAlignment]::Center)
-  Draw-BaselineText $g $enNote $fN2 $bNote $innerCx (122.0 * $S) ([System.Drawing.StringAlignment]::Center)
+  $zhNote = "經$($thDest.atZh)直通"
+  $enNote = "via $($thDest.atEn)"
+  $bdF = 16.5 * $S
+  $gapF = 3.5 * $S
+  $maxTxtW = $innerW - $bdF - $gapF
+  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (8.8 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.6 * $S)
+  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (7.6 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.2 * $S)
+  $sfM = [System.Drawing.StringFormat]::GenericTypographic
+  $wN1 = $g.MeasureString($zhNote, $fN1, 999, $sfM).Width
+  $wN2 = $g.MeasureString($enNote, $fN2, 999, $sfM).Width
+  $txtBlockW = [Math]::Max($wN1, $wN2)
+  $totFootW = $txtBlockW + $gapF + $bdF
+  $fx0 = $innerCx - $totFootW / 2.0
+  $txtRightX = $fx0 + $txtBlockW
+  Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (113.0 * $S) ([System.Drawing.StringAlignment]::Far)
+  Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (122.2 * $S) ([System.Drawing.StringAlignment]::Far)
+  Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (114.2 * $S) $bdF $thDest.toBadge $thCol
   $fN1.Dispose(); $fN2.Dispose(); $bNote.Dispose()
 
   $g.Dispose()
@@ -532,20 +543,31 @@ function Render-SingleThroughToTile($line, $thDest, [string]$outFile, [int]$S) {
   $bTh.Dispose()
 
   $innerW = 109.0 * $S; $innerOff = 12.0 * $S; $innerCx = $innerOff + $innerW / 2.0
-  Draw-ThroughBadgeToEn $g $innerCx $innerW (37.0 * $S) (32.0 * $S) (15.0 * $S) $thDest.toBadge $thCol $thDest.en (14.0 * $S) $S
-  Draw-CenteredTextRuns $g $innerW $innerW (67.0 * $S) @((New-TextRun '往' $true 0.86), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (23.0 * $S) (10.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (36.5 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $thDest.en $false 1.0)) 'Noto Sans' (14.5 * $S) (7.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (66.5 * $S) @((New-TextRun '往' $true 0.86), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (23.5 * $S) (10.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   if ($thDest.hira) {
-    Draw-CenteredTextRuns $g $innerW $innerW (86.5 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (13.0 * $S) (6.5 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+    Draw-CenteredTextRuns $g $innerW $innerW (86.0 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (13.0 * $S) (6.5 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   }
 
   $noteCol = [System.Drawing.Color]::FromArgb(255, [int]([Math]::Min(255, $thCol.R * 0.55 + 125)), [int]([Math]::Min(255, $thCol.G * 0.55 + 135)), [int]([Math]::Min(255, $thCol.B * 0.55 + 125)))
   $bNote = New-Object System.Drawing.SolidBrush $noteCol
-  $zhNote = "經$($thDest.atZh)直通$($thDest.toLineZh)"
-  $enNote = "via $($thDest.atEn) (Line $($thDest.toBadge))"
-  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (8.8 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.8 * $S)
-  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (7.6 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.2 * $S)
-  Draw-BaselineText $g $zhNote $fN1 $bNote $innerCx (105.0 * $S) ([System.Drawing.StringAlignment]::Center)
-  Draw-BaselineText $g $enNote $fN2 $bNote $innerCx (116.5 * $S) ([System.Drawing.StringAlignment]::Center)
+  $zhNote = "經$($thDest.atZh)直通"
+  $enNote = "via $($thDest.atEn)"
+  $bdF = 18.5 * $S
+  $gapF = 4.0 * $S
+  $maxTxtW = $innerW - $bdF - $gapF
+  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (10.0 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (5.0 * $S)
+  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (8.6 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.4 * $S)
+  $sfM = [System.Drawing.StringFormat]::GenericTypographic
+  $wN1 = $g.MeasureString($zhNote, $fN1, 999, $sfM).Width
+  $wN2 = $g.MeasureString($enNote, $fN2, 999, $sfM).Width
+  $txtBlockW = [Math]::Max($wN1, $wN2)
+  $totFootW = $txtBlockW + $gapF + $bdF
+  $fx0 = $innerCx - $totFootW / 2.0
+  $txtRightX = $fx0 + $txtBlockW
+  Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (106.5 * $S) ([System.Drawing.StringAlignment]::Far)
+  Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (117.5 * $S) ([System.Drawing.StringAlignment]::Far)
+  Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (108.5 * $S) $bdF $thDest.toBadge $thCol
   $fN1.Dispose(); $fN2.Dispose(); $bNote.Dispose()
 
   $g.Dispose()
@@ -2136,7 +2158,7 @@ function Get-LineFingerprint($ln, [int]$S) {
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
   if ($lnTh.Count -gt 0) { [void]$sb.Append("|TH:" + ($lnTh | ConvertTo-Json -Depth 4 -Compress)) }
   if (@($ln.branches | Where-Object { $_ -ne $null -and @($_.stops).Count -gt 0 }).Count -gt 0) {
-    [void]$sb.Append("|BR-DUAL-TO-S3B-v2")
+    [void]$sb.Append("|BR-DUAL-TO-S3B-v3")
   }
   if ($circularByCode.ContainsKey($ln.line_code)) {
     [void]$sb.Append("|CIRC-C1:" + ($circularByCode[$ln.line_code] | ConvertTo-Json -Depth 3 -Compress))
