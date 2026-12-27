@@ -1,10 +1,10 @@
 ﻿{
-    "generatedAt":  "2026-12-27T00:12:16.6918333+08:00",
+    "generatedAt":  "2026-12-27T18:39:55.5755284+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
     "lineCount":  49,
-    "totalPngs":  14770,
+    "totalPngs":  14834,
     "lines":  [
                   {
                       "code":  "A1",
@@ -14,6 +14,8 @@
                       "name_zh":  "丹鳳線",
                       "color":  "#FF0000",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -1567,6 +1569,8 @@
                       "name_zh":  "伴月線",
                       "color":  "#495B24",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -2255,6 +2259,8 @@
                       "name_zh":  "城場線",
                       "color":  "#157788",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -2443,6 +2449,8 @@
                       "name_zh":  "山源線",
                       "color":  "#603C20",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -3356,6 +3364,8 @@
                       "name_zh":  "安翠線",
                       "color":  "#3EEB58",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -3870,6 +3880,8 @@
                       "name_zh":  "逸景線",
                       "color":  "#8AC83C",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -4005,6 +4017,8 @@
                       "name_zh":  "繪天線",
                       "color":  "#138F27",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -5103,6 +5117,8 @@
                       "name_zh":  "顯松線",
                       "color":  "#587F59",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -6167,6 +6183,8 @@
                       "name_zh":  "青楓線",
                       "color":  "#8FDFAA",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -6817,6 +6835,8 @@
                       "name_zh":  "啟航線",
                       "color":  "#23C9FD",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -7112,6 +7132,8 @@
                       "name_zh":  "翔空線",
                       "color":  "#6BC1F1",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -7555,6 +7577,8 @@
                       "name_zh":  "紫薇線",
                       "color":  "#A9309F",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -8423,6 +8447,8 @@
                       "name_zh":  "凌霄線",
                       "color":  "#007BE2",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -8873,6 +8899,8 @@
                       "name_zh":  "雲穹線",
                       "color":  "#1749D8",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -9066,6 +9094,8 @@
                       "name_zh":  "安逢線",
                       "color":  "#690C3A",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -9467,6 +9497,8 @@
                       "name_zh":  "順化線",
                       "color":  "#794C55",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -10061,6 +10093,8 @@
                       "name_zh":  "榆浦線",
                       "color":  "#CFA6BF",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -10700,6 +10734,8 @@
                       "name_zh":  "南緣線",
                       "color":  "#E318AD",
                       "status":  "UNDER_CONSTRUCTION",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -10979,6 +11015,8 @@
                       "name_zh":  "白神線",
                       "color":  "#F55CFF",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11012,6 +11050,8 @@
                       "name_zh":  "湖西線",
                       "color":  "#BEEE06",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11045,6 +11085,8 @@
                       "name_zh":  "湖東線",
                       "color":  "#E7D38D",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11078,6 +11120,8 @@
                       "name_zh":  "月島線",
                       "color":  "#D6ABF3",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11302,6 +11346,8 @@
                       "name_zh":  "錦雲線",
                       "color":  "#F1AF15",
                       "status":  "PLANNED",
+                      "circular":  true,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -12289,6 +12335,8 @@
                       "name_zh":  "天鵝線",
                       "color":  "#A84C6A",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -12855,6 +12903,8 @@
                       "name_zh":  "陽島線",
                       "color":  "#FF4000",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -12967,6 +13017,8 @@
                       "name_zh":  "織彩線",
                       "color":  "#B7B7B7",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -13000,6 +13052,8 @@
                       "name_zh":  "夢旅線",
                       "color":  "#6A6FB5",
                       "status":  "OPEN",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -13090,6 +13144,8 @@
                       "name_zh":  "觀日線",
                       "color":  "#E06101",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -13592,6 +13648,8 @@
                       "name_zh":  "長波線",
                       "color":  "#2489C7",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -14372,6 +14430,8 @@
                       "name_zh":  "紅梅線",
                       "color":  "#E06666",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -14475,6 +14535,8 @@
                       "name_zh":  "橙橘線",
                       "color":  "#F6B26B",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -14639,6 +14701,8 @@
                       "name_zh":  "翠瓊線",
                       "color":  "#5EA918",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -15186,6 +15250,8 @@
                       "name_zh":  "游龍線",
                       "color":  "#2D2F8F",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -15718,6 +15784,8 @@
                       "name_zh":  "啟輝線",
                       "color":  "#64209C",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -16315,6 +16383,8 @@
                       "name_zh":  "韋帕線",
                       "color":  "#D5658F",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -16904,6 +16974,8 @@
                       "name_zh":  "特快 · 壹",
                       "color":  "#2F6555",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -17304,6 +17376,8 @@
                       "name_zh":  "特快 · 貳",
                       "color":  "#46878F",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -17802,6 +17876,8 @@
                       "name_zh":  "特快 · 叁",
                       "color":  "#94E344",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -18819,6 +18895,8 @@
                       "name_zh":  "特快 · 肆",
                       "color":  "#E2F3E4",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19664,6 +19742,8 @@
                       "name_zh":  "特快 · 伍",
                       "color":  "#FFF633",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19697,6 +19777,8 @@
                       "name_zh":  "特快 · 陸",
                       "color":  "#FFFA80",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19730,6 +19812,8 @@
                       "name_zh":  "特快 · 柒",
                       "color":  "#FFFCB3",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19763,6 +19847,8 @@
                       "name_zh":  "特快 · 捌",
                       "color":  "#FFFEE6",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19796,6 +19882,8 @@
                       "name_zh":  "京白東北線",
                       "color":  "#00B2E5",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19958,6 +20046,8 @@
                       "name_zh":  "南海道線",
                       "color":  "#F68B1E",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20122,6 +20212,8 @@
                       "name_zh":  "特急 · 壹",
                       "color":  "#AFE1F8",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20155,6 +20247,8 @@
                       "name_zh":  "特急 · 貳",
                       "color":  "#79CDF3",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20188,6 +20282,8 @@
                       "name_zh":  "特急 · 叁",
                       "color":  "#44B9EE",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20221,6 +20317,8 @@
                       "name_zh":  "特急 · 肆",
                       "color":  "#0EA5E9",
                       "status":  "PLANNED",
+                      "circular":  false,
+                      "forwardDirection":  "clockwise",
                       "platforms":  [
                                         "1",
                                         "2",

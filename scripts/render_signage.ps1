@@ -398,6 +398,103 @@ function Render-ViaTile($line, [string]$dir, [string]$en, [string]$zh, [string]$
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
+# 1d-circ. [Line]_[CW|ACW]_[L|R](_[Via]) (2x1) — Design C1 Combined Circular Direction + Via + 7 Chevrons
+function Render-CircularDirVia2x1($line, [bool]$isClockwise, [string]$dir, [string]$viaEn, [string]$viaZh, [string]$viaHi, [string]$cwHex, [string]$acwHex, [string]$outFile, [int]$S) {
+  $cv = New-Canvas 2 1 $S; $g = $cv.G
+  $acc = Parse-HexColor $line.colour_hex
+  $g.Clear((Parse-HexColor '#545454'))
+  $bAcc = New-Object System.Drawing.SolidBrush $acc
+  $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
+
+  $dirCol = if ($isClockwise) { Parse-HexColor $cwHex } else { Parse-HexColor $acwHex }
+  $muted  = Parse-HexColor '#C8CFD8'
+  $wht    = [System.Drawing.Color]::White
+
+  $enDir = if ($isClockwise) { 'Clockwise' } else { 'Anticlockwise' }
+  $zhDir = if ($isClockwise) { '順時針' } else { '逆時針' }
+  $jpDir = if ($isClockwise) { '時計回り' } else { '反時計回り' }
+
+  $drawCircRow = {
+    param([float]$yBase, [string]$dTxt, [string]$pTxt, [string]$stTxt, [string]$sTxt, [string]$fam, [float]$maxPx, [float]$maxW)
+    $px = $maxPx
+    $sfM = [System.Drawing.StringFormat]::GenericTypographic
+    while ($px -gt 6) {
+      $fD = New-Object System.Drawing.Font($fam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+      $fM = New-Object System.Drawing.Font($fam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+      $fP = New-Object System.Drawing.Font($fam, ($px * 0.88), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+      $wD = $g.MeasureString($dTxt, $fD, 9999, $sfM).Width
+      $wP = if ($pTxt) { $g.MeasureString($pTxt, $fP, 9999, $sfM).Width } else { 0 }
+      $wS = if ($stTxt) { $g.MeasureString($stTxt, $fM, 9999, $sfM).Width } else { 0 }
+      $wE = if ($sTxt) { $g.MeasureString($sTxt, $fP, 9999, $sfM).Width } else { 0 }
+      $g1 = if ($pTxt -or $stTxt) { $px * 0.34 } else { 0 }
+      $g2 = if ($pTxt -and $stTxt) { $px * 0.22 } else { 0 }
+      $g3 = if ($stTxt -and $sTxt) { $px * 0.20 } else { 0 }
+      $tot = $wD + $g1 + $wP + $g2 + $wS + $g3 + $wE
+      if ($tot -le $maxW) {
+        $x = ($cv.W - $tot) / 2.0
+        $bD = New-Object System.Drawing.SolidBrush $dirCol
+        $bP = New-Object System.Drawing.SolidBrush $muted
+        $bW = New-Object System.Drawing.SolidBrush $wht
+        Draw-BaselineText $g $dTxt $fD $bD $x $yBase ([System.Drawing.StringAlignment]::Near); $x += $wD + $g1
+        if ($pTxt)  { Draw-BaselineText $g $pTxt  $fP $bP $x $yBase ([System.Drawing.StringAlignment]::Near); $x += $wP + $g2 }
+        if ($stTxt) { Draw-BaselineText $g $stTxt $fM $bW $x $yBase ([System.Drawing.StringAlignment]::Near); $x += $wS + $g3 }
+        if ($sTxt)  { Draw-BaselineText $g $sTxt  $fP $bP $x $yBase ([System.Drawing.StringAlignment]::Near) }
+        $bD.Dispose(); $bP.Dispose(); $bW.Dispose(); $fD.Dispose(); $fM.Dispose(); $fP.Dispose()
+        return
+      }
+      $fD.Dispose(); $fM.Dispose(); $fP.Dispose()
+      $px -= 1.0
+    }
+  }
+
+  if ($viaEn) {
+    & $drawCircRow (27.5 * $S) $enDir 'via' $viaEn ''     'Noto Sans'    (14.5 * $S) (242 * $S)
+    & $drawCircRow (54.0 * $S) $zhDir '經'  $viaZh ''     'Noto Sans TC' (23.0 * $S) (242 * $S)
+    if ($viaHi) {
+      & $drawCircRow (73.5 * $S) $jpDir ''  $viaHi '経由' 'Noto Sans JP' (14.5 * $S) (242 * $S)
+    } else {
+      & $drawCircRow (73.5 * $S) $jpDir ''  ''     ''     'Noto Sans JP' (14.5 * $S) (242 * $S)
+    }
+  } else {
+    & $drawCircRow (27.5 * $S) $enDir '' '' '' 'Noto Sans'    (16.0 * $S) (242 * $S)
+    & $drawCircRow (54.0 * $S) $zhDir '' '' '' 'Noto Sans TC' (24.5 * $S) (242 * $S)
+    & $drawCircRow (73.5 * $S) $jpDir '' '' '' 'Noto Sans JP' (15.0 * $S) (242 * $S)
+  }
+
+  $yTop = 83.5 * $S; $yMid = 100.5 * $S; $yBot = 117.5 * $S
+  $thick = 16.5 * $S; $depth = 16.5 * $S
+  $nChev = 7; $step = 30.5 * $S
+  $totalChevW = ($nChev - 1) * $step + $thick + $depth
+  $startX = ($cv.W - $totalChevW) / 2.0
+  for ($i = 0; $i -lt $nChev; $i++) {
+    $x0 = $startX + $i * $step
+    if ($dir -eq 'R') {
+      $pts = @(
+        (New-Object System.Drawing.PointF $x0, $yTop),
+        (New-Object System.Drawing.PointF ($x0 + $thick), $yTop),
+        (New-Object System.Drawing.PointF ($x0 + $thick + $depth), $yMid),
+        (New-Object System.Drawing.PointF ($x0 + $thick), $yBot),
+        (New-Object System.Drawing.PointF $x0, $yBot),
+        (New-Object System.Drawing.PointF ($x0 + $depth), $yMid)
+      )
+    } else {
+      $xR = $x0 + $thick + $depth
+      $pts = @(
+        (New-Object System.Drawing.PointF $xR, $yTop),
+        (New-Object System.Drawing.PointF ($xR - $thick), $yTop),
+        (New-Object System.Drawing.PointF $x0, $yMid),
+        (New-Object System.Drawing.PointF ($xR - $thick), $yBot),
+        (New-Object System.Drawing.PointF $xR, $yBot),
+        (New-Object System.Drawing.PointF ($xR - $depth), $yMid)
+      )
+    }
+    $g.FillPolygon($bAcc, $pts)
+  }
+
+  $bAcc.Dispose(); $g.Dispose()
+  $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
+}
+
 # 1e. [Line]_NS (1x1)
 function Render-NSLabelTile($line, [string]$outFile, [int]$S) {
   $cv = New-Canvas 1 1 $S; $g = $cv.G
@@ -1625,6 +1722,16 @@ if (Test-Path $thPath) {
     $throughRules = @($parsedTh)
   }
 }
+$circPath = Join-Path $DataDir 'circular_lines.json'
+$circularByCode = @{}
+if (Test-Path $circPath) {
+  $circRawTxt = Get-Content $circPath -Raw -Encoding UTF8
+  if (-not [string]::IsNullOrWhiteSpace($circRawTxt)) {
+    foreach ($cr in @($circRawTxt | ConvertFrom-Json)) {
+      if ($cr -and $cr.line_code) { $circularByCode[[string]$cr.line_code] = $cr }
+    }
+  }
+}
 $lineByCode = @{}
 foreach ($lnObj in $network) { $lineByCode[$lnObj.line_code] = $lnObj }
 
@@ -1819,6 +1926,9 @@ function Get-LineFingerprint($ln, [int]$S) {
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
   if ($lnTh.Count -gt 0) { [void]$sb.Append("|TH:" + ($lnTh | ConvertTo-Json -Depth 4 -Compress)) }
+  if ($circularByCode.ContainsKey($ln.line_code)) {
+    [void]$sb.Append("|CIRC-C1:" + ($circularByCode[$ln.line_code] | ConvertTo-Json -Depth 3 -Compress))
+  }
   $allSts = @($ln.stops)
   foreach ($br in @($ln.branches)) { $allSts += @($br.stops) }
   foreach ($st in $allSts) {
@@ -1912,6 +2022,12 @@ foreach ($ln in $targetLines) {
     }
   }
 
+  $circInfo = if ($circularByCode.ContainsKey($ln.line_code)) { $circularByCode[$ln.line_code] } else { $null }
+  $isCirc   = ($circInfo -ne $null -and @($ln.stops).Count -ge 2)
+  $cwHex    = if ($circInfo -and $circInfo.clockwise_color)     { [string]$circInfo.clockwise_color }     else { '#6AD957' }
+  $acwHex   = if ($circInfo -and $circInfo.anticlockwise_color) { [string]$circInfo.anticlockwise_color } else { '#FF4A47' }
+  $fwdDirName = if ($circInfo -and $circInfo.forward_direction) { [string]$circInfo.forward_direction }   else { 'clockwise' }
+
   $canSkip = $WriteHashesOnly -or ($ChangedOnly -and $prevHashes.ContainsKey($ln.line_code) -and ($prevHashes[$ln.line_code] -eq $fp) -and (Test-Path (Join-Path $ovDir "Blank_$lineFolder.png")))
   if ($canSkip) {
     $skippedLineCount++
@@ -1920,6 +2036,7 @@ foreach ($ln in $targetLines) {
     $manifestLines += [PSCustomObject]@{
       code = $ln.line_code; folder = $lineFolder; badge = (Get-BadgeText 'AR' $ln.line_code)
       name = $ln.name; name_zh = $ln.name_zh; color = $ln.colour_hex; status = $ln.status
+      circular = [bool]($circInfo -ne $null); forwardDirection = $fwdDirName
       platforms = @($platNums); stops = @($sArr); branches = @($bArr)
     }
     continue
@@ -1933,6 +2050,13 @@ foreach ($ln in $targetLines) {
     Render-NSLabelTile $ln (Join-Path $ovDir "${lineFolder}_NS.png")  $Scale; $totalFiles++
     Render-ViaTile     $ln 'L' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_L.png") $Scale; $totalFiles++
     Render-ViaTile     $ln 'R' '' '' '' (Join-Path $ovDir "${lineFolder}_Via_R.png") $Scale; $totalFiles++
+
+    if ($isCirc) {
+      Render-CircularDirVia2x1 $ln $true  'R' '' '' '' $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_CW_R.png")  $Scale; $totalFiles++
+      Render-CircularDirVia2x1 $ln $true  'L' '' '' '' $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_CW_L.png")  $Scale; $totalFiles++
+      Render-CircularDirVia2x1 $ln $false 'R' '' '' '' $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_ACW_R.png") $Scale; $totalFiles++
+      Render-CircularDirVia2x1 $ln $false 'L' '' '' '' $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_ACW_L.png") $Scale; $totalFiles++
+    }
 
     foreach ($pn in $platNums) {
       Render-PlatformHeader $ln $pn (Join-Path $ovDir "${lineFolder}_P${pn}.png") $Scale; $totalFiles++
@@ -1963,104 +2087,122 @@ foreach ($ln in $targetLines) {
     if (-not $seenStation.ContainsKey($stSlug)) {
       $seenStation[$stSlug] = $true
 
-      # New 4x1 Variant 1A / Design F2 Y-Fork Route Strips (Forward & Backward, Right & Left) in live/!
-      # Helper: check if this station is AT or 1-4 stops BEFORE a branch divergence heading in this direction (ALL visible forks!)
-      $fwdForkBr = $null; $fwdDivIdx = -1
-      foreach ($candBr in @($ln.branches)) {
-        if ([string]$candBr.divergence_direction -eq 'UP' -and @($candBr.branch_stops).Count -gt 0) {
-          for ($di = $idx; $di -le [Math]::Min($stops.Count - 1, $idx + 4); $di++) {
-            if ([string]$stops[$di].name_en -eq [string]$candBr.divergence_station_en) { $fwdForkBr = $candBr; $fwdDivIdx = $di; break }
-          }
-        }
-        if ($fwdForkBr) { break }
-      }
-      if ($fwdForkBr) {
-        $trSts = @($stops[$idx..$fwdDivIdx])
-        $dist = $fwdDivIdx - $idx
-        $maxProng = [Math]::Min(3, [Math]::Max(1, 5 - $dist))
-        $mRem = $stops.Count - 1 - $fwdDivIdx
-        $mProng = @(); for ($k = 1; $k -le [Math]::Min($maxProng, $mRem); $k++) { $mProng += $stops[$fwdDivIdx + $k] }
-        $mMore = ($mRem -gt $maxProng)
-        $bOnly = @($fwdForkBr.branch_stops)
-        $bProng = @(); for ($k = 0; $k -lt [Math]::Min($maxProng, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
-        $bMore = ($bOnly.Count -gt $maxProng)
-        $thInfo = $null
-        if ($bProng.Count -gt 0) {
-          $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
-          $extraSlots = $maxProng - $bProng.Count
-          $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$fwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
-          if ($thCheck -and $thCheck.stops.Count -gt 0) {
-            $thInfo = $thCheck
-            if ($extraSlots -gt 0) {
-              $bProng += @($thCheck.stops | Select-Object -First $extraSlots)
+      if ($isCirc) {
+        # Circular Line: seamless modulo-N loop wrap-around in BOTH directions (never hits a fake terminus!)
+        $nCirc = $stops.Count
+        $take = [Math]::Min(5, $nCirc - 1)
+        $fwdUp = @(); for ($k = 1; $k -le $take; $k++) { $fwdUp += $stops[($idx + $k) % $nCirc] }
+        $bwdUp = @(); for ($k = 1; $k -le $take; $k++) { $bwdUp += $stops[($idx - $k + $nCirc) % $nCirc] }
+        Render-RouteStrip4x1 $ln $st $true $fwdUp 1 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png")  $Scale; $totalFiles++
+        Render-RouteStrip4x1 $ln $st $true $fwdUp 1 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png")  $Scale; $totalFiles++
+        Render-RouteStrip4x1 $ln $st $true $bwdUp 1 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale; $totalFiles++
+        Render-RouteStrip4x1 $ln $st $true $bwdUp 1 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale; $totalFiles++
+      } else {
+        # New 4x1 Variant 1A / Design F2 Y-Fork Route Strips (Forward & Backward, Right & Left) in live/!
+        # Helper: check if this station is AT or 1-4 stops BEFORE a branch divergence heading in this direction (ALL visible forks!)
+        $fwdForkBr = $null; $fwdDivIdx = -1
+        foreach ($candBr in @($ln.branches)) {
+          if ([string]$candBr.divergence_direction -eq 'UP' -and @($candBr.branch_stops).Count -gt 0) {
+            for ($di = $idx; $di -le [Math]::Min($stops.Count - 1, $idx + 4); $di++) {
+              if ([string]$stops[$di].name_en -eq [string]$candBr.divergence_station_en) { $fwdForkBr = $candBr; $fwdDivIdx = $di; break }
             }
-            $bMore = $true # Through-service continues onward along target line!
           }
+          if ($fwdForkBr) { break }
         }
-        Render-RouteFork4x1 $ln $trSts ($idx -gt 0) $mProng $mMore $bProng $bMore $thInfo 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale; $totalFiles++
-        Render-RouteFork4x1 $ln $trSts ($idx -gt 0) $mProng $mMore $bProng $bMore $thInfo 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale; $totalFiles++
-      } else {
-        $fwdCount = $stops.Count - 1 - $idx
-        $fwdUp = @()
-        for ($k = 1; $k -le [Math]::Min(5, $fwdCount); $k++) { $fwdUp += $stops[$idx + $k] }
-        $fwdRem = [Math]::Max(0, $fwdCount - 5)
-        Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale; $totalFiles++
-        Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale; $totalFiles++
-      }
+        if ($fwdForkBr) {
+          $trSts = @($stops[$idx..$fwdDivIdx])
+          $dist = $fwdDivIdx - $idx
+          $maxProng = [Math]::Min(3, [Math]::Max(1, 5 - $dist))
+          $mRem = $stops.Count - 1 - $fwdDivIdx
+          $mProng = @(); for ($k = 1; $k -le [Math]::Min($maxProng, $mRem); $k++) { $mProng += $stops[$fwdDivIdx + $k] }
+          $mMore = ($mRem -gt $maxProng)
+          $bOnly = @($fwdForkBr.branch_stops)
+          $bProng = @(); for ($k = 0; $k -lt [Math]::Min($maxProng, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
+          $bMore = ($bOnly.Count -gt $maxProng)
+          $thInfo = $null
+          if ($bProng.Count -gt 0) {
+            $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
+            $extraSlots = $maxProng - $bProng.Count
+            $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$fwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
+            if ($thCheck -and $thCheck.stops.Count -gt 0) {
+              $thInfo = $thCheck
+              if ($extraSlots -gt 0) {
+                $bProng += @($thCheck.stops | Select-Object -First $extraSlots)
+              }
+              $bMore = $true # Through-service continues onward along target line!
+            }
+          }
+          Render-RouteFork4x1 $ln $trSts ($idx -gt 0) $mProng $mMore $bProng $bMore $thInfo 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale; $totalFiles++
+          Render-RouteFork4x1 $ln $trSts ($idx -gt 0) $mProng $mMore $bProng $bMore $thInfo 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale; $totalFiles++
+        } else {
+          $fwdCount = $stops.Count - 1 - $idx
+          $fwdUp = @()
+          for ($k = 1; $k -le [Math]::Min(5, $fwdCount); $k++) { $fwdUp += $stops[$idx + $k] }
+          $fwdRem = [Math]::Max(0, $fwdCount - 5)
+          Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale; $totalFiles++
+          Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale; $totalFiles++
+        }
 
-      $bwdForkBr = $null; $bwdDivIdx = -1
-      foreach ($candBr in @($ln.branches)) {
-        if ([string]$candBr.divergence_direction -eq 'DOWN' -and @($candBr.branch_stops).Count -gt 0) {
-          for ($di = $idx; $di -ge [Math]::Max(0, $idx - 4); $di--) {
-            if ([string]$stops[$di].name_en -eq [string]$candBr.divergence_station_en) { $bwdForkBr = $candBr; $bwdDivIdx = $di; break }
+        $bwdForkBr = $null; $bwdDivIdx = -1
+        foreach ($candBr in @($ln.branches)) {
+          if ([string]$candBr.divergence_direction -eq 'DOWN' -and @($candBr.branch_stops).Count -gt 0) {
+            for ($di = $idx; $di -ge [Math]::Max(0, $idx - 4); $di--) {
+              if ([string]$stops[$di].name_en -eq [string]$candBr.divergence_station_en) { $bwdForkBr = $candBr; $bwdDivIdx = $di; break }
+            }
           }
+          if ($bwdForkBr) { break }
         }
-        if ($bwdForkBr) { break }
-      }
-      if ($bwdForkBr) {
-        $trSts = @(); for ($ti = $idx; $ti -ge $bwdDivIdx; $ti--) { $trSts += $stops[$ti] }
-        $dist = $idx - $bwdDivIdx
-        $maxProng = [Math]::Min(3, [Math]::Max(1, 5 - $dist))
-        $mRem = $bwdDivIdx
-        $mProng = @(); for ($k = 1; $k -le [Math]::Min($maxProng, $mRem); $k++) { $mProng += $stops[$bwdDivIdx - $k] }
-        $mMore = ($mRem -gt $maxProng)
-        $bOnly = @($bwdForkBr.branch_stops)
-        $bProng = @(); for ($k = 0; $k -lt [Math]::Min($maxProng, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
-        $bMore = ($bOnly.Count -gt $maxProng)
-        $thInfo = $null
-        if ($bProng.Count -gt 0) {
-          $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
-          $extraSlots = $maxProng - $bProng.Count
-          $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$bwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
-          if ($thCheck -and $thCheck.stops.Count -gt 0) {
-            $thInfo = $thCheck
-            if ($extraSlots -gt 0) { $bProng += @($thCheck.stops | Select-Object -First $extraSlots) }
-            $bMore = $true
+        if ($bwdForkBr) {
+          $trSts = @(); for ($ti = $idx; $ti -ge $bwdDivIdx; $ti--) { $trSts += $stops[$ti] }
+          $dist = $idx - $bwdDivIdx
+          $maxProng = [Math]::Min(3, [Math]::Max(1, 5 - $dist))
+          $mRem = $bwdDivIdx
+          $mProng = @(); for ($k = 1; $k -le [Math]::Min($maxProng, $mRem); $k++) { $mProng += $stops[$bwdDivIdx - $k] }
+          $mMore = ($mRem -gt $maxProng)
+          $bOnly = @($bwdForkBr.branch_stops)
+          $bProng = @(); for ($k = 0; $k -lt [Math]::Min($maxProng, $bOnly.Count); $k++) { $bProng += $bOnly[$k] }
+          $bMore = ($bOnly.Count -gt $maxProng)
+          $thInfo = $null
+          if ($bProng.Count -gt 0) {
+            $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
+            $extraSlots = $maxProng - $bProng.Count
+            $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$bwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
+            if ($thCheck -and $thCheck.stops.Count -gt 0) {
+              $thInfo = $thCheck
+              if ($extraSlots -gt 0) { $bProng += @($thCheck.stops | Select-Object -First $extraSlots) }
+              $bMore = $true
+            }
           }
+          Render-RouteFork4x1 $ln $trSts ($idx -lt ($stops.Count - 1)) $mProng $mMore $bProng $bMore $thInfo 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale; $totalFiles++
+          Render-RouteFork4x1 $ln $trSts ($idx -lt ($stops.Count - 1)) $mProng $mMore $bProng $bMore $thInfo 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale; $totalFiles++
+        } else {
+          $bwdCount = $idx
+          $bwdUp = @()
+          for ($k = 1; $k -le [Math]::Min(5, $bwdCount); $k++) { $bwdUp += $stops[$idx - $k] }
+          $bwdRem = [Math]::Max(0, $bwdCount - 5)
+          Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale; $totalFiles++
+          Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale; $totalFiles++
         }
-        Render-RouteFork4x1 $ln $trSts ($idx -lt ($stops.Count - 1)) $mProng $mMore $bProng $bMore $thInfo 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale; $totalFiles++
-        Render-RouteFork4x1 $ln $trSts ($idx -lt ($stops.Count - 1)) $mProng $mMore $bProng $bMore $thInfo 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale; $totalFiles++
-      } else {
-        $bwdCount = $idx
-        $bwdUp = @()
-        for ($k = 1; $k -le [Math]::Min(5, $bwdCount); $k++) { $bwdUp += $stops[$idx - $k] }
-        $bwdRem = [Math]::Max(0, $bwdCount - 5)
-        Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale; $totalFiles++
-        Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale; $totalFiles++
       }
 
       if (-not $RouteOnly) {
         Render-ToTile          $ln $en $zh $hi (Join-Path $ovDir "${lineFolder}_To_${stSlug}.png") $Scale; $totalFiles++
         Render-ViaTile         $ln 'L' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_L_${stSlug}.png") $Scale; $totalFiles++
         Render-ViaTile         $ln 'R' $en $zh $hi (Join-Path $ovDir "${lineFolder}_Via_R_${stSlug}.png") $Scale; $totalFiles++
+        if ($isCirc) {
+          Render-CircularDirVia2x1 $ln $true  'R' $en $zh $hi $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_CW_R_${stSlug}.png")  $Scale; $totalFiles++
+          Render-CircularDirVia2x1 $ln $true  'L' $en $zh $hi $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_CW_L_${stSlug}.png")  $Scale; $totalFiles++
+          Render-CircularDirVia2x1 $ln $false 'R' $en $zh $hi $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_ACW_R_${stSlug}.png") $Scale; $totalFiles++
+          Render-CircularDirVia2x1 $ln $false 'L' $en $zh $hi $cwHex $acwHex (Join-Path $ovDir "${lineFolder}_ACW_L_${stSlug}.png") $Scale; $totalFiles++
+        }
         Render-NSStationTile   $ln $en $zh $hi (Join-Path $ovDir "${lineFolder}_NS_${stSlug}.png") $Scale; $totalFiles++
         Render-InterchangeTile $ln $stXch (Join-Path $ovDir "${lineFolder}_Interchange_${stSlug}.png") $Scale; $totalFiles++
 
         $bgHex = Get-PillarBg $en
         Render-StationPillar $ln $en $zh $hi $bgHex (Join-Path $piDir "${stSlug}_${lineFolder}.png") $Scale; $totalFiles++
 
-        if ($idx + 1 -lt $stops.Count) {
-          $fwd = $stops[$idx + 1]
+        if ($isCirc -or ($idx + 1 -lt $stops.Count)) {
+          $fwd = if ($isCirc) { $stops[($idx + 1) % $stops.Count] } else { $stops[$idx + 1] }
           $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
           $fConns = Get-ConnectingStations $fEn
           Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++
@@ -2071,8 +2213,8 @@ foreach ($ln in $targetLines) {
           Render-TrackWallSign   $ln $en $zh $hi '' '' '' 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
           Render-TrackWallSign   $ln $en $zh $hi '' '' '' 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
         }
-        if ($idx - 1 -ge 0) {
-          $bwd = $stops[$idx - 1]
+        if ($isCirc -or ($idx - 1 -ge 0)) {
+          $bwd = if ($isCirc) { $stops[($idx - 1 + $stops.Count) % $stops.Count] } else { $stops[$idx - 1] }
           $bEn = [string]$bwd.name_en; $bZh = [string]$bwd.name_zh; $bHi = Get-Hira $bEn
           $bConns = Get-ConnectingStations $bEn
           Render-NSStationTile   $ln $bEn $bZh $bHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Backward.png") $Scale; $totalFiles++
@@ -2088,8 +2230,13 @@ foreach ($ln in $targetLines) {
 
     if (-not $RouteOnly) {
       $adjNexts = @()
-      if ($idx + 1 -lt $stops.Count) { $adjNexts += $stops[$idx + 1] }
-      if ($idx - 1 -ge 0)            { $adjNexts += $stops[$idx - 1] }
+      if ($isCirc) {
+        $adjNexts += $stops[($idx + 1) % $stops.Count]
+        $adjNexts += $stops[($idx - 1 + $stops.Count) % $stops.Count]
+      } else {
+        if ($idx + 1 -lt $stops.Count) { $adjNexts += $stops[$idx + 1] }
+        if ($idx - 1 -ge 0)            { $adjNexts += $stops[$idx - 1] }
+      }
       foreach ($nx in $adjNexts) {
         $nxEn = [string]$nx.name_en
         $nxZh = [string]$nx.name_zh
@@ -2100,7 +2247,7 @@ foreach ($ln in $targetLines) {
         if (-not $seenTrackWall.ContainsKey($kR)) { $seenTrackWall[$kR] = $true; Render-TrackWallSign $ln $en $zh $hi $nxEn $nxZh $nxHi 'R' (Join-Path $twDir $kR) $Scale; $totalFiles++ }
         if (-not $seenTrackWall.ContainsKey($kL)) { $seenTrackWall[$kL] = $true; Render-TrackWallSign $ln $en $zh $hi $nxEn $nxZh $nxHi 'L' (Join-Path $twDir $kL) $Scale; $totalFiles++ }
       }
-      if ($idx -eq 0 -or $idx -eq ($stops.Count - 1)) {
+      if (-not $isCirc -and ($idx -eq 0 -or $idx -eq ($stops.Count - 1))) {
         $kTR = "${lineFolder}_${stSlug}_Terminus_R.png"
         $kTL = "${lineFolder}_${stSlug}_Terminus_L.png"
         if (-not $seenTrackWall.ContainsKey($kTR)) { $seenTrackWall[$kTR] = $true; Render-TrackWallSign $ln $en $zh $hi '' '' '' 'R' (Join-Path $twDir $kTR) $Scale; $totalFiles++ }
@@ -2239,6 +2386,8 @@ foreach ($ln in $targetLines) {
     name_zh = $ln.name_zh
     color = $ln.colour_hex
     status = $ln.status
+    circular = [bool]($circInfo -ne $null)
+    forwardDirection = $fwdDirName
     platforms = @($platNums)
     stops = @($stopList)
     branches = @($bArr2)

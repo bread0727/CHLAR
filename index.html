@@ -972,8 +972,8 @@
       const l = currentLine();
       const prevBr = $('branchSel').value;
       const prevPl = $('platSel').value;
-
-      $('linePill').innerHTML = `<span class="dot" style="background:${l.color}"></span><strong>${l.code}</strong> ${l.name_zh} · ${l.name}`;
+      const circBadge = l.circular ? ' <span class="badge" style="background:#1c3d22;color:#6AD957;border:1px solid #2ea043;margin-left:6px;">↻ 環狀線 Circular</span>' : '';
+      $('linePill').innerHTML = `<span class="dot" style="background:${l.color}"></span><strong>${l.code}</strong> ${l.name_zh} · ${l.name}${circBadge}`;
       $('platSel').innerHTML = l.platforms.map(p => `<option value="${p}">${t('platPrefix')}${p}${t('platSuffix')}</option>`).join('');
       if (preserveSelection && prevPl && l.platforms.includes(prevPl)) $('platSel').value = prevPl;
 
@@ -1016,8 +1016,15 @@
       if (preserveSelection && prevVi !== '' && +prevVi < stops.length) $('viaSel').value = prevVi;
 
       const last = stops[stops.length - 1], first = stops[0];
-      $('travelDirSel').options[0].textContent = `${t('fwdLabel')} ${last.zh} (${last.en})`;
-      $('travelDirSel').options[1].textContent = `${t('bwdLabel')} ${first.zh} (${first.en})`;
+      const l = currentLine();
+      if (l.circular && !currentBranch()) {
+        const fwdIsCw = (l.forwardDirection || 'clockwise') === 'clockwise';
+        $('travelDirSel').options[0].textContent = fwdIsCw ? '↻ 順時針 Clockwise (綠)' : '↺ 逆時針 Anticlockwise (紅)';
+        $('travelDirSel').options[1].textContent = fwdIsCw ? '↺ 逆時針 Anticlockwise (紅)' : '↻ 順時針 Clockwise (綠)';
+      } else {
+        $('travelDirSel').options[0].textContent = `${t('fwdLabel')} ${last.zh} (${last.en})`;
+        $('travelDirSel').options[1].textContent = `${t('bwdLabel')} ${first.zh} (${first.en})`;
+      }
 
       renderBuilder();
     }
@@ -1090,7 +1097,10 @@
       if (stops.length > 0) {
         const curIdx = parseInt($('stationSel').value || '0', 10);
         const cur = stops[curIdx];
-        const nextIdx = tDir === 'Forward' ? curIdx + 1 : curIdx - 1;
+        const isCirc = !!l.circular && !br && stops.length >= 2;
+        const nextIdx = isCirc
+          ? (tDir === 'Forward' ? (curIdx + 1) % stops.length : (curIdx - 1 + stops.length) % stops.length)
+          : (tDir === 'Forward' ? curIdx + 1 : curIdx - 1);
         const next = (nextIdx >= 0 && nextIdx < stops.length) ? stops[nextIdx] : null;
         const autoDest = tDir === 'Forward' ? stops[stops.length - 1] : stops[0];
         const fixedDest = stops[parseInt($('destSel').value || '0', 10)];
@@ -1098,20 +1108,36 @@
         const via = viaVal !== '' ? stops[parseInt(viaVal, 10)] : null;
         const brTagTxt = br ? ` [支線${br.code}]` : '';
 
-        const toRel = isLive ? `${lf}/live/${lp}_To_${tDir}.png` : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
-        tiles.push({
-          label: isLive ? `${l.code}${brTagTxt} 往 ${autoDest.zh} (${autoDest.en})` : `${l.code} 往 ${fixedDest.zh} (${fixedDest.en})`,
-          size: '1×1',
-          mode: isLive ? 'Auto' : 'Fixed',
-          rel: toRel
-        });
+        if (isCirc) {
+          const fwdIsCw = (l.forwardDirection || 'clockwise') === 'clockwise';
+          const isCw = (tDir === 'Forward') ? fwdIsCw : !fwdIsCw;
+          const cwTag = isCw ? 'CW' : 'ACW';
+          const cwLbl = isCw ? '順時針 Clockwise' : '逆時針 Anticlockwise';
+          const circRel = via
+            ? `${lf}/overhead/${lf}_${cwTag}_${aDir}_${via.slug}.png`
+            : `${lf}/overhead/${lf}_${cwTag}_${aDir}.png`;
+          tiles.push({
+            label: via ? `${l.code} ${cwLbl} 經 ${via.zh} (${aDir})` : `${l.code} ${cwLbl} (${aDir})`,
+            size: '2×1',
+            mode: 'Static',
+            rel: circRel
+          });
+        } else {
+          const toRel = isLive ? `${lf}/live/${lp}_To_${tDir}.png` : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
+          tiles.push({
+            label: isLive ? `${l.code}${brTagTxt} 往 ${autoDest.zh} (${autoDest.en})` : `${l.code} 往 ${fixedDest.zh} (${fixedDest.en})`,
+            size: '1×1',
+            mode: isLive ? 'Auto' : 'Fixed',
+            rel: toRel
+          });
 
-        tiles.push({
-          label: via ? `經 ${via.zh} (${aDir})` : `箭咀 (${aDir})`,
-          size: '1×1',
-          mode: 'Static',
-          rel: via ? `${lf}/overhead/${lf}_Via_${aDir}_${via.slug}.png` : `${lf}/overhead/${lf}_Via_${aDir}.png`
-        });
+          tiles.push({
+            label: via ? `經 ${via.zh} (${aDir})` : `箭咀 (${aDir})`,
+            size: '1×1',
+            mode: 'Static',
+            rel: via ? `${lf}/overhead/${lf}_Via_${aDir}_${via.slug}.png` : `${lf}/overhead/${lf}_Via_${aDir}.png`
+          });
+        }
 
         if (overheadLayout === 'route4x1') {
           const routeRel = `${lf}/live/${lp}_${cur.slug}_Route_${tDir}_${aDir}.png`;
