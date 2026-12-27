@@ -347,6 +347,211 @@ function Render-ToTile($line, [string]$en, [string]$zh, [string]$hira, [string]$
   $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
 }
 
+# Helper for multi-run centered text on 1x1 To tiles
+function New-TextRun([string]$t, [bool]$m = $false, [float]$sc = 1.0, $col = $null) {
+  return [PSCustomObject]@{ t = $t; m = $m; sc = $sc; col = $col }
+}
+
+function Draw-CenteredTextRuns($g, [float]$areaW, [float]$maxW, [float]$yBase, [object[]]$runs, [string]$fam, [float]$maxPx, [float]$minPx, [System.Drawing.Color]$mutedCol, [System.Drawing.Color]$whtCol, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular, [float]$xOffset = 0.0) {
+  $sfM = [System.Drawing.StringFormat]::GenericTypographic
+  $px = $maxPx
+  while ($px -ge $minPx) {
+    $tot = 0.0; $ws = @(); $fs = @()
+    for ($i = 0; $i -lt $runs.Count; $i++) {
+      $r = $runs[$i]
+      $f = New-Object System.Drawing.Font($fam, [float]([Math]::Max(3.0, $px * $r.sc)), $style, [System.Drawing.GraphicsUnit]::Pixel)
+      $w = $g.MeasureString($r.t, $f, 9999, $sfM).Width
+      $fs += $f; $ws += $w; $tot += $w
+      if ($i -gt 0) { $tot += $px * 0.16 }
+    }
+    if ($tot -le $maxW -or $px -le ($minPx + 0.75)) {
+      $x = $xOffset + ($areaW - $tot) / 2.0
+      for ($i = 0; $i -lt $runs.Count; $i++) {
+        if ($i -gt 0) { $x += $px * 0.16 }
+        $c = if ($runs[$i].col -ne $null) { $runs[$i].col } elseif ($runs[$i].m) { $mutedCol } else { $whtCol }
+        $br = New-Object System.Drawing.SolidBrush $c
+        Draw-BaselineText $g $runs[$i].t $fs[$i] $br $x $yBase ([System.Drawing.StringAlignment]::Near)
+        $br.Dispose()
+        $x += $ws[$i]
+        $fs[$i].Dispose()
+      }
+      return
+    }
+    foreach ($f in $fs) { $f.Dispose() }
+    $px -= 0.75
+  }
+}
+
+# 1c-dual. Dual/Multi-Terminus 1x1 To Tile — Style A (Centered, for branched lines like A12!)
+function Render-DualToTile($line, $dests, [string]$outFile, [int]$S) {
+  $cv = New-Canvas 1 1 $S; $g = $cv.G
+  $acc = Parse-HexColor $line.colour_hex
+  $muted = Parse-HexColor '#B8B8B8'
+  $wht = [System.Drawing.Color]::White
+  $g.Clear((Parse-HexColor '#545454'))
+  $bAcc = New-Object System.Drawing.SolidBrush $acc
+  $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
+  $bAcc.Dispose()
+
+  $maxW = 115.0 * $S
+  $d1 = $dests[0]; $d2 = $dests[1]
+
+  # 1. English (wraps ultra-long 2nd station name cleanly into 2 lines!)
+  $d2Fit = Measure-MixedFitPx $g '' $d2.en '' 'Noto Sans' (12.6 * $S) $maxW 1.0
+  if ($d2Fit -lt (8.2 * $S) -and $d2.en.Length -ge 20) {
+    $ep = Split-TwoLines $d2.en $false
+    Draw-CenteredTextRuns $g $cv.W $maxW (23.5 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $d1.en $false 1.0), (New-TextRun '/' $true 0.95)) 'Noto Sans' (11.8 * $S) (6.5 * $S) $muted $wht
+    Draw-CenteredTextRuns $g $cv.W $maxW (36.5 * $S) @((New-TextRun $ep[0] $false 1.0)) 'Noto Sans' (10.5 * $S) (6.2 * $S) $muted $wht
+    Draw-CenteredTextRuns $g $cv.W $maxW (48.0 * $S) @((New-TextRun $ep[1] $false 1.0)) 'Noto Sans' (10.5 * $S) (6.2 * $S) $muted $wht
+  } else {
+    Draw-CenteredTextRuns $g $cv.W $maxW (28.0 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $d1.en $false 1.0), (New-TextRun '/' $true 0.95)) 'Noto Sans' (12.8 * $S) (6.5 * $S) $muted $wht
+    Draw-CenteredTextRuns $g $cv.W $maxW (44.0 * $S) @((New-TextRun $d2.en $false 1.0)) 'Noto Sans' (12.8 * $S) (6.5 * $S) $muted $wht
+  }
+
+  # 2. Traditional Chinese
+  $zhCheckPx = Measure-MixedFitPx $g '往' "$($d1.zh) / $($d2.zh)" '' 'Noto Sans TC' (19.0 * $S) $maxW 0.86
+  if ($zhCheckPx -ge (12.5 * $S)) {
+    Draw-CenteredTextRuns $g $cv.W $maxW (74.5 * $S) @((New-TextRun '往' $true 0.86), (New-TextRun $d1.zh $false 1.0), (New-TextRun '/' $true 0.90), (New-TextRun $d2.zh $false 1.0)) 'Noto Sans TC' (19.0 * $S) (9.5 * $S) $muted $wht
+  } else {
+    Draw-CenteredTextRuns $g $cv.W $maxW (67.5 * $S) @((New-TextRun '往' $true 0.86), (New-TextRun $d1.zh $false 1.0), (New-TextRun '/' $true 0.90)) 'Noto Sans TC' (16.0 * $S) (9.0 * $S) $muted $wht
+    Draw-CenteredTextRuns $g $cv.W $maxW (84.5 * $S) @((New-TextRun $d2.zh $false 1.0)) 'Noto Sans TC' (16.0 * $S) (9.0 * $S) $muted $wht
+  }
+
+  # 3. Japanese Hiragana
+  if ($d1.hira -or $d2.hira) {
+    $hiCheckPx = Measure-MixedFitPx $g '' "$($d1.hira) / $($d2.hira)" '行' 'Noto Sans JP' (12.5 * $S) $maxW 0.90
+    if ($hiCheckPx -ge (10.5 * $S)) {
+      Draw-CenteredTextRuns $g $cv.W $maxW (104.5 * $S) @((New-TextRun $d1.hira $false 1.0), (New-TextRun '/' $true 0.92), (New-TextRun $d2.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (12.5 * $S) (6.5 * $S) $muted $wht
+    } else {
+      Draw-CenteredTextRuns $g $cv.W $maxW (100.5 * $S) @((New-TextRun $d1.hira $false 1.0), (New-TextRun '/' $true 0.92)) 'Noto Sans JP' (11.8 * $S) (6.5 * $S) $muted $wht
+      Draw-CenteredTextRuns $g $cv.W $maxW (116.5 * $S) @((New-TextRun $d2.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (11.8 * $S) (6.5 * $S) $muted $wht
+    }
+  }
+
+  $g.Dispose()
+  $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
+}
+
+# Helper: draw "(badge) To <DestEn>" with GRAY "To" and WHITE destination name!
+function Draw-ThroughBadgeToEn($g, [float]$centerX, [float]$maxW, [float]$yBase, [float]$badgeCy, [float]$bd, [string]$badgeTxt, $badgeCol, [string]$enTxt, [float]$maxFontPx, [int]$S) {
+  $sfM = [System.Drawing.StringFormat]::GenericTypographic
+  $px = $maxFontPx
+  $g1 = 3.0 * $S; $g2 = 2.2 * $S
+  while ($px -ge (6.0 * $S)) {
+    $fTo = New-Object System.Drawing.Font('Noto Sans', ($px * 0.88), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $fEn = New-Object System.Drawing.Font('Noto Sans', $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $wTo = $g.MeasureString('To', $fTo, 999, $sfM).Width
+    $wEn = $g.MeasureString($enTxt, $fEn, 999, $sfM).Width
+    $tot = $bd + $g1 + $wTo + $g2 + $wEn
+    if ($tot -le $maxW -or $px -le (6.5 * $S)) {
+      $x = $centerX - $tot / 2.0
+      Draw-LineBadge $g ($x + $bd / 2.0) $badgeCy $bd $badgeTxt $badgeCol
+      $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#B8B8B8')
+      Draw-BaselineText $g 'To' $fTo $bGray ($x + $bd + $g1) $yBase ([System.Drawing.StringAlignment]::Near)
+      Draw-BaselineText $g $enTxt $fEn ([System.Drawing.Brushes]::White) ($x + $bd + $g1 + $wTo + $g2) $yBase ([System.Drawing.StringAlignment]::Near)
+      $bGray.Dispose(); $fTo.Dispose(); $fEn.Dispose()
+      return
+    }
+    $fTo.Dispose(); $fEn.Dispose()
+    $px -= 0.75
+  }
+}
+
+# 1c-dual-th. S3b Seamless Vertical-Bar Dual-Terminus + Through-Service 1x1 To Tile (e.g. A24 Leviathan Reach + (16) Sinnam!)
+# Exact Bread specs:
+# - Seamless #545454 dark gray with left vertical line-color bars (main line upper, through line lower)
+# - Gray "To" (#B8B8B8)
+# - Japanese Hiragana BELOW Chinese ("往 新南" -> "しんなん 行")
+# - NO abbreviations in green through-service note (auto-scales down cleanly to fit full station name!)
+function Render-DualThroughToTile($line, $mainDest, $thDest, [string]$outFile, [int]$S) {
+  $cv = New-Canvas 1 1 $S; $g = $cv.G
+  $acc = Parse-HexColor $line.colour_hex
+  $thCol = Parse-HexColor $thDest.toColor
+  $muted = Parse-HexColor '#B8B8B8'
+  $wht = [System.Drawing.Color]::White
+  $g.Clear((Parse-HexColor '#545454'))
+
+  $bAcc = New-Object System.Drawing.SolidBrush $acc
+  $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
+  # Left vertical color bars (main line upper y=11..54, through line lower y=62..123)
+  $g.FillRectangle($bAcc, (5 * $S), (11 * $S), (3.5 * $S), (43 * $S))
+  $bAcc.Dispose()
+  $bTh = New-Object System.Drawing.SolidBrush $thCol
+  $g.FillRectangle($bTh, (5 * $S), (62 * $S), (3.5 * $S), (61 * $S))
+  $bTh.Dispose()
+
+  $pDiv = New-Object System.Drawing.Pen (Parse-HexColor '#737A84'), (1.0 * $S)
+  $g.DrawLine($pDiv, (5 * $S), (58.0 * $S), (122 * $S), (58.0 * $S))
+  $pDiv.Dispose()
+
+  $innerW = 109.0 * $S; $innerOff = 12.0 * $S; $innerCx = $innerOff + $innerW / 2.0
+
+  # Upper deck: Main line terminus
+  Draw-CenteredTextRuns $g $innerW $innerW (21.5 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $mainDest.en $false 1.0)) 'Noto Sans' (11.4 * $S) (6.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (39.5 * $S) @((New-TextRun '往' $true 0.85), (New-TextRun $mainDest.zh $false 1.0)) 'Noto Sans TC' (16.5 * $S) (9.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  if ($mainDest.hira) {
+    Draw-CenteredTextRuns $g $innerW $innerW (51.5 * $S) @((New-TextRun $mainDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (9.2 * $S) (5.8 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  }
+
+  # Lower deck: Through-service terminus (gray "To", Hiragana directly under Chinese, full non-abbreviated green note!)
+  Draw-ThroughBadgeToEn $g $innerCx $innerW (73.5 * $S) (69.5 * $S) (12.2 * $S) $thDest.toBadge $thCol $thDest.en (11.4 * $S) $S
+  Draw-CenteredTextRuns $g $innerW $innerW (90.5 * $S) @((New-TextRun '往' $true 0.85), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (16.2 * $S) (9.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  if ($thDest.hira) {
+    Draw-CenteredTextRuns $g $innerW $innerW (102.0 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (9.0 * $S) (5.8 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  }
+
+  # Soft tinted highlight matching through line color (lightened for crisp readability on #545454!)
+  $noteCol = [System.Drawing.Color]::FromArgb(255, [int]([Math]::Min(255, $thCol.R * 0.55 + 125)), [int]([Math]::Min(255, $thCol.G * 0.55 + 135)), [int]([Math]::Min(255, $thCol.B * 0.55 + 125)))
+  $bNote = New-Object System.Drawing.SolidBrush $noteCol
+  $zhNote = "經$($thDest.atZh)直通$($thDest.toLineZh)"
+  $enNote = "via $($thDest.atEn) (Line $($thDest.toBadge))"
+  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (7.8 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.4 * $S)
+  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (6.8 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.0 * $S)
+  Draw-BaselineText $g $zhNote $fN1 $bNote $innerCx (113.0 * $S) ([System.Drawing.StringAlignment]::Center)
+  Draw-BaselineText $g $enNote $fN2 $bNote $innerCx (122.0 * $S) ([System.Drawing.StringAlignment]::Center)
+  $fN1.Dispose(); $fN2.Dispose(); $bNote.Dispose()
+
+  $g.Dispose()
+  $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
+}
+
+# 1c-single-th. Single-Terminus Through-Service 1x1 To Tile (for branch-only platforms like A24 Branch A heading to Sinnam!)
+function Render-SingleThroughToTile($line, $thDest, [string]$outFile, [int]$S) {
+  $cv = New-Canvas 1 1 $S; $g = $cv.G
+  $acc = Parse-HexColor $line.colour_hex
+  $thCol = Parse-HexColor $thDest.toColor
+  $muted = Parse-HexColor '#B8B8B8'
+  $wht = [System.Drawing.Color]::White
+  $g.Clear((Parse-HexColor '#545454'))
+
+  $bAcc = New-Object System.Drawing.SolidBrush $acc
+  $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
+  $bAcc.Dispose()
+  $bTh = New-Object System.Drawing.SolidBrush $thCol
+  $g.FillRectangle($bTh, (5 * $S), (14 * $S), (3.8 * $S), (104 * $S))
+  $bTh.Dispose()
+
+  $innerW = 109.0 * $S; $innerOff = 12.0 * $S; $innerCx = $innerOff + $innerW / 2.0
+  Draw-ThroughBadgeToEn $g $innerCx $innerW (37.0 * $S) (32.0 * $S) (15.0 * $S) $thDest.toBadge $thCol $thDest.en (14.0 * $S) $S
+  Draw-CenteredTextRuns $g $innerW $innerW (67.0 * $S) @((New-TextRun '往' $true 0.86), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (23.0 * $S) (10.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  if ($thDest.hira) {
+    Draw-CenteredTextRuns $g $innerW $innerW (86.5 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (13.0 * $S) (6.5 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  }
+
+  $noteCol = [System.Drawing.Color]::FromArgb(255, [int]([Math]::Min(255, $thCol.R * 0.55 + 125)), [int]([Math]::Min(255, $thCol.G * 0.55 + 135)), [int]([Math]::Min(255, $thCol.B * 0.55 + 125)))
+  $bNote = New-Object System.Drawing.SolidBrush $noteCol
+  $zhNote = "經$($thDest.atZh)直通$($thDest.toLineZh)"
+  $enNote = "via $($thDest.atEn) (Line $($thDest.toBadge))"
+  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (8.8 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.8 * $S)
+  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (7.6 * $S) $innerW ([System.Drawing.FontStyle]::Regular) (4.2 * $S)
+  Draw-BaselineText $g $zhNote $fN1 $bNote $innerCx (105.0 * $S) ([System.Drawing.StringAlignment]::Center)
+  Draw-BaselineText $g $enNote $fN2 $bNote $innerCx (116.5 * $S) ([System.Drawing.StringAlignment]::Center)
+  $fN1.Dispose(); $fN2.Dispose(); $bNote.Dispose()
+
+  $g.Dispose()
+  $cv.Bmp.Save($outFile, [System.Drawing.Imaging.ImageFormat]::Png); $cv.Bmp.Dispose()
+}
+
 # 1d. [Line]_Via_[L|R](_[Via]) (1x1)
 function Render-ViaTile($line, [string]$dir, [string]$en, [string]$zh, [string]$hira, [string]$outFile, [int]$S) {
   $cv = New-Canvas 1 1 $S; $g = $cv.G
@@ -1760,12 +1965,16 @@ function Get-ThroughServiceInfo([string]$fromLineCode, [string]$fromBranchCode, 
   }
   # Also keep arrow on through-service continuation (e.g. A16 continues south past Sinnam!) if extra.Count > 0 and rule allows continuation
   return [PSCustomObject]@{
-    atStation  = $atStationEn
-    toLineCode = [string]$tLn.line_code
-    badge      = (Get-BadgeText 'AR' ([string]$tLn.line_code))
-    color      = [string]$tLn.colour_hex
-    stops      = $extra
-    hasMore    = $hasMore
+    atStation   = $atStationEn
+    atStationZh = [string]$tStops[$tIdx].name_zh
+    toLineCode  = [string]$tLn.line_code
+    toLineName  = [string]$tLn.name
+    toLineZh    = [string]$tLn.name_zh
+    badge       = (Get-BadgeText 'AR' ([string]$tLn.line_code))
+    color       = [string]$tLn.colour_hex
+    finalStop   = $(if ([string]$rule.to_direction -eq 'Forward') { $tStops[$tStops.Count - 1] } else { $tStops[0] })
+    stops       = $extra
+    hasMore     = $hasMore
   }
 }
 
@@ -1926,6 +2135,9 @@ function Get-LineFingerprint($ln, [int]$S) {
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
   if ($lnTh.Count -gt 0) { [void]$sb.Append("|TH:" + ($lnTh | ConvertTo-Json -Depth 4 -Compress)) }
+  if (@($ln.branches | Where-Object { $_ -ne $null -and @($_.stops).Count -gt 0 }).Count -gt 0) {
+    [void]$sb.Append("|BR-DUAL-TO-S3B-v2")
+  }
   if ($circularByCode.ContainsKey($ln.line_code)) {
     [void]$sb.Append("|CIRC-C1:" + ($circularByCode[$ln.line_code] | ConvertTo-Json -Depth 3 -Compress))
   }
@@ -1970,18 +2182,24 @@ function Build-ManifestStopList($ln, $stopRows) {
 
 function Build-ManifestBranchList($ln) {
   $out = New-Object System.Collections.Generic.List[object]
+  $mainStops = @($ln.stops | Where-Object { $_ -ne $null })
   foreach ($br in @($ln.branches | Where-Object { $_ -ne $null })) {
     if (@($br.stops).Count -eq 0) { continue }
     $bTag = 'Br' + (Sanitize-FileName ([string]$br.branch_code))
     $bStopsArr = Build-ManifestStopList $ln $br.stops
+    $divIdx = -1
+    for ($mi = 0; $mi -lt $mainStops.Count; $mi++) {
+      if ([string]$mainStops[$mi].name_en -eq [string]$br.divergence_station_en) { $divIdx = $mi; break }
+    }
     $out.Add([PSCustomObject]@{
-      code  = [string]$br.branch_code
-      tag   = $bTag
-      name  = [string]$br.branch_name
-      divEn = [string]$br.divergence_station_en
-      divZh = [string]$br.divergence_station_zh
-      dir   = [string]$br.divergence_direction
-      stops = @($bStopsArr)
+      code   = [string]$br.branch_code
+      tag    = $bTag
+      name   = [string]$br.branch_name
+      divEn  = [string]$br.divergence_station_en
+      divZh  = [string]$br.divergence_station_zh
+      divIdx = $divIdx
+      dir    = [string]$br.divergence_direction
+      stops  = @($bStopsArr)
     })
   }
   return ,($out.ToArray())
@@ -2071,8 +2289,45 @@ foreach ($ln in $targetLines) {
   if (-not $RouteOnly -and $stops.Count -ge 1) {
     $firstSt = $stops[0]
     $lastSt  = $stops[$stops.Count - 1]
-    Render-ToTile $ln ([string]$lastSt.name_en)  ([string]$lastSt.name_zh)  (Get-Hira ([string]$lastSt.name_en))  (Join-Path $lvDir "${lineFolder}_To_Forward.png")  $Scale; $totalFiles++
-    Render-ToTile $ln ([string]$firstSt.name_en) ([string]$firstSt.name_zh) (Get-Hira ([string]$firstSt.name_en)) (Join-Path $lvDir "${lineFolder}_To_Backward.png") $Scale; $totalFiles++
+    $mainFwd = @{ en = [string]$lastSt.name_en;  zh = [string]$lastSt.name_zh;  hira = (Get-Hira ([string]$lastSt.name_en)) }
+    $mainBwd = @{ en = [string]$firstSt.name_en; zh = [string]$firstSt.name_zh; hira = (Get-Hira ([string]$firstSt.name_en)) }
+
+    # Always emit single-terminus Main-prong To tiles (used for stations AFTER a fork on the main prong!)
+    Render-ToTile $ln $mainFwd.en $mainFwd.zh $mainFwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Forward.png")  $Scale; $totalFiles++
+    Render-ToTile $ln $mainBwd.en $mainBwd.zh $mainBwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Backward.png") $Scale; $totalFiles++
+
+    # Helper to render Trunk To tile (auto Dual-Terminus Style A, or S3b Through-Service Dual-Terminus if branch has through_services.json!)
+    foreach ($dirPair in @(@('Forward','UP',$mainFwd), @('Backward','DOWN',$mainBwd))) {
+      $dName = $dirPair[0]; $dCode = $dirPair[1]; $mDest = $dirPair[2]
+      $outTo = Join-Path $lvDir "${lineFolder}_To_${dName}.png"
+      $dirBrs = @($ln.branches | Where-Object { $_ -ne $null -and [string]$_.divergence_direction -eq $dCode -and @($_.branch_stops).Count -gt 0 })
+      if ($dirBrs.Count -eq 0) {
+        Render-ToTile $ln $mDest.en $mDest.zh $mDest.hira $outTo $Scale; $totalFiles++
+      } else {
+        $br0 = $dirBrs[0]
+        $brOnly = @($br0.branch_stops)
+        $brOuter = $brOnly[$brOnly.Count - 1]
+        $brOuterEn = [string]$brOuter.name_en
+        $thChk = Get-ThroughServiceInfo $ln.line_code ([string]$br0.branch_code) $brOuterEn 1
+        if ($thChk -and $thChk.finalStop) {
+          $fs = $thChk.finalStop
+          $thObj = @{
+            en       = [string]$fs.name_en
+            zh       = [string]$fs.name_zh
+            hira     = (Get-Hira ([string]$fs.name_en))
+            atEn     = $thChk.atStation
+            atZh     = $thChk.atStationZh
+            toBadge  = $thChk.badge
+            toColor  = $thChk.color
+            toLineZh = $thChk.toLineZh
+          }
+          Render-DualThroughToTile $ln $mDest $thObj $outTo $Scale; $totalFiles++
+        } else {
+          $bDest = @{ en = $brOuterEn; zh = [string]$brOuter.name_zh; hira = (Get-Hira $brOuterEn) }
+          Render-DualToTile $ln @($mDest, $bDest) $outTo $Scale; $totalFiles++
+        }
+      }
+    }
   }
 
   for ($idx = 0; $idx -lt $stops.Count; $idx++) {
@@ -2283,8 +2538,22 @@ foreach ($ln in $targetLines) {
 
     if (-not $RouteOnly) {
       $bFirst = $bStops[0]; $bLast = $bStops[$bStops.Count - 1]
-      Render-ToTile $ln ([string]$bLast.name_en)  ([string]$bLast.name_zh)  (Get-Hira ([string]$bLast.name_en))  (Join-Path $lvDir "${bPrefix}_To_Forward.png")  $Scale; $totalFiles++
-      Render-ToTile $ln ([string]$bFirst.name_en) ([string]$bFirst.name_zh) (Get-Hira ([string]$bFirst.name_en)) (Join-Path $lvDir "${bPrefix}_To_Backward.png") $Scale; $totalFiles++
+      $thFwd = Get-ThroughServiceInfo $ln.line_code ([string]$br.branch_code) ([string]$bLast.name_en) 1
+      if ($thFwd -and $thFwd.finalStop) {
+        $fs = $thFwd.finalStop
+        $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$thFwd.atStation; atZh=$thFwd.atStationZh; toBadge=$thFwd.badge; toColor=$thFwd.color; toLineZh=$thFwd.toLineZh }
+        Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${bPrefix}_To_Forward.png") $Scale; $totalFiles++
+      } else {
+        Render-ToTile $ln ([string]$bLast.name_en) ([string]$bLast.name_zh) (Get-Hira ([string]$bLast.name_en)) (Join-Path $lvDir "${bPrefix}_To_Forward.png") $Scale; $totalFiles++
+      }
+      $thBwd = Get-ThroughServiceInfo $ln.line_code ([string]$br.branch_code) ([string]$bFirst.name_en) 1
+      if ($thBwd -and $thBwd.finalStop) {
+        $fs = $thBwd.finalStop
+        $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$thBwd.atStation; atZh=$thBwd.atStationZh; toBadge=$thBwd.badge; toColor=$thBwd.color; toLineZh=$thBwd.toLineZh }
+        Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${bPrefix}_To_Backward.png") $Scale; $totalFiles++
+      } else {
+        Render-ToTile $ln ([string]$bFirst.name_en) ([string]$bFirst.name_zh) (Get-Hira ([string]$bFirst.name_en)) (Join-Path $lvDir "${bPrefix}_To_Backward.png") $Scale; $totalFiles++
+      }
     }
 
     $seenBrSt = @{}

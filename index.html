@@ -1123,7 +1123,20 @@
             rel: circRel
           });
         } else {
-          const toRel = isLive ? `${lf}/live/${lp}_To_${tDir}.png` : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
+          // On Main line of a branched line: if current station is PAST a fork in tDir, use single-terminus _Main_To_<dir>.png!
+          let isPastFork = false;
+          if (!br && l.branches && l.branches.length > 0) {
+            for (const b of l.branches) {
+              const dIdx = (typeof b.divIdx === 'number') ? b.divIdx : stops.findIndex(st => st.en === b.divEn);
+              if (dIdx >= 0) {
+                if (tDir === 'Forward' && b.dir === 'UP' && curIdx > dIdx) isPastFork = true;
+                if (tDir === 'Backward' && b.dir === 'DOWN' && curIdx < dIdx) isPastFork = true;
+              }
+            }
+          }
+          const toRel = isLive
+            ? (isPastFork ? `${lf}/live/${lf}_Main_To_${tDir}.png` : `${lf}/live/${lp}_To_${tDir}.png`)
+            : `${lf}/overhead/${lf}_To_${fixedDest.slug}.png`;
           tiles.push({
             label: isLive ? `${l.code}${brTagTxt} 往 ${autoDest.zh} (${autoDest.en})` : `${l.code} 往 ${fixedDest.zh} (${fixedDest.en})`,
             size: '1×1',

@@ -1,10 +1,10 @@
 ﻿{
-    "generatedAt":  "2026-12-27T18:39:55.5755284+08:00",
+    "generatedAt":  "2026-12-27T20:02:16.1095035+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
     "lineCount":  49,
-    "totalPngs":  14834,
+    "totalPngs":  14838,
     "lines":  [
                   {
                       "code":  "A1",
@@ -3090,6 +3090,7 @@
                                            "name":  "凌灣 Cryowave",
                                            "divEn":  "Shirakako",
                                            "divZh":  "白圍",
+                                           "divIdx":  2,
                                            "dir":  "DOWN",
                                            "stops":  [
                                                          {
@@ -10573,6 +10574,7 @@
                                            "name":  "A16 Through Service Branch",
                                            "divEn":  "Preoxbow Lake",
                                            "divZh":  "先軛湖",
+                                           "divIdx":  5,
                                            "dir":  "UP",
                                            "stops":  [
                                                          {
