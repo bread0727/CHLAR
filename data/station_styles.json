@@ -16,5 +16,8 @@
                   },
     "Lunebend":  {
                      "pillarBg":  "#FFF942"
-                 }
+                 },
+    "Vermilion Bridge":  {
+                             "pillarBg":  "#E34234"
+                         }
 }
