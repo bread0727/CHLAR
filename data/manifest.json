@@ -1,10 +1,12 @@
 ﻿{
-    "generatedAt":  "2026-12-27T20:07:46.8708801+08:00",
+    "generatedAt":  "2026-12-29T02:40:06.0531489+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
+    "hasRoute6x1":  true,
+    "hasSmartVia":  true,
     "lineCount":  49,
-    "totalPngs":  14838,
+    "totalPngs":  17508,
     "lines":  [
                   {
                       "code":  "A1",
@@ -16,6 +18,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -1571,6 +1574,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -2261,6 +2265,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -2451,6 +2456,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -3367,6 +3373,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -3883,6 +3890,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -4020,6 +4028,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -5120,6 +5129,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -6186,6 +6196,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -6838,6 +6849,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -7135,6 +7147,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -7580,6 +7593,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -8450,6 +8464,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -8902,6 +8917,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -9097,6 +9113,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -9500,6 +9517,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -10096,6 +10114,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -10738,6 +10757,7 @@
                       "status":  "UNDER_CONSTRUCTION",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11019,6 +11039,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11054,6 +11075,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11089,6 +11111,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11124,6 +11147,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -11350,6 +11374,7 @@
                       "status":  "PLANNED",
                       "circular":  true,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -12339,6 +12364,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -12907,6 +12933,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -13021,6 +13048,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -13056,6 +13084,7 @@
                       "status":  "OPEN",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -13148,6 +13177,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -13652,6 +13682,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -14434,6 +14465,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -14539,6 +14571,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -14705,6 +14738,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -15254,6 +15288,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -15788,6 +15823,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -16387,6 +16423,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  10,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -16978,6 +17015,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -17380,6 +17418,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -17880,6 +17919,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -18899,6 +18939,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19746,6 +19787,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19781,6 +19823,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19816,6 +19859,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19851,6 +19895,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -19886,6 +19931,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20050,6 +20096,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20216,6 +20263,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20251,6 +20299,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20286,6 +20335,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
@@ -20321,6 +20371,7 @@
                       "status":  "PLANNED",
                       "circular":  false,
                       "forwardDirection":  "clockwise",
+                      "overheadWidth":  8,
                       "platforms":  [
                                         "1",
                                         "2",
