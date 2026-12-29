@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.2.0 使用指南</title>
-  <meta name="description" content="CHLBus v2.2.0 巴士插件超清晰互動教學網站（繁體中文 / English）" />
+  <title>CHLBus v2.3.0 使用指南</title>
+  <meta name="description" content="CHLBus v2.3.0 巴士插件超清晰互動教學網站（繁體中文 / English）" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,12 +13,11 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.2.0</span>
+        <span class="ver-pill">v2.3.0</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">🌙 深色</button>
         <button id="langToggle" class="top-btn" type="button">EN</button>
-        <a href="../" class="top-btn ghost" data-zh="返回鐵路" data-en="CHLAR">返回鐵路</a>
       </div>
     </div>
 
@@ -52,12 +51,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="✨ v2.2.0 最新改動" data-en="✨ What's New in v2.2.0">✨ v2.2.0 最新改動</h3>
+        <h3 data-zh="✨ v2.3.0 最新升級" data-en="✨ What's New in v2.3.0">✨ v2.3.0 最新升級</h3>
         <ul class="clean-bullets">
-          <li data-zh="新增「方向 & 變體管理 GUI」：喺路線編輯器撳 Slot 38 中繼器，一鍵新增 Outbound (去程) / Inbound (回程) / Circular (循環線)！" data-en="New Variants & Directions GUI: click Slot 38 Repeater in Route Editor to 1-click create Outbound, Inbound, or Circular!">新增「方向 & 變體管理 GUI」：喺路線編輯器撳 Slot 38 中繼器，一鍵新增 Outbound (去程) / Inbound (回程) / Circular (循環線)！</li>
-          <li data-zh="全面修復共用總站（回程總站 = 去程首站）與循環線（起點 = 終點）：站牌會自動隱藏純落客終點方向，防止倒轉發車！" data-en="Fixed Shared Terminus (inbound terminal == outbound start) & Circular loops (start == terminal): signs hide alighting-only directions and block reverse spawning!">全面修復共用總站（回程總站 = 去程首站）與循環線（起點 = 終點）：站牌會自動隱藏純落客終點方向，防止倒轉發車！</li>
-          <li data-zh="Line Brush 同 Speed/Test Tool 升級支援「路線 + 方向」：Shift + 右鍵可以直接揀 104 [去程] 或 104 [回程] 獨立設起終點同試車！" data-en="Line Brush & Test Tool now track route + direction: Shift + Right-Click picks 104 [Outbound] vs 104 [Inbound] separately!">Line Brush 同 Speed/Test Tool 升級支援「路線 + 方向」：Shift + 右鍵可以直接揀 104 [去程] 或 104 [回程] 獨立設起終點同試車！</li>
-          <li data-zh="自動發車計時器升級為 per-variant，去程同回程都可以各自定時發車；乘車依然維持純頂部 BossBar！" data-en="Auto-dispatch now ticks per variant so both outbound and inbound dispatch automatically; top BossBar-only HUD preserved!">自動發車計時器升級為 per-variant，去程同回程都可以各自定時發車；乘車依然維持純頂部 BossBar！</li>
+          <li data-zh="修復創造模式中鍵（Pick Block）會「食咗」Edit Mode 工具嘅 bug，快捷欄 9 件套全面鎖定並自動修復！" data-en="Fixed Creative middle-click (Pick Block) overwriting Edit Mode tools—all 9 Studio slots are now protected and auto-healed!">修復創造模式中鍵（Pick Block）會「食咗」Edit Mode 工具嘅 bug，快捷欄 9 件套全面鎖定並自動修復！</li>
+          <li data-zh="紫水晶自動生成站牌 + 12 款木頭選擇器：喺 Node Inspector 撳「🪧 Place Bus Stop Sign」→ 右鍵任何方塊表面（牆牌/企牌/吊牌）揀木頭款式（含 Pale Oak、櫻花、竹子等）即刻生成並自動綁定！" data-en="Amethyst Shard Sign Generator + 12 Wood Picker: click '🪧 Place Bus Stop Sign' in Node Inspector → Right-Click any wall/floor/ceiling to pick wood texture & auto-bind!">紫水晶自動生成站牌 + 12 款木頭選擇器：喺 Node Inspector 撳「🪧 Place Bus Stop Sign」→ 右鍵任何方塊表面（牆牌/企牌/吊牌）揀木頭款式（含 Pale Oak、櫻花、竹子等）即刻生成並自動綁定！</li>
+          <li data-zh="Edit Mode 直接切換 Inbound ↔ Outbound：拎住 [格 6] Line Brush 或 [格 7] 按 Shift + F 即可秒轉去程↔回程（未有會自動建立！）；Shift + 右鍵面板頂部亦有一鍵新增掣。" data-en="Instant Outbound ↔ Inbound in Edit Mode: press Shift + F with Slot 6 or 7 to toggle (auto-creates Inbound if missing!), plus 1-click add buttons in Brush Picker.">Edit Mode 直接切換 Inbound ↔ Outbound：拎住 [格 6] Line Brush 或 [格 7] 按 Shift + F 即可秒轉去程↔回程（未有會自動建立！）；Shift + 右鍵面板頂部亦有一鍵新增掣。</li>
+          <li data-zh="Studio 全面整合為 3 大分頁工作台（唔再斬碎好多頁）：Routes / All Stops / Live Buses 頂部一鍵切換；路線設定 + 所有去回程變體合併同一頁；Node & Switch 共用頂欄一鍵切！" data-en="Unified 3-Workspace Studio UI: instant top tabs for Routes / Stops / Live Buses; Route settings + all Outbound/Inbound/Circular variants merged on one screen; shared top bar on Node & Switch Inspector!">Studio 全面整合為 3 大分頁工作台（唔再斬碎好多頁）：Routes / All Stops / Live Buses 頂部一鍵切換；路線設定 + 所有去回程變體合併同一頁；Node & Switch 共用頂欄一鍵切！</li>
         </ul>
       </div>
     </section>
@@ -117,15 +116,19 @@
       </div>
 
       <div class="box highlight-blue">
-        <h2 data-zh="🎨 點樣切換 [格 6] Line Brush 同 [格 7] Speed & Test Tool 嘅路線／方向？" data-en="🎨 How to Change the Route & Direction on Line Brush (Slot 6) & Test Tool (Slot 7)?">🎨 點樣切換 [格 6] Line Brush 同 [格 7] Speed & Test Tool 嘅路線／方向？</h2>
-        <div class="two-simple">
+        <h2 data-zh="🎨 點樣切換／新增 [格 6] Line Brush 嘅路線同去回程？" data-en="🎨 How to Switch or Add Outbound / Inbound on Line Brush (Slot 6)?">🎨 點樣切換／新增 [格 6] Line Brush 嘅路線同去回程？</h2>
+        <div class="three-cards">
           <div class="mini-card">
-            <div class="mini-title" data-zh="方法 1：打開路線與方向選擇面板（最清楚！）" data-en="Method 1: Route & Direction Picker GUI (Easiest!)">方法 1：打開路線與方向選擇面板（最清楚！）</div>
-            <p data-zh="拎住 [格 6] 青綠染料按 Shift + 右鍵（或 [格 7] 對空氣按 Shift + 右鍵），會列出每條線嘅去程 / 回程 / 循環俾你直接點選！" data-en="Hold Slot 6 Line Brush and Shift + Right-Click (or Slot 7 on air) to pick any route + direction (Outbound / Inbound / Circular)!">拎住 [格 6] 青綠染料按 Shift + 右鍵（或 [格 7] 對空氣按 Shift + 右鍵），會列出每條線嘅去程 / 回程 / 循環俾你直接點選！</p>
+            <div class="mini-title" data-zh="⚡ Shift + F：秒轉去程 ↔ 回程" data-en="⚡ Shift + F: Instant Outbound ↔ Inbound">⚡ Shift + F：秒轉去程 ↔ 回程</div>
+            <p data-zh="拎住 [格 6] 或 [格 7] 按 Shift + F，直接切去回程；如果未有回程，會自動幫你建立並裝備！" data-en="Hold Slot 6 or 7 and press Shift + F to toggle Outbound ↔ Inbound (auto-creates if missing!).">拎住 [格 6] 或 [格 7] 按 Shift + F，直接切去回程；如果未有回程，會自動幫你建立並裝備！</p>
           </div>
           <div class="mini-card">
-            <div class="mini-title" data-zh="方法 2：按 F 鍵快速輪換" data-en="Method 2: Press F to Cycle">方法 2：按 F 鍵快速輪換</div>
-            <p data-zh="拎住 [格 6] 或 [格 7]，按 F 鍵（副手交換鍵）就會順次序跳去下一個路線 / 方向。畫面底部會顯示：🎨 Brush: 104 [去程]" data-en="Hold Slot 6 or Slot 7 and press F (swap-hands key) to cycle to the next route/direction. Actionbar shows: 🎨 Brush: 104 [去程]">拎住 [格 6] 或 [格 7]，按 F 鍵（副手交換鍵）就會順次序跳去下一個路線 / 方向。畫面底部會顯示：🎨 Brush: 104 [去程]</p>
+            <div class="mini-title" data-zh="面板：Shift + 右鍵" data-en="Picker GUI: Shift + Right-Click">面板：Shift + 右鍵</div>
+            <p data-zh="打開選擇面板，頂部可直接一鍵新增 Outbound / Inbound / Circular 或打開路線工作台！" data-en="Opens Picker GUI with 1-click Add Outbound / Inbound / Circular & Route Workstation buttons!">打開選擇面板，頂部可直接一鍵新增 Outbound / Inbound / Circular 或打開路線工作台！</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title" data-zh="輪換：按 F 鍵" data-en="Cycle: Press F">輪換：按 F 鍵</div>
+            <p data-zh="順次序跳去下一個路線 / 方向。Actionbar 顯示：🎨 Brush: 104 [去程]" data-en="Cycles through every route + direction. Actionbar shows: 🎨 Brush: 104 [去程]">順次序跳去下一個路線 / 方向。Actionbar 顯示：🎨 Brush: 104 [去程]</p>
           </div>
         </div>
         <p class="small-note" data-zh="※ 改一次路線方向，[格 6] 同 [格 7] 會一齊自動同步！左鍵設起點、Shift+左鍵設終點會精準套用落目前所選方向。" data-en="※ Selecting a direction updates BOTH Slot 6 and Slot 7 automatically! Start/Terminal clicks apply to that exact direction.">※ 改一次路線方向，[格 6] 同 [格 7] 會一齊自動同步！左鍵設起點、Shift+左鍵設終點會精準套用落目前所選方向。</p>
@@ -157,15 +160,15 @@
           <div class="step-item">
             <div class="step-badge">1</div>
             <div>
-              <h3 data-zh="打開方向 & 變體管理 GUI" data-en="Open Variants & Directions GUI">打開方向 & 變體管理 GUI</h3>
-              <p data-zh="輸入 /chlbus studio → 左鍵路線 → 點擊 Slot 38 中繼器「🔀 Manage Variants & Directions」" data-en="Run /chlbus studio → Left-Click your route → Click Slot 38 Repeater 'Manage Variants & Directions'">輸入 /chlbus studio → 左鍵路線 → 點擊 Slot 38 中繼器「🔀 Manage Variants & Directions」</p>
+              <h3 data-zh="打開一體化路線工作台（設定 + 方向同一頁！）" data-en="Open the Unified Route Workstation">打開一體化路線工作台（設定 + 方向同一頁！）</h3>
+              <p data-zh="輸入 /chlbus studio → 左鍵路線。上面係 7 格設定，下面直接就係所有去程 / 回程 / 循環變體羊毛，唔使跳頁！" data-en="Run /chlbus studio → Left-Click a route. Settings sit on top and all Outbound / Inbound / Circular wool cards sit right below on the same page!">輸入 /chlbus studio → 左鍵路線。上面係 7 格設定，下面直接就係所有去程 / 回程 / 循環變體羊毛，唔使跳頁！</p>
             </div>
           </div>
           <div class="step-item">
             <div class="step-badge">2</div>
             <div>
-              <h3 data-zh="一鍵新增去程 / 回程 / 循環線" data-en="1-Click Add Outbound / Inbound / Circular">一鍵新增去程 / 回程 / 循環線</h3>
-              <p data-zh="點擊頂部 3 粒彩泥按鈕新增方向；右鍵卡片改目的地；Shift+左鍵卡片直接裝備落 Line Brush！" data-en="Click the top concrete buttons to add directions; Right-Click a card to set destination; Shift+Left-Click to equip onto Line Brush!">點擊頂部 3 粒彩泥按鈕新增方向；右鍵卡片改目的地；Shift+左鍵卡片直接裝備落 Line Brush！</p>
+              <h3 data-zh="一鍵新增去程 / 回程 / 循環線（或按 Shift + F）" data-en="1-Click Add Directions (or Press Shift + F)">一鍵新增去程 / 回程 / 循環線（或按 Shift + F）</h3>
+              <p data-zh="點擊頂部彩泥按鈕新增方向；右鍵卡片改目的地；Shift+左鍵卡片直接裝備落 Line Brush！喺 Edit Mode 亦可以直接按 Shift + F 自動建立並切換去回程。" data-en="Click the top concrete buttons to add directions; Right-Click a card to set destination; Shift+Left-Click to equip onto Line Brush! Or press Shift + F anytime in Edit Mode.">點擊頂部彩泥按鈕新增方向；右鍵卡片改目的地；Shift+左鍵卡片直接裝備落 Line Brush！喺 Edit Mode 亦可以直接按 Shift + F 自動建立並切換去回程。</p>
               <code class="copy-pill" data-copy="/chlbus variant create 104 inbound Inbound inbound">/chlbus variant create 104 inbound Inbound inbound</code>
             </div>
           </div>
@@ -306,7 +309,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.2.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v2.3.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 

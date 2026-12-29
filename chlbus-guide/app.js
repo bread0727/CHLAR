@@ -55,13 +55,14 @@
       ]
     },
     {
-      slot: 3, icon: "🚏", mat: "AMETHYST_SHARD",
-      name: { zh: "Stop & Sign Tool · 巴士站 & 告示牌", en: "Stop & Sign Tool" },
+      slot: 3, icon: "🚏", mat: "AMETHYST_SHARD", badge: "NEW",
+      name: { zh: "Stop & Sign Tool · 水晶放牌 & 巴士站", en: "Stop & Sign Tool (Crystal Generator)" },
       rows: [
+        { k: "右鍵方塊表面", zh: "（已選 Stop / 已撳 Place Sign）彈出 12 款木頭選擇器，自動生成牆牌/企牌/吊牌並綁定！", en: "Pick from 12 wood textures & auto-generate Wall/Standing/Hanging sign!" },
         { k: "右鍵節點", zh: "開關巴士站 ON / OFF", en: "Toggle Bus Stop ON / OFF" },
-        { k: "右鍵木告示牌", zh: "綁定告示牌去已選取嘅巴士站節點", en: "Bind sign to selected stop node" },
-        { k: "左鍵已綁定告示牌", zh: "直接開該站編輯介面（Node Inspector）", en: "Open Node Inspector for bound sign" },
-        { k: "左鍵節點", zh: "開 Node Inspector（改站名/限速/全息牌）", en: "Open Node Inspector GUI" }
+        { k: "右鍵木告示牌", zh: "綁定現有告示牌去已選取嘅巴士站節點", en: "Bind existing sign to selected stop node" },
+        { k: "左鍵已綁定告示牌", zh: "直接開該站 Node & Switch Inspector", en: "Open Node & Switch Inspector for bound sign" },
+        { k: "左鍵節點", zh: "開 Node & Switch Inspector（內含 🪧 Place Bus Stop Sign 按鈕）", en: "Open Node & Switch Inspector (with Place Sign button)" }
       ]
     },
     {
@@ -74,13 +75,14 @@
     },
     {
       slot: 5, icon: "🎨", mat: "LIME_DYE", badge: "HOT",
-      name: { zh: "Line Brush · 路線刷子（綁線神器）", en: "Line Brush (Quick Binder)" },
+      name: { zh: "Line Brush · 路線刷子（綁線 & 方向）", en: "Line Brush (Quick Binder)" },
       rows: [
-        { k: "Shift+右鍵", zh: "打開「選擇路線介面」GUI（揀啱條線！）", en: "Open Route Picker GUI" },
-        { k: "按 F 鍵 / Press F", zh: "快速跳去下一條路線", en: "Quick-cycle next route" },
+        { k: "Shift + F", zh: "一鍵切換 Outbound 去程 ↔ Inbound 回程（未有自動建立！）", en: "Instant Outbound ↔ Inbound toggle (auto-creates!)" },
+        { k: "Shift+右鍵", zh: "打開選擇面板（頂部可直接新增去程 / 回程 / 循環！）", en: "Open Picker GUI (with 1-click Add Direction buttons)" },
+        { k: "按 F 鍵 / Press F", zh: "快速跳去下一個路線 / 方向", en: "Quick-cycle next route / direction" },
         { k: "右鍵節點 / 告示牌", zh: "即時綁定 / 解綁該路線（自動刷新站牌 + Undo）", en: "Bind / Unbind route (auto-refreshes sign)" },
-        { k: "左鍵節點 / 告示牌", zh: "設為該路線起點 START", en: "Set as START (Origin)" },
-        { k: "Shift+左鍵節點 / 牌", zh: "設為該路線終點 TERMINAL", en: "Set as TERMINAL" },
+        { k: "左鍵節點 / 告示牌", zh: "設為目前方向起點 START", en: "Set as START for active direction" },
+        { k: "Shift+左鍵節點 / 牌", zh: "設為目前方向終點 TERMINAL", en: "Set as TERMINAL for active direction" },
         { k: "左鍵空氣", zh: "打開該路線嘅「勾選站點清單 GUI」", en: "Open Bound Stops Checklist GUI" }
       ]
     },
@@ -163,7 +165,9 @@
 
   const FAQS = [
     { q: { zh: "點解 Shift + 右鍵以前會連跳兩次？", en: "Why did Shift + Right-Click toggle twice?" }, a: { zh: "Minecraft 有時會喺一幀內同時觸發兩次交互事件。v2.1.4 已加入 180ms + 250ms 防連觸冷卻，現在一定只切換一次！", en: "Minecraft can fire duplicate interact events in one click. v2.1.4 adds a 180ms/250ms debounce so it always switches cleanly once!" } },
-    { q: { zh: "點解回程總站同去程首站係同一個站？點算？", en: "What if inbound terminus and outbound first stop are the same node?" }, a: { zh: "v2.2.0 已完美支援！站牌會自動過濾掉「只落客嘅終點方向」，只顯示可發車嘅方向按鈕，而且唔畀喺非循環線終點誤發車。", en: "v2.2.0 handles shared termini automatically! Signs hide the alighting-only terminating direction and block reverse spawning at non-circular terminals." } },
+    { q: { zh: "創造模式中鍵會食咗 Edit Mode 工具？", en: "Does Creative middle-click overwrite Edit Mode tools?" }, a: { zh: "v2.3.0 已徹底修復！攔截咗 Creative Pick Block 同 hotbar 點擊，並每 5 tick 自動檢查修復快捷欄 9 件套。", en: "Fixed in v2.3.0! Creative pick-block and hotbar overwrites are blocked and all 9 Studio slots auto-heal immediately." } },
+    { q: { zh: "點樣用水晶自動整出木告示牌站牌？", en: "How do I generate a bus stop sign with the Amethyst Shard?" }, a: { zh: "喺 Node Inspector 撳頂部「🪧 Place Bus Stop Sign」，然後用 [格 4] 水晶右鍵任何牆面/地面/天花板，揀 12 款木頭紋理（含 Pale Oak、櫻花、竹子等）即刻自動生成並綁定！", en: "Click '🪧 Place Bus Stop Sign' in Node Inspector, then Right-Click any wall/floor/ceiling with Slot 4 Crystal to choose from 12 wood textures and auto-bind!" } },
+    { q: { zh: "點解回程總站同去程首站係同一個站？點算？", en: "What if inbound terminus and outbound first stop are the same node?" }, a: { zh: "v2.2.0+ 已完美支援！站牌會自動過濾掉「只落客嘅終點方向」，只顯示可發車嘅方向按鈕，而且唔畀喺非循環線終點誤發車。", en: "Fully supported! Signs hide the alighting-only terminating direction and block reverse spawning at non-circular terminals." } },
     { q: { zh: "點樣換 Line Brush 嘅巴士路線同方向？", en: "How do I change the Line Brush route & direction?" }, a: { zh: "最簡單係拿住 [格 6] 青綠染料按 Shift + 右鍵打開選擇面板，直接點 104 [去程] / [回程] / [循環]；或者按 F 鍵輪換！", en: "Shift + Right-Click Slot 6 Line Brush to open the Route & Direction Picker GUI, or press F to cycle through every route/direction!" } },
     { q: { zh: "一般乘客會唔會入到編輯頁？", en: "Can normal passengers open edit pages?" }, a: { zh: "絕對唔會！巴士站告示牌對一般玩家 100% 唯讀，只能發車上車。", en: "No! Stop signs are 100% passenger-only for regular players." } },
     { q: { zh: "升級後舊路線資料仲喺唔喺度？", en: "Are my existing routes safe?" }, a: { zh: "100% 保留兼容，唔需要重做任何路線。", en: "100% preserved and backward-compatible." } }
