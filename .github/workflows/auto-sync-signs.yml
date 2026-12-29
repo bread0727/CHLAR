@@ -44,29 +44,51 @@ jobs:
             exit 1
           }
 
-      - name: Install Noto Sans / TC / JP fonts for HD renderer
-        shell: pwsh
+      - name: Install Noto Sans / TC / JP static TTF fonts for HD renderer
+        shell: powershell
         run: |
-          $fontsDir = "$env:WINDIR\Fonts"
-          $regPath = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+          $ErrorActionPreference = 'Stop'
+          $fontsLocal = Join-Path $PWD '.fonts'
+          New-Item -ItemType Directory -Force -Path $fontsLocal | Out-Null
+          Add-Type -TypeDefinition @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class FontReg {
+            [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+            public static extern int AddFontResourceW(string lpFileName);
+          }
+          "@
+          Add-Type -AssemblyName System.Drawing
+          $ua = 'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1'
           $specs = @(
-            @{ name='Noto Sans';    css='https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700'; file='NotoSans-Regular.ttf' },
-            @{ name='Noto Sans TC'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400';  file='NotoSansTC-Regular.ttf' },
-            @{ name='Noto Sans JP'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400';  file='NotoSansJP-Regular.ttf' }
+            @{ slug='NotoSans';   css='https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700' },
+            @{ slug='NotoSansTC'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700' },
+            @{ slug='NotoSansJP'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700' }
           )
+          $pfc = New-Object System.Drawing.Text.PrivateFontCollection
+          $dlCount = 0
           foreach ($sp in $specs) {
-            try {
-              $css = (Invoke-WebRequest -Uri $sp.css -Headers @{ 'User-Agent' = 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)' } -UseBasicParsing).Content
-              if ($css -match 'url\((https://[^)]+\.ttf)\)') {
-                $ttfUrl = $matches[1]
-                $dest = Join-Path $fontsDir $sp.file
-                Invoke-WebRequest -Uri $ttfUrl -OutFile $dest -UseBasicParsing
-                New-ItemProperty -Path $regPath -Name "$($sp.name) (TrueType)" -Value $sp.file -PropertyType String -Force | Out-Null
-                Write-Host "Installed $($sp.name) -> $dest"
-              }
-            } catch {
-              Write-Warning "Could not install $($sp.name): $_"
+            $css = (Invoke-WebRequest -Uri $sp.css -Headers @{ 'User-Agent' = $ua } -UseBasicParsing).Content
+            $urls = @([regex]::Matches($css, 'https://[^\)]+\.ttf') | ForEach-Object { $_.Value } | Select-Object -Unique)
+            if ($urls.Count -eq 0) {
+              throw "No static TTF URLs returned for $($sp.slug)"
             }
+            $idx = 0
+            foreach ($u in $urls) {
+              $idx++
+              $dest = Join-Path $fontsLocal "$($sp.slug)_$idx.ttf"
+              Invoke-WebRequest -Uri $u -OutFile $dest -UseBasicParsing
+              [void][FontReg]::AddFontResourceW($dest)
+              $pfc.AddFontFile($dest)
+              $dlCount++
+              Write-Host "Downloaded $($sp.slug)_$idx.ttf ($((Get-Item $dest).Length) bytes)"
+            }
+          }
+          $loaded = @($pfc.Families | ForEach-Object { $_.Name })
+          Write-Host "PrivateFontCollection families: $($loaded -join ', ')"
+          if ($dlCount -lt 6) { throw "Expected >= 6 TTF files, got $dlCount" }
+          foreach ($req in @('Noto Sans', 'Noto Sans TC', 'Noto Sans JP')) {
+            if ($loaded -notcontains $req) { throw "Required font family missing: $req" }
           }
 
       - name: Sync live Supabase railway database (incl. non-AR lines like O5)
@@ -95,6 +117,7 @@ jobs:
       - name: Commit and push updated signs if anything changed
         shell: pwsh
         run: |
+          if (Test-Path '.\.fonts') { Remove-Item '.\.fonts' -Recurse -Force }
           git config user.name "AR Signage Bot"
           git config user.email "actions@users.noreply.github.com"
           $status = git status --porcelain
@@ -105,4 +128,5 @@ jobs:
           git add data signs
           $ts = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm UTC")
           git commit -m "Auto-sync AR signage from live database ($ts)"
+          git pull --rebase --autostash origin main
           git push origin main

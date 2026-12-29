@@ -16,6 +16,59 @@
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
 
+# ---- Bulletproof Font Loader (PrivateFontCollection from .fonts/ + Safe System Fallbacks) ----
+$script:PrivateFonts = New-Object System.Drawing.Text.PrivateFontCollection
+$script:PrivateFontMap = @{}
+$script:SysFontMap = @{}
+foreach ($fDirName in @('.fonts', 'fonts')) {
+  $fDir = Join-Path (Split-Path $PSScriptRoot -Parent) $fDirName
+  if (Test-Path $fDir) {
+    Get-ChildItem $fDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '^\.(ttf|otf)$' } | ForEach-Object {
+      try { $script:PrivateFonts.AddFontFile($_.FullName) } catch {}
+    }
+  }
+}
+foreach ($pf in $script:PrivateFonts.Families) {
+  $script:PrivateFontMap[$pf.Name.ToLowerInvariant()] = $pf
+}
+
+function Resolve-FontFamily([string]$family) {
+  $key = if ($family) { $family.Trim().ToLowerInvariant() } else { 'noto sans' }
+  if ($script:PrivateFontMap.ContainsKey($key)) { return $script:PrivateFontMap[$key] }
+  if ($script:SysFontMap.ContainsKey($key)) { return $script:SysFontMap[$key] }
+
+  $candidates = @($family)
+  switch ($key) {
+    'bahnschrift semicondensed' { $candidates += @('Bahnschrift', 'Noto Sans', 'Segoe UI', 'Arial') }
+    'noto sans tc'              { $candidates += @('Microsoft JhengHei', 'Noto Sans', 'Segoe UI', 'Arial') }
+    'noto sans jp'              { $candidates += @('Yu Gothic', 'Meiryo', 'Microsoft JhengHei', 'Noto Sans', 'Segoe UI', 'Arial') }
+    'noto sans'                 { $candidates += @('Segoe UI', 'Arial') }
+    default                     { $candidates += @('Noto Sans', 'Segoe UI', 'Arial') }
+  }
+  foreach ($cand in $candidates) {
+    if ([string]::IsNullOrWhiteSpace($cand)) { continue }
+    $ck = $cand.Trim().ToLowerInvariant()
+    if ($script:PrivateFontMap.ContainsKey($ck)) {
+      $script:SysFontMap[$key] = $script:PrivateFontMap[$ck]
+      return $script:PrivateFontMap[$ck]
+    }
+    try {
+      $ff = New-Object System.Drawing.FontFamily $cand
+      $script:SysFontMap[$key] = $ff
+      return $ff
+    } catch {}
+  }
+  $gen = [System.Drawing.FontFamily]::GenericSansSerif
+  $script:SysFontMap[$key] = $gen
+  return $gen
+}
+
+function New-SafeFont([string]$family, [float]$px, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular) {
+  $ff = Resolve-FontFamily $family
+  $effStyle = if ($ff.IsStyleAvailable($style)) { $style } else { [System.Drawing.FontStyle]::Regular }
+  return New-Object System.Drawing.Font($ff, [float]$px, $effStyle, [System.Drawing.GraphicsUnit]::Pixel)
+}
+
 # ---- Helpers ----
 function Parse-HexColor([string]$hex) {
   if ([string]::IsNullOrWhiteSpace($hex)) { return [System.Drawing.Color]::FromArgb(128,128,128) }
@@ -104,13 +157,13 @@ function New-FitFont($g, [string]$text, [string]$family, [float]$maxPx, [float]$
   $px = $maxPx
   $sf = [System.Drawing.StringFormat]::GenericTypographic
   while ($px -gt $minPx) {
-    $f = New-Object System.Drawing.Font($family, $px, $style, [System.Drawing.GraphicsUnit]::Pixel)
+    $f = New-SafeFont $family $px $style
     $sz = $g.MeasureString($text, $f, 99999, $sf)
     if ($sz.Width -le $maxWidth) { return $f }
     $f.Dispose()
     $px -= 1.0
   }
-  return New-Object System.Drawing.Font($family, $minPx, $style, [System.Drawing.GraphicsUnit]::Pixel)
+  return New-SafeFont $family $minPx $style
 }
 
 function Get-AscentPx([System.Drawing.Font]$font) {
@@ -127,7 +180,7 @@ function Draw-BaselineText($g, [string]$text, [System.Drawing.Font]$font, [Syste
 }
 
 function Draw-InkCentered($g, [string]$text, [string]$family, [float]$cx, [float]$cy, [float]$maxEmPx, [float]$maxW, [float]$maxH, [System.Drawing.Color]$color, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular) {
-  $ff = New-Object System.Drawing.FontFamily $family
+  $ff = Resolve-FontFamily $family
   $sf = New-SF ([System.Drawing.StringAlignment]::Near) ([System.Drawing.StringAlignment]::Near)
   $em = $maxEmPx
   $chosenPath = $null
@@ -164,7 +217,6 @@ function Draw-InkCentered($g, [string]$text, [string]$family, [float]$cx, [float
   $brush.Dispose()
   $chosenPath.Dispose()
   $sf.Dispose()
-  $ff.Dispose()
 }
 
 function Draw-LineBadge($g, [float]$cx, [float]$cy, [float]$diameter, [string]$badgeText, [System.Drawing.Color]$fillColor) {
@@ -209,8 +261,8 @@ function Measure-MixedFitPx($g, [string]$prefix, [string]$main, [string]$suffix,
   $px = $maxPx
   $sfM = [System.Drawing.StringFormat]::GenericTypographic
   while ($px -gt 6) {
-    $fMain = New-Object System.Drawing.Font($fontFam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-    $fSub  = New-Object System.Drawing.Font($fontFam, ($px * $prefixScale), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $fMain = New-SafeFont $fontFam $px ([System.Drawing.FontStyle]::Regular)
+    $fSub  = New-SafeFont $fontFam ($px * $prefixScale) ([System.Drawing.FontStyle]::Regular)
     $wPre  = if ($prefix) { $g.MeasureString($prefix, $fSub, 9999, $sfM).Width } else { 0 }
     $wMain = if ($main)   { $g.MeasureString($main, $fMain, 9999, $sfM).Width } else { 0 }
     $wSuf  = if ($suffix) { $g.MeasureString($suffix, $fSub, 9999, $sfM).Width } else { 0 }
@@ -228,8 +280,8 @@ function Draw-MixedLineBaseline($g, [float]$yBase, [float]$totalW, [string]$pref
   $px = $maxPx
   $sfM = [System.Drawing.StringFormat]::GenericTypographic
   while ($px -gt 6) {
-    $fMain = New-Object System.Drawing.Font($fontFam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-    $fSub  = New-Object System.Drawing.Font($fontFam, ($px * $prefixScale), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $fMain = New-SafeFont $fontFam $px ([System.Drawing.FontStyle]::Regular)
+    $fSub  = New-SafeFont $fontFam ($px * $prefixScale) ([System.Drawing.FontStyle]::Regular)
     $wPre  = if ($prefix) { $g.MeasureString($prefix, $fSub, 9999, $sfM).Width } else { 0 }
     $wMain = if ($main)   { $g.MeasureString($main, $fMain, 9999, $sfM).Width } else { 0 }
     $wSuf  = if ($suffix) { $g.MeasureString($suffix, $fSub, 9999, $sfM).Width } else { 0 }
@@ -360,7 +412,7 @@ function Draw-CenteredTextRuns($g, [float]$areaW, [float]$maxW, [float]$yBase, [
     $tot = 0.0; $ws = @(); $fs = @()
     for ($i = 0; $i -lt $runs.Count; $i++) {
       $r = $runs[$i]
-      $f = New-Object System.Drawing.Font($fam, [float]([Math]::Max(3.0, $px * $r.sc)), $style, [System.Drawing.GraphicsUnit]::Pixel)
+      $f = New-SafeFont $fam ([float]([Math]::Max(3.0, $px * $r.sc))) $style
       $w = $g.MeasureString($r.t, $f, 9999, $sfM).Width
       $fs += $f; $ws += $w; $tot += $w
       if ($i -gt 0) { $tot += $px * 0.16 }
@@ -439,8 +491,8 @@ function Draw-ThroughBadgeToEn($g, [float]$centerX, [float]$maxW, [float]$yBase,
   $px = $maxFontPx
   $g1 = 3.0 * $S; $g2 = 2.2 * $S
   while ($px -ge (6.0 * $S)) {
-    $fTo = New-Object System.Drawing.Font('Noto Sans', ($px * 0.88), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-    $fEn = New-Object System.Drawing.Font('Noto Sans', $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $fTo = New-SafeFont 'Noto Sans' ($px * 0.88) ([System.Drawing.FontStyle]::Regular)
+    $fEn = New-SafeFont 'Noto Sans' $px ([System.Drawing.FontStyle]::Regular)
     $wTo = $g.MeasureString('To', $fTo, 999, $sfM).Width
     $wEn = $g.MeasureString($enTxt, $fEn, 999, $sfM).Width
     $tot = $bd + $g1 + $wTo + $g2 + $wEn
@@ -669,9 +721,9 @@ function Render-CircularDirVia2x1($line, [bool]$isClockwise, [string]$dir, [stri
     $px = $maxPx
     $sfM = [System.Drawing.StringFormat]::GenericTypographic
     while ($px -gt 6) {
-      $fD = New-Object System.Drawing.Font($fam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-      $fM = New-Object System.Drawing.Font($fam, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-      $fP = New-Object System.Drawing.Font($fam, ($px * 0.88), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+      $fD = New-SafeFont $fam $px ([System.Drawing.FontStyle]::Regular)
+      $fM = New-SafeFont $fam $px ([System.Drawing.FontStyle]::Regular)
+      $fP = New-SafeFont $fam ($px * 0.88) ([System.Drawing.FontStyle]::Regular)
       $wD = $g.MeasureString($dTxt, $fD, 9999, $sfM).Width
       $wP = if ($pTxt) { $g.MeasureString($pTxt, $fP, 9999, $sfM).Width } else { 0 }
       $wS = if ($stTxt) { $g.MeasureString($stTxt, $fM, 9999, $sfM).Width } else { 0 }
@@ -755,9 +807,9 @@ function Render-NSLabelTile($line, [string]$outFile, [int]$S) {
   $g.FillRectangle($bAcc, 0, 0, $cv.W, 6 * $S)
   $bAcc.Dispose()
 
-  $f1 = New-Object System.Drawing.Font('Noto Sans',    (15.0 * $S), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-  $f2 = New-Object System.Drawing.Font('Noto Sans TC', (23.0 * $S), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-  $f3 = New-Object System.Drawing.Font('Noto Sans JP', (15.5 * $S), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+  $f1 = New-SafeFont 'Noto Sans'    (15.0 * $S) ([System.Drawing.FontStyle]::Regular)
+  $f2 = New-SafeFont 'Noto Sans TC' (23.0 * $S) ([System.Drawing.FontStyle]::Regular)
+  $f3 = New-SafeFont 'Noto Sans JP' (15.5 * $S) ([System.Drawing.FontStyle]::Regular)
 
   Draw-BaselineText $g 'Next Station :' $f1 $bMuted (122 * $S) (43.5 * $S)  ([System.Drawing.StringAlignment]::Far)
   Draw-BaselineText $g '下一站：'       $f2 $bMuted (124 * $S) (78.5 * $S)  ([System.Drawing.StringAlignment]::Far)
@@ -1204,7 +1256,7 @@ function Draw-RouteConnCapsules($g, $connGroups, [float]$cx, [float]$colW, [floa
     }
 
     # Tighter left ⇄ icon column (vertically centered), 3 languages cleanly left-aligned right beside it
-    $fSym = New-Object System.Drawing.Font('Noto Sans', (6.2 * $S), [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+    $fSym = New-SafeFont 'Noto Sans' (6.2 * $S) ([System.Drawing.FontStyle]::Bold)
     Draw-BaselineText $g '⇄' $fSym $bSub (($px + 4.0) * $S) (($y + $pillH / 2.0 + 2.2) * $S) ([System.Drawing.StringAlignment]::Center)
     $fSym.Dispose()
 
@@ -1818,7 +1870,7 @@ function Draw-VertZhScaled($g, [string]$text, [float]$cx, [float]$yTop, [float]$
   $fPx = [Math]::Min($maxPx * $S, $step * 0.90)
   $totH = $step * $chars.Count
   $startY = $yBot * $S - $totH
-  $f = New-Object System.Drawing.Font('Noto Sans TC', $fPx, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+  $f = New-SafeFont 'Noto Sans TC' $fPx ([System.Drawing.FontStyle]::Bold)
   $br = New-Object System.Drawing.SolidBrush $col
   $sf = New-SF ([System.Drawing.StringAlignment]::Center) ([System.Drawing.StringAlignment]::Center)
   for ($i = 0; $i -lt $chars.Count; $i++) {
@@ -2725,7 +2777,7 @@ function Render-StationPillar($line, [string]$en, [string]$zh, [string]$hira, [s
   $zhStartY = $vTop + ($vHeight - $zhBlockH) / 2.0
   $zhX = if ($hira) { 54.0 * $S } else { 67.5 * $S }
 
-  $fZh = New-Object System.Drawing.Font('Noto Sans TC', $zhFontPx, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+  $fZh = New-SafeFont 'Noto Sans TC' $zhFontPx ([System.Drawing.FontStyle]::Regular)
   for ($i = 0; $i -lt $zhChars.Length; $i++) {
     $ch = [string]$zhChars[$i]
     $cy = $zhStartY + $i * $zhStep + $zhStep / 2.0
@@ -2740,7 +2792,7 @@ function Render-StationPillar($line, [string]$en, [string]$zh, [string]$hira, [s
     $hiBlockH = $hiStep * $hiChars.Length
     $hiStartY = $vTop + ($vHeight - $hiBlockH) / 2.0
     $hiX = 93.0 * $S
-    $fHi = New-Object System.Drawing.Font('Noto Sans JP', $hiFontPx, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $fHi = New-SafeFont 'Noto Sans JP' $hiFontPx ([System.Drawing.FontStyle]::Regular)
     for ($i = 0; $i -lt $hiChars.Length; $i++) {
       $ch = [string]$hiChars[$i]
       $cy = $hiStartY + $i * $hiStep + $hiStep / 2.0
@@ -3925,5 +3977,9 @@ $manifest = [PSCustomObject]@{
   totalPngs = $allPngCount
   lines = $manifestLines
 }
-$manifest | ConvertTo-Json -Depth 7 | Set-Content (Join-Path $DataDir 'manifest.json') -Encoding UTF8
+if ($Lines.Count -eq 0 -or $AllLines) {
+  $manifest | ConvertTo-Json -Depth 7 | Set-Content (Join-Path $DataDir 'manifest.json') -Encoding UTF8
+} else {
+  Write-Output "(Partial -Lines run: preserved existing full data/manifest.json)"
+}
 Write-Output "`nDONE! Rendered $renderedLineCount lines ($totalFiles PNGs), skipped $skippedLineCount unchanged lines. Total on disk: $allPngCount PNGs."
