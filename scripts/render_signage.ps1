@@ -1909,18 +1909,26 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
   $bThBrush = $null
 
   if ($isCirc -and $nRaw -ge 2) {
-    # Circular Line: modulo-N passed (up to 3), current, next 5 focus, remaining far (never hits fake terminus!)
+    # Circular Line: modulo-N passed (up to 3), current, dynamic full-size (<=9 ahead) OR skeleton (>=10 ahead, 100% horizontal!)
     $passed = @()
     $pCnt = [Math]::Min(3, $nRaw - 1)
     for ($k = $pCnt; $k -ge 1; $k--) {
       $pi = if ($travelDir -eq 'Forward') { ($curIdx - $k + $nRaw) % $nRaw } else { ($curIdx + $k) % $nRaw }
       $passed += $stops[$pi]
     }
+    $oCur = $passed.Count
     $curStop = $stops[$curIdx]
-    $focus = @(); $far = @()
+    $aheadCirc = @()
     for ($k = 1; $k -lt $nRaw; $k++) {
       $ai = if ($travelDir -eq 'Forward') { ($curIdx + $k) % $nRaw } else { ($curIdx - $k + $nRaw) % $nRaw }
-      if ($focus.Count -lt 5) { $focus += $stops[$ai] } else { $far += $stops[$ai] }
+      $aheadCirc += $stops[$ai]
+    }
+    $focus = @(); $far = @()
+    if ($aheadCirc.Count -le 9) {
+      $focus = @($aheadCirc)
+    } else {
+      $focus = @($aheadCirc[0..4])
+      $far   = @($aheadCirc[5..($aheadCirc.Count - 1)])
     }
     $ordered = @($passed) + @($curStop) + @($focus) + @($far)
     $N = $ordered.Count
@@ -1956,9 +1964,15 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     $curStop  = $ordered[$oCur]
     $termStop = $ordered[$N - 1]
     $passed = @(); for ($i = 0; $i -lt $oCur; $i++) { $passed += $ordered[$i] }
-    $focus  = @(); $far = @()
-    for ($i = $oCur + 1; $i -lt ($N - 1); $i++) {
-      if ($focus.Count -lt 5) { $focus += $ordered[$i] } else { $far += $ordered[$i] }
+    $aheadAll = @(); for ($i = $oCur + 1; $i -lt ($N - 1); $i++) { $aheadAll += $ordered[$i] }
+    $nAheadTotal = if ($oCur -lt ($N - 1)) { $aheadAll.Count + 1 } else { 0 }
+    $fullLimit = if ($passed.Count -eq 0) { 10 } else { 9 }
+    $focus = @(); $far = @()
+    if ($nAheadTotal -le $fullLimit) {
+      $focus = @($aheadAll)
+    } else {
+      $focus = @($aheadAll[0..4])
+      $far   = @($aheadAll[5..($aheadAll.Count - 1)])
     }
     $hasTerm = ($oCur -lt ($N - 1))
   }
@@ -1966,87 +1980,99 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
   $yLine = 57.0
   $mapX = { param([double]$pct) if ($dir -eq 'R') { return $W * $pct } else { return $W * (1.0 - $pct) } }
 
-  $xCur    = & $mapX 0.160
+  # Dynamic left margin based on passed stop count (reclaims dead space when 0, 1, or 2 passed stops!)
+  $xCurPct = if ($isCirc) { 0.160 }
+             elseif ($passed.Count -eq 0) { 0.068 }
+             elseif ($passed.Count -eq 1) { 0.112 }
+             elseif ($passed.Count -eq 2) { 0.136 }
+             else { 0.160 }
+  $xCur    = & $mapX $xCurPct
   $xFocEnd = & $mapX 0.625
-  $xFarEnd = if ($isCirc) { & $mapX 0.945 } else { & $mapX 0.892 }
-  $xTerm   = if ($isCirc) { & $mapX 0.978 } else { & $mapX 0.946 }
+  $xFarEnd = if ($isCirc) { & $mapX 0.915 } else { & $mapX 0.892 }
+  $xTerm   = if ($isCirc) { & $mapX 0.968 } else { & $mapX 0.946 }
 
-  $farSpan = [Math]::Abs($xFarEnd - $xFocEnd) - 16.0
-  $estColW = if ($far.Count -gt 0) { $farSpan / $far.Count } else { 999.0 }
-  $maxFarXch = 0
-  foreach ($fs in $far) {
-    $xD = Get-StationInterchangeData $line $fs.interchanges (Get-ConnectingStations ([string]$fs.name_en))
-    if ($xD.direct.Count -gt $maxFarXch) { $maxFarXch = $xD.direct.Count }
-  }
-  $estRows = if ($maxFarXch -gt 5) { [Math]::Ceiling($maxFarXch / 2.0) } else { [Math]::Max(1, $maxFarXch) }
-  $estDiamH = if ($maxFarXch -gt 0) { (56.0 - ($estRows - 1) * 1.2) / $estRows } else { 999.0 }
-  $estDiamW = if ($maxFarXch -gt 5) { ($estColW - 2.0) / 2.0 } else { $estColW - 1.5 }
-  # Trigger Auto Skeleton whenever far zone > 8 stops OR column width < 22 px so every stop stays readable in-game!
-  $useSkeleton = (-not $isCirc) -and (($far.Count -gt 8) -or ($N -gt 38) -or ($far.Count -gt 0 -and ($estColW -lt 22.0 -or [Math]::Min($estDiamH, $estDiamW) -lt 5.6)))
+  # 100% Zero-Vertical for ALL upcoming stops on BOTH linear and circular A-lines!
+  $useSkeleton = ($far.Count -gt 0)
 
   if ($useSkeleton -and $far.Count -gt 0) {
     $xFocEnd = & $mapX 0.560
   }
 
   # Balanced & Compact Centered Spacing:
-  # - Fix 5: When no far stops exist and <=4 stops ahead (e.g. A7 Luminaris Harbour -> Aquatic Heights), center tightly around x=384!
-  # - Fix 4: When Auto Skeleton is active, compute unified weighted coordinates across ALL visible nodes (cur + focus + kept + term)!
+  # - When no far stops exist and <=4 linear stops ahead, center tightly around x=384!
+  # - When Auto Skeleton is active (linear OR circular), compute unified weighted coordinates across ALL visible nodes!
   $customPassPos = $false
   $passGap = 108.0
   $skelKept = @()
   $skelAnchors = @()
   $skelNodeXByOrd = @{}
 
-  if (-not $isCirc -and $far.Count -eq 0) {
-    $nAhead = if ($hasTerm) { $focus.Count + 1 } else { 0 }
-    $showPassCnt = [Math]::Min($passed.Count, 3)
-    $passGap = if ($showPassCnt -eq 0) { 0.0 } elseif ($showPassCnt -eq 1) { 58.0 } elseif ($showPassCnt -eq 2) { 86.0 } else { 108.0 }
-    if ($nAhead -eq 0) {
-      $customPassPos = $true
-      $xCur = if ($dir -eq 'R') { 384.0 + $passGap / 2.0 } else { 384.0 - $passGap / 2.0 }
-      $xTerm = $xCur
-      $fStart = $xCur; $fEnd = $xCur; $fStep = 0; $colW = 64.0; $xLastFoc = $xCur
-    } elseif ($nAhead -le 4) {
-      $customPassPos = $true
-      $maxStep = switch ($nAhead) { 1 { 132.0 } 2 { 116.0 } 3 { 106.0 } default { 98.0 } }
-      $actSpan = $nAhead * $maxStep
-      $totBlock = $passGap + $actSpan
-      if ($dir -eq 'R') {
-        $leftEdge = 384.0 - $totBlock / 2.0
-        $xCur = $leftEdge + $passGap
-        $xTerm = $xCur + $actSpan
-      } else {
-        $rightEdge = 384.0 + $totBlock / 2.0
-        $xCur = $rightEdge - $passGap
-        $xTerm = $xCur - $actSpan
-      }
-      $evenStep = ($xTerm - $xCur) / [double]$nAhead
+  if ($far.Count -eq 0) {
+    if ($isCirc) {
+      $circEnd = & $mapX 0.915
+      $evenSpan = $circEnd - $xCur
+      $evenStep = $evenSpan / [double][Math]::Max(1, $focus.Count)
       $fStart = $xCur + $evenStep
       $fStep  = $evenStep
       $fEnd   = $xCur + $focus.Count * $evenStep
-      $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 8.0))
+      $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 6.0))
       $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
     } else {
-      $nAhead = $focus.Count + 1
-      $evenSpan = $xTerm - $xCur
-      $evenStep = $evenSpan / [double]$nAhead
-      $fStart = $xCur + $evenStep
-      $fStep  = $evenStep
-      $fEnd   = $xCur + $focus.Count * $evenStep
-      $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 8.0))
-      $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+      $nAhead = if ($hasTerm) { $focus.Count + 1 } else { 0 }
+      $showPassCnt = [Math]::Min($passed.Count, 3)
+      $passGap = if ($showPassCnt -eq 0) { 0.0 } elseif ($showPassCnt -eq 1) { 58.0 } elseif ($showPassCnt -eq 2) { 86.0 } else { 108.0 }
+      if ($nAhead -eq 0) {
+        $customPassPos = $true
+        $xCur = if ($dir -eq 'R') { 384.0 + $passGap / 2.0 } else { 384.0 - $passGap / 2.0 }
+        $xTerm = $xCur
+        $fStart = $xCur; $fEnd = $xCur; $fStep = 0; $colW = 64.0; $xLastFoc = $xCur
+      } elseif ($nAhead -le 4) {
+        $customPassPos = $true
+        $maxStep = switch ($nAhead) { 1 { 132.0 } 2 { 116.0 } 3 { 106.0 } default { 98.0 } }
+        $actSpan = $nAhead * $maxStep
+        $totBlock = $passGap + $actSpan
+        if ($dir -eq 'R') {
+          $leftEdge = 384.0 - $totBlock / 2.0
+          $xCur = $leftEdge + $passGap
+          $xTerm = $xCur + $actSpan
+        } else {
+          $rightEdge = 384.0 + $totBlock / 2.0
+          $xCur = $rightEdge - $passGap
+          $xTerm = $xCur - $actSpan
+        }
+        $evenStep = ($xTerm - $xCur) / [double]$nAhead
+        $fStart = $xCur + $evenStep
+        $fStep  = $evenStep
+        $fEnd   = $xCur + $focus.Count * $evenStep
+        $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 8.0))
+        $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+      } else {
+        $evenSpan = $xTerm - $xCur
+        $evenStep = $evenSpan / [double]$nAhead
+        $fStart = $xCur + $evenStep
+        $fStep  = $evenStep
+        $fEnd   = $xCur + $focus.Count * $evenStep
+        $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 6.0))
+        $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+      }
     }
   } elseif ($useSkeleton -and $far.Count -gt 0) {
-    # Pre-select kept hubs so ALL visible nodes (cur + focus + kept + term) share ONE unified weighted spacing!
+    # Pre-select kept hubs so ALL visible nodes (cur + focus + kept + term/circ_end) share ONE unified weighted spacing!
     $hubPat = 'Central|Citadelux|Origin|Plains|Harbour|Bay|Twilight|Peninsula|Port|Embervault|Inju|Etrior|Silverveil|Dreamspire|Ngan Tong|城心|中央|上野|港|灣|燼域|銀霧|搖夢|銀塘'
+    $allFarCand = @()
     for ($i = 0; $i -lt $far.Count; $i++) {
       $st = $far[$i]
       $ordIdx = $oCur + 1 + $focus.Count + $i
       $extraEx = if ($handoffOrdIdx -ge 0 -and $ordIdx -gt $handoffOrdIdx -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
       $xD = Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations ([string]$st.name_en)) $extraEx
+      $cand = [PSCustomObject]@{ farIdx = $i; stop = $st; xch = $xD; ordIdx = $ordIdx }
+      $allFarCand += $cand
       if ($xD.direct.Count -ge 2 -or $st.name_en -match $hubPat -or ($handoffOrdIdx -ge 0 -and $ordIdx -eq $handoffOrdIdx)) {
-        $skelKept += [PSCustomObject]@{ farIdx = $i; stop = $st; xch = $xD; ordIdx = $ordIdx }
+        $skelKept += $cand
       }
+    }
+    if ($isCirc -and $skelKept.Count -eq 0 -and $allFarCand.Count -gt 0) {
+      $skelKept = @($allFarCand | Sort-Object { $_.xch.direct.Count } -Descending | Select-Object -First ([Math]::Min(3, $allFarCand.Count)) | Sort-Object farIdx)
     }
     if ($skelKept.Count -gt 3) {
       $mustKeep = @($skelKept | Where-Object { $handoffOrdIdx -ge 0 -and $_.ordIdx -eq $handoffOrdIdx })
@@ -2062,7 +2088,18 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     foreach ($kn in $skelKept) {
       $visList += [PSCustomObject]@{ ordIdx = $kn.ordIdx; kind = 'kept'; stop = $kn.stop; farIdx = $kn.farIdx; xch = $kn.xch }
     }
-    $visList += [PSCustomObject]@{ ordIdx = ($N - 1); kind = 'term'; stop = $termStop; farIdx = $far.Count; xch = $null }
+    $hasCircTail = $false
+    if ($isCirc) {
+      $lastOrd = $visList[$visList.Count - 1].ordIdx
+      if ($lastOrd -lt ($N - 1)) {
+        $hasCircTail = $true
+        $visList += [PSCustomObject]@{ ordIdx = $N; kind = 'circ_end'; stop = $null; farIdx = $far.Count; xch = $null }
+      }
+      $endX = if ($hasCircTail) { if ($dir -eq 'R') { 754.0 } else { 14.0 } } else { & $mapX 0.915 }
+    } else {
+      $visList += [PSCustomObject]@{ ordIdx = ($N - 1); kind = 'term'; stop = $termStop; farIdx = $far.Count; xch = $null }
+      $endX = $xTerm
+    }
 
     $segWeights = @()
     $totW = 0.0
@@ -2072,11 +2109,11 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
       $segWeights += $segW
       $totW += $segW
     }
-    $unitW = ($xTerm - $xCur) / [Math]::Max($totW, 1.0)
+    $unitW = ($endX - $xCur) / [Math]::Max($totW, 1.0)
     $cumX = $xCur
     for ($vi = 0; $vi -lt $visList.Count; $vi++) {
       $skelNodeXByOrd[$visList[$vi].ordIdx] = $cumX
-      if ($visList[$vi].kind -in @('kept','term') -or $vi -eq $focus.Count) {
+      if ($visList[$vi].kind -in @('kept','term','circ_end') -or $vi -eq $focus.Count) {
         $skelAnchors += [PSCustomObject]@{ x = $cumX; ordIdx = $visList[$vi].ordIdx; kind = $visList[$vi].kind; farIdx = $visList[$vi].farIdx; stop = $visList[$vi].stop; xch = $visList[$vi].xch }
       }
       if ($vi -lt $segWeights.Count) { $cumX += $segWeights[$vi] * $unitW }
@@ -2126,10 +2163,17 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
       if ($dir -eq 'R') { $p0 = $xCur - $passGap; $p1 = $xCur - 50.0 }
       else              { $p0 = $xCur + $passGap; $p1 = $xCur + 50.0 }
       $firstPassX = if ($showPass.Count -eq 1) { $xCur + $(if ($dir -eq 'R') { -54.0 } else { 54.0 }) } else { $p0 }
+    } elseif ($showPass.Count -eq 1) {
+      $firstPassX = $xCur + $(if ($dir -eq 'R') { -50.0 } else { 50.0 })
+      $p0 = $firstPassX; $p1 = $firstPassX
+    } elseif ($showPass.Count -eq 2) {
+      $p0 = $xCur + $(if ($dir -eq 'R') { -76.0 } else { 68.0 })
+      $p1 = $xCur + $(if ($dir -eq 'R') { -44.0 } else { 38.0 })
+      $firstPassX = $p0
     } else {
       $p0 = if ($dir -eq 'R') { & $mapX 0.028 } else { & $mapX 0.052 }
       $p1 = if ($dir -eq 'R') { & $mapX 0.095 } else { & $mapX 0.106 }
-      $firstPassX = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 }
+      $firstPassX = $p0
     }
     # Only extend gray bar to canvas edge when more than 3 passed stops exist (or Circular); otherwise stop cleanly at the terminus dot!
     $passStart = if ($isCirc -or $passed.Count -gt 3) { if ($dir -eq 'R') { 0.0 } else { $W } } else { $firstPassX }
@@ -2154,15 +2198,20 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
 
   # 2. Active Solid Track Line (with through-service color switch + circular edge arrowhead)
   if ($isCirc) {
-    $lineEnd = if ($dir -eq 'R') { 754.0 } else { 14.0 }
-    $lx1 = [Math]::Min($xCur, $lineEnd); $lx2 = [Math]::Max($xCur, $lineEnd)
-    $g.FillRectangle($bAcc, ($lx1 * $S), (($yLine - 3.6) * $S), (($lx2 - $lx1) * $S), (7.2 * $S))
-    if ($dir -eq 'R') {
-      $ap = @((New-Object System.Drawing.PointF (750*$S),(($yLine-8.5)*$S)), (New-Object System.Drawing.PointF (764*$S),($yLine*$S)), (New-Object System.Drawing.PointF (750*$S),(($yLine+8.5)*$S)))
-      $g.FillPolygon($bAcc, $ap)
+    if ($useSkeleton) {
+      $lx1 = [Math]::Min($xCur, $xLastFoc); $lx2 = [Math]::Max($xCur, $xLastFoc)
+      if ($lx2 -gt $lx1) { $g.FillRectangle($bAcc, ($lx1 * $S), (($yLine - 3.6) * $S), (($lx2 - $lx1) * $S), (7.2 * $S)) }
     } else {
-      $ap = @((New-Object System.Drawing.PointF (18*$S),(($yLine-8.5)*$S)), (New-Object System.Drawing.PointF (4*$S),($yLine*$S)), (New-Object System.Drawing.PointF (18*$S),(($yLine+8.5)*$S)))
-      $g.FillPolygon($bAcc, $ap)
+      $lineEnd = if ($dir -eq 'R') { 754.0 } else { 14.0 }
+      $lx1 = [Math]::Min($xCur, $lineEnd); $lx2 = [Math]::Max($xCur, $lineEnd)
+      $g.FillRectangle($bAcc, ($lx1 * $S), (($yLine - 3.6) * $S), (($lx2 - $lx1) * $S), (7.2 * $S))
+      if ($dir -eq 'R') {
+        $ap = @((New-Object System.Drawing.PointF (750*$S),(($yLine-8.5)*$S)), (New-Object System.Drawing.PointF (764*$S),($yLine*$S)), (New-Object System.Drawing.PointF (750*$S),(($yLine+8.5)*$S)))
+        $g.FillPolygon($bAcc, $ap)
+      } else {
+        $ap = @((New-Object System.Drawing.PointF (18*$S),(($yLine-8.5)*$S)), (New-Object System.Drawing.PointF (4*$S),($yLine*$S)), (New-Object System.Drawing.PointF (18*$S),(($yLine+8.5)*$S)))
+        $g.FillPolygon($bAcc, $ap)
+      }
     }
   } elseif ($hasTerm) {
     $solidEnd = if (-not $useSkeleton -or $far.Count -eq 0) { $xTerm } else { $xLastFoc }
@@ -2336,6 +2385,22 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         $g.FillEllipse([System.Drawing.Brushes]::White, (($xLastFoc - 6.0) * $S), (($yLine - 6.0) * $S), (12 * $S), (12 * $S))
       }
 
+      if ($isCirc -and $anchors.Count -gt 0) {
+        $lastAnch = $anchors[$anchors.Count - 1]
+        if ($lastAnch.kind -ne 'circ_end') {
+          $cEndTip = if ($dir -eq 'R') { 754.0 } else { 14.0 }
+          $cx1 = [Math]::Min($lastAnch.x, $cEndTip); $cx2 = [Math]::Max($lastAnch.x, $cEndTip)
+          if ($cx2 -gt $cx1) { $g.FillRectangle($bAcc, ($cx1 * $S), (($yLine - 3.6) * $S), (($cx2 - $cx1) * $S), (7.2 * $S)) }
+        }
+        if ($dir -eq 'R') {
+          $ap = @((New-Object System.Drawing.PointF (750*$S),(($yLine-8.5)*$S)), (New-Object System.Drawing.PointF (764*$S),($yLine*$S)), (New-Object System.Drawing.PointF (750*$S),(($yLine+8.5)*$S)))
+          $g.FillPolygon($bAcc, $ap)
+        } else {
+          $ap = @((New-Object System.Drawing.PointF (18*$S),(($yLine-8.5)*$S)), (New-Object System.Drawing.PointF (4*$S),($yLine*$S)), (New-Object System.Drawing.PointF (18*$S),(($yLine+8.5)*$S)))
+          $g.FillPolygon($bAcc, $ap)
+        }
+      }
+
       foreach ($nd in ($anchors | Where-Object { $_.kind -eq 'kept' })) {
         $kx = $nd.x; $st = $nd.stop
         $uEn = [string]$st.name_en; $uZh = [string]$st.name_zh; $uHi = Get-Hira $uEn
@@ -2346,7 +2411,14 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         } else {
           $g.FillEllipse([System.Drawing.Brushes]::White, (($kx - 5.5) * $S), (($yLine - 5.5) * $S), (11 * $S), (11 * $S))
         }
-        [void](Draw-SmartDirectBadges $g $nd.xch.direct $kx 66.0 ($colW - 2.0) 58.0 $S)
+        $kConns = $nd.xch.connGroups.Count
+        $kConnH = if ($kConns -eq 0) { 0.0 } else { [Math]::Min(42.0, $kConns * 19.5) }
+        $kDirH  = 124.5 - 66.0 - $(if ($kConns -gt 0) { $kConnH + 3.0 } else { 0.0 })
+        $kAfterY = Draw-SmartDirectBadges $g $nd.xch.direct $kx 66.0 ($colW - 2.0) $kDirH $S
+        if ($kConns -gt 0) {
+          $kCapTop = [Math]::Max(($kAfterY + 2.0), 66.0)
+          Draw-RouteConnCapsules $g $nd.xch.connGroups $kx $colW $kCapTop (124.5 - $kCapTop) $S
+        }
       }
     }
   }
@@ -2360,8 +2432,13 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     $g.FillEllipse($termDot, (($xTerm - 3.6) * $S), (($yLine - 3.6) * $S), (7.2 * $S), (7.2 * $S))
     $extraExT = if ($handoffOrdIdx -ge 0 -and ($N - 1) -gt $handoffOrdIdx -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
     $tXch = Get-StationInterchangeData $line $termStop.interchanges (Get-ConnectingStations $tEn) $extraExT
-    if ($tXch.direct.Count -gt 0) {
-      [void](Draw-SmartDirectBadges $g $tXch.direct $xTerm 66.0 58.0 58.0 $S)
+    $tConns = $tXch.connGroups.Count
+    $tConnH = if ($tConns -eq 0) { 0.0 } else { [Math]::Min(42.0, $tConns * 19.5) }
+    $tDirH  = 124.5 - 66.0 - $(if ($tConns -gt 0) { $tConnH + 3.0 } else { 0.0 })
+    $tAfterY = if ($tXch.direct.Count -gt 0) { Draw-SmartDirectBadges $g $tXch.direct $xTerm 66.0 58.0 $tDirH $S } else { 66.0 }
+    if ($tConns -gt 0) {
+      $tCapTop = [Math]::Max(($tAfterY + 2.0), 66.0)
+      Draw-RouteConnCapsules $g $tXch.connGroups $xTerm 60.0 $tCapTop (124.5 - $tCapTop) $S
     }
   }
 
@@ -3087,7 +3164,7 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
 
 function Get-LineFingerprint($ln, [int]$S) {
   $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append("v13-aline86-polish-a16a24-scale$S|")
+  [void]$sb.Append("v14-aline86-zerovert-scale$S|")
   [void]$sb.Append("|LH:" + (Get-LineHira $ln.line_code))
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
