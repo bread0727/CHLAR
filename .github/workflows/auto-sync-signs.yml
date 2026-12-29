@@ -48,6 +48,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
           $fontsLocal = Join-Path $PWD '.fonts'
           New-Item -ItemType Directory -Force -Path $fontsLocal | Out-Null
           Add-Type -TypeDefinition @"
@@ -68,7 +69,7 @@ jobs:
           $pfc = New-Object System.Drawing.Text.PrivateFontCollection
           $dlCount = 0
           foreach ($sp in $specs) {
-            $css = (Invoke-WebRequest -Uri $sp.css -Headers @{ 'User-Agent' = $ua } -UseBasicParsing).Content
+            $css = (curl.exe -fsSL -A "$ua" "$($sp.css)") -join "`n"
             $urls = @([regex]::Matches($css, 'https://[^\)]+\.ttf') | ForEach-Object { $_.Value } | Select-Object -Unique)
             if ($urls.Count -eq 0) {
               throw "No static TTF URLs returned for $($sp.slug)"
@@ -77,7 +78,8 @@ jobs:
             foreach ($u in $urls) {
               $idx++
               $dest = Join-Path $fontsLocal "$($sp.slug)_$idx.ttf"
-              Invoke-WebRequest -Uri $u -OutFile $dest -UseBasicParsing
+              curl.exe -fsSL -o "$dest" "$u"
+              if ($LASTEXITCODE -ne 0) { throw "curl failed downloading $u" }
               [void][FontReg]::AddFontResourceW($dest)
               $pfc.AddFontFile($dest)
               $dlCount++
