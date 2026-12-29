@@ -135,8 +135,17 @@ try {
       if ($path -eq '/api/sync-status') {
         $running = ($null -ne $syncProc -and -not $syncProc.HasExited)
         $exitCode = if ($null -ne $syncProc -and $syncProc.HasExited) { $syncProc.ExitCode } else { $null }
-        $logTxt = if (Test-Path $syncLog) { Get-Content $syncLog -Raw -Encoding UTF8 -ErrorAction SilentlyContinue } else { '' }
-        Send-Json $res @{ running = $running; exitCode = $exitCode; log = $logTxt }
+        $logTxt = ''
+        if (Test-Path $syncLog) {
+          try {
+            $fs = [System.IO.File]::Open($syncLog, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+            $srLog = New-Object System.IO.StreamReader($fs, [System.Text.Encoding]::UTF8)
+            $logTxt = [string]$srLog.ReadToEnd()
+            $srLog.Close()
+            $fs.Close()
+          } catch {}
+        }
+        Send-Json $res @{ running = $running; exitCode = $exitCode; log = [string]$logTxt }
         continue
       }
 

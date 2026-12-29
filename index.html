@@ -2609,7 +2609,8 @@
           const r = await fetch('/api/sync-status', { cache: 'no-store' });
           const st = await r.json();
           if (st.log) {
-            $('localSyncLog').textContent = st.log;
+            const logStr = typeof st.log === 'string' ? st.log : (st.log && typeof st.log.value === 'string' ? st.log.value : JSON.stringify(st.log, null, 2));
+            $('localSyncLog').textContent = logStr;
             $('localSyncLog').scrollTop = $('localSyncLog').scrollHeight;
           }
           if (!st.running) {

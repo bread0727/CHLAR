@@ -70,6 +70,10 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
+    if (request.method === 'GET' && path === '/' && !request.headers.get('X-AR-Passcode')) {
+      return Response.redirect('https://bread0727.github.io/CHLAR/', 302);
+    }
+
     if (!env.AR_PASSCODE) {
       return jsonResp({ ok: false, error: 'Worker secret AR_PASSCODE is not configured yet.', missing: ['AR_PASSCODE'] }, 500, origin);
     }
