@@ -270,7 +270,7 @@
                           "name_en":  "Luk Shui",
                           "name_zh":  "鹿穗",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -320,7 +320,7 @@
                           "name_en":  "Allied Twilight",
                           "name_zh":  "聯夕",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -377,7 +377,7 @@
                           "name_en":  "Morijiomachi",
                           "name_zh":  "森汐町",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -399,7 +399,7 @@
                           "name_en":  "Etrior",
                           "name_zh":  "逸景",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -463,7 +463,7 @@
                           "name_en":  "Blahval",
                           "name_zh":  "藍鯨",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "2, 3",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -485,7 +485,7 @@
                           "name_en":  "Verdant Pool",
                           "name_zh":  "翠瀾泊",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 3",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -514,10 +514,17 @@
                           "name_en":  "Veiling Downs",
                           "name_zh":  "雲霧原",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O10",
+                                                   "name":  "Namiumi Line",
+                                                   "name_zh":  "浪海線",
+                                                   "colour_hex":  "#0044FF"
+                                               },
                                                {
                                                    "company":  "AR",
                                                    "line_code":  "A11",
@@ -543,7 +550,7 @@
                           "name_en":  "Upper Plains",
                           "name_zh":  "上野",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -670,7 +677,7 @@
                           "name_en":  "Silverveil",
                           "name_zh":  "銀霧",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -727,7 +734,7 @@
                           "name_en":  "Dreamspire",
                           "name_zh":  "搖夢",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -777,7 +784,7 @@
                           "name_en":  "Tokiwagawa",
                           "name_zh":  "常盤河",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -1893,6 +1900,13 @@
                           "branch_id":  null,
                           "interchanges":  [
                                                {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O10",
+                                                   "name":  "Namiumi Line",
+                                                   "name_zh":  "浪海線",
+                                                   "colour_hex":  "#0044FF"
+                                               },
+                                               {
                                                    "company":  "AR",
                                                    "line_code":  "A1",
                                                    "name":  "Rephoenix Line",
@@ -2124,7 +2138,7 @@
                           "name_en":  "Shirakako",
                           "name_zh":  "白圍",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2146,7 +2160,7 @@
                           "name_en":  "Emerald Spiral North",
                           "name_zh":  "玉轉北",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2162,7 +2176,7 @@
                           "name_en":  "Egret Shallows",
                           "name_zh":  "鷺泊",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2191,7 +2205,7 @@
                           "name_en":  "Upper Plains",
                           "name_zh":  "上野",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2318,7 +2332,7 @@
                           "name_en":  "Mountroot",
                           "name_zh":  "山源",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2347,7 +2361,7 @@
                           "name_en":  "Nocturne Spire",
                           "name_zh":  "夜曲塔",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2411,7 +2425,7 @@
                           "name_en":  "Mistglass River",
                           "name_zh":  "琉緲河",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2475,7 +2489,7 @@
                           "name_en":  "Ardeasabul",
                           "name_zh":  "白鶴沙",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2490,8 +2504,8 @@
                           "code":  null,
                           "name_en":  "Ficoprotus",
                           "name_zh":  "榕滘",
-                          "station_status":  null,
-                          "platform_number":  null,
+                          "station_status":  "OPEN",
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2506,8 +2520,8 @@
                           "code":  null,
                           "name_en":  "Vermilion Bridge",
                           "name_zh":  "朱雀橋",
-                          "station_status":  null,
-                          "platform_number":  null,
+                          "station_status":  "OPEN",
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2522,8 +2536,8 @@
                           "code":  null,
                           "name_en":  "Ling Chung",
                           "name_zh":  "菱涌",
-                          "station_status":  null,
-                          "platform_number":  null,
+                          "station_status":  "OPEN",
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -2782,7 +2796,7 @@
                                                "name_en":  "Shirakako",
                                                "name_zh":  "白圍",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "3, 4",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -2804,7 +2818,7 @@
                                                "name_en":  "Emerald Spiral North",
                                                "name_zh":  "玉轉北",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -2820,7 +2834,7 @@
                                                "name_en":  "Egret Shallows",
                                                "name_zh":  "鷺泊",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -2849,7 +2863,7 @@
                                                "name_en":  "Upper Plains",
                                                "name_zh":  "上野",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "3, 4",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -2976,7 +2990,7 @@
                                                "name_en":  "Mountroot",
                                                "name_zh":  "山源",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -3005,7 +3019,7 @@
                                                "name_en":  "Nocturne Spire",
                                                "name_zh":  "夜曲塔",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -3069,7 +3083,7 @@
                                                "name_en":  "Mistglass River",
                                                "name_zh":  "琉緲河",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -3133,7 +3147,7 @@
                                                "name_en":  "Ardeasabul",
                                                "name_zh":  "白鶴沙",
                                                "station_status":  "OPEN",
-                                               "platform_number":  null,
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -3148,8 +3162,8 @@
                                                "code":  null,
                                                "name_en":  "Ficoprotus",
                                                "name_zh":  "榕滘",
-                                               "station_status":  null,
-                                               "platform_number":  null,
+                                               "station_status":  "OPEN",
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -3164,8 +3178,8 @@
                                                "code":  null,
                                                "name_en":  "Vermilion Bridge",
                                                "name_zh":  "朱雀橋",
-                                               "station_status":  null,
-                                               "platform_number":  null,
+                                               "station_status":  "OPEN",
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -3180,8 +3194,8 @@
                                                "code":  null,
                                                "name_en":  "Ling Chung",
                                                "name_zh":  "菱涌",
-                                               "station_status":  null,
-                                               "platform_number":  null,
+                                               "station_status":  "OPEN",
+                                               "platform_number":  "1, 2",
                                                "level":  null,
                                                "branch_id":  null,
                                                "interchanges":  [
@@ -3308,17 +3322,10 @@
                           "name_en":  "Argentear Loch",
                           "name_zh":  "淚瓊湖",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
-                                               {
-                                                   "company":  "ISR",
-                                                   "line_code":  "O10",
-                                                   "name":  "Namiumi Line",
-                                                   "name_zh":  "浪海線",
-                                                   "colour_hex":  "#0044FF"
-                                               },
                                                {
                                                    "company":  "AR",
                                                    "line_code":  "A7",
@@ -3337,7 +3344,7 @@
                           "name_en":  "Origin",
                           "name_zh":  "原點",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "7, 10",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -3777,7 +3784,7 @@
                           "name_en":  "Luk Shui",
                           "name_zh":  "鹿穗",
                           "station_status":  "UNDER_CONSTRUCTION",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -4440,6 +4447,13 @@
                                                    "name":  "Celestial Circuit",
                                                    "name_zh":  "天環線",
                                                    "colour_hex":  "#00A2E8"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "η-1",
+                                                   "name":  "Luminvelo Line",
+                                                   "name_zh":  "溯光線",
+                                                   "colour_hex":  "#00FFFF"
                                                }
                                            ]
                       },
@@ -4703,7 +4717,7 @@
                           "name_en":  "Origin",
                           "name_zh":  "原點",
                           "station_status":  null,
-                          "platform_number":  null,
+                          "platform_number":  "11, 12",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -4794,6 +4808,13 @@
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O10",
+                                                   "name":  "Namiumi Line",
+                                                   "name_zh":  "浪海線",
+                                                   "colour_hex":  "#0044FF"
+                                               },
                                                {
                                                    "company":  "UR",
                                                    "line_code":  "U20",
@@ -5550,6 +5571,13 @@
                                                    "name":  "Nautis Line",
                                                    "name_zh":  "海瀾線",
                                                    "colour_hex":  "#0077B6"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "η-1",
+                                                   "name":  "Luminvelo Line",
+                                                   "name_zh":  "溯光線",
+                                                   "colour_hex":  "#00FFFF"
                                                },
                                                {
                                                    "company":  "ISR",
@@ -6871,7 +6899,7 @@
                           "name_en":  "Allied Twilight",
                           "name_zh":  "聯夕",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -6928,7 +6956,7 @@
                           "name_en":  "Origin",
                           "name_zh":  "原點",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "5, 6",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -6998,8 +7026,8 @@
                           "code":  null,
                           "name_en":  "Wang Tuen Ngai",
                           "name_zh":  "橫斷崖",
-                          "station_status":  null,
-                          "platform_number":  null,
+                          "station_status":  "OPEN",
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -7041,8 +7069,8 @@
                           "code":  null,
                           "name_en":  "Elm Creek",
                           "name_zh":  "榆浦",
-                          "station_status":  null,
-                          "platform_number":  null,
+                          "station_status":  "OPEN",
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -7128,7 +7156,7 @@
                           "name_en":  "Stony Ford",
                           "name_zh":  "青石渡",
                           "station_status":  null,
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -7918,6 +7946,13 @@
                           "branch_id":  null,
                           "interchanges":  [
                                                {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O10",
+                                                   "name":  "Namiumi Line",
+                                                   "name_zh":  "浪海線",
+                                                   "colour_hex":  "#0044FF"
+                                               },
+                                               {
                                                    "company":  "AR",
                                                    "line_code":  "A16",
                                                    "name":  "Brightpine Line",
@@ -8038,13 +8073,6 @@
                                                    "name":  "Alpha 4",
                                                    "name_zh":  "特快 · 肆",
                                                    "colour_hex":  "#E2F3E4"
-                                               },
-                                               {
-                                                   "company":  "ISR",
-                                                   "line_code":  "η-1",
-                                                   "name":  "Luminvelo Line",
-                                                   "name_zh":  "溯光線",
-                                                   "colour_hex":  "#00FFFF"
                                                },
                                                {
                                                    "company":  "AR",
@@ -8284,6 +8312,13 @@
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O10",
+                                                   "name":  "Namiumi Line",
+                                                   "name_zh":  "浪海線",
+                                                   "colour_hex":  "#0044FF"
+                                               },
                                                {
                                                    "company":  "AR",
                                                    "line_code":  "A1",
@@ -9753,7 +9788,7 @@
                           "name_en":  "Vastness Point",
                           "name_zh":  "蒼茫角",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -9769,7 +9804,7 @@
                           "name_en":  "Starview Terrace",
                           "name_zh":  "星望台",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -9791,7 +9826,7 @@
                           "name_en":  "Crescent West",
                           "name_zh":  "海月西",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -9807,7 +9842,7 @@
                           "name_en":  "Itte",
                           "name_zh":  "一手",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -9823,7 +9858,7 @@
                           "name_en":  "Nakaikage",
                           "name_zh":  "中伊陰",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -9845,7 +9880,7 @@
                           "name_en":  "Shin-Ikage",
                           "name_zh":  "新伊陰",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -9861,7 +9896,7 @@
                           "name_en":  "Higashi-Iharu-Minamigata",
                           "name_zh":  "東伊陽南方",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -9883,7 +9918,7 @@
                           "name_en":  "Isesaki-Furukawa",
                           "name_zh":  "伊勢崎古川",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -10531,7 +10566,7 @@
                           "name_en":  "Elarion",
                           "name_zh":  "靈龍城",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -10560,7 +10595,7 @@
                           "name_en":  "Etriea",
                           "name_zh":  "禧宏",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -10735,13 +10770,6 @@
                                                    "name":  "Alpha 4",
                                                    "name_zh":  "特快 · 肆",
                                                    "colour_hex":  "#E2F3E4"
-                                               },
-                                               {
-                                                   "company":  "ISR",
-                                                   "line_code":  "η-1",
-                                                   "name":  "Luminvelo Line",
-                                                   "name_zh":  "溯光線",
-                                                   "colour_hex":  "#00FFFF"
                                                },
                                                {
                                                    "company":  "UR",
@@ -11896,7 +11924,7 @@
                           "name_en":  "Shirakako",
                           "name_zh":  "白圍",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -11918,7 +11946,7 @@
                           "name_en":  "Tsing O",
                           "name_zh":  "青澳",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -12263,8 +12291,8 @@
                           "code":  null,
                           "name_en":  "Starview Terrace",
                           "name_zh":  "星望台",
-                          "station_status":  null,
-                          "platform_number":  null,
+                          "station_status":  "OPEN",
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -12285,8 +12313,8 @@
                           "code":  null,
                           "name_en":  "Echo Sill Island",
                           "name_zh":  "回台島",
-                          "station_status":  null,
-                          "platform_number":  null,
+                          "station_status":  "OPEN",
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -12315,7 +12343,7 @@
                           "name_en":  "Blahaj",
                           "name_zh":  "青藍鯊",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -12344,7 +12372,7 @@
                           "name_en":  "Miraleaf Outpost",
                           "name_zh":  "漠影林",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -12983,7 +13011,7 @@
                           "name_en":  "Elvyn",
                           "name_zh":  "嵐林",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13005,7 +13033,7 @@
                           "name_en":  "Miraleaf Outpost",
                           "name_zh":  "漠影林",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "5, 6",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13288,7 +13316,7 @@
                           "name_en":  "Miraleaf Outpost",
                           "name_zh":  "漠影林",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13324,7 +13352,7 @@
                           "name_en":  "Ashridge",
                           "name_zh":  "灰嶺",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13353,7 +13381,7 @@
                           "name_en":  "Blahval",
                           "name_zh":  "藍鯨",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13375,7 +13403,7 @@
                           "name_en":  "Elarion",
                           "name_zh":  "靈龍城",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13404,7 +13432,7 @@
                           "name_en":  "Mistraglen",
                           "name_zh":  "傲泠谷",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13482,17 +13510,10 @@
                           "name_en":  "Argentear Loch",
                           "name_zh":  "淚瓊湖",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
-                                               {
-                                                   "company":  "ISR",
-                                                   "line_code":  "O10",
-                                                   "name":  "Namiumi Line",
-                                                   "name_zh":  "浪海線",
-                                                   "colour_hex":  "#0044FF"
-                                               },
                                                {
                                                    "company":  "AR",
                                                    "line_code":  "A13",
@@ -13511,7 +13532,7 @@
                           "name_en":  "Origin",
                           "name_zh":  "原點",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "8, 9",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13646,7 +13667,7 @@
                           "name_en":  "Mistraglen",
                           "name_zh":  "傲泠谷",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "3, 4",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -13820,13 +13841,6 @@
                                                    "name":  "Alpha 4",
                                                    "name_zh":  "特快 · 肆",
                                                    "colour_hex":  "#E2F3E4"
-                                               },
-                                               {
-                                                   "company":  "ISR",
-                                                   "line_code":  "η-1",
-                                                   "name":  "Luminvelo Line",
-                                                   "name_zh":  "溯光線",
-                                                   "colour_hex":  "#00FFFF"
                                                },
                                                {
                                                    "company":  "AR",
@@ -14150,7 +14164,7 @@
                           "name_en":  "Verdant Pool",
                           "name_zh":  "翠瀾泊",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "5, 6",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -14179,7 +14193,7 @@
                           "name_en":  "Canyon Crest North",
                           "name_zh":  "峽嶺北",
                           "station_status":  "OPEN",
-                          "platform_number":  null,
+                          "platform_number":  "1, 2",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -16454,7 +16468,7 @@
                           "name_en":  "Upper Plains",
                           "name_zh":  "上野",
                           "station_status":  null,
-                          "platform_number":  null,
+                          "platform_number":  "9, 10",
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
@@ -17242,13 +17256,6 @@
                                                    "name":  "Emi Line",
                                                    "name_zh":  "江見線",
                                                    "colour_hex":  "#340080"
-                                               },
-                                               {
-                                                   "company":  "ISR",
-                                                   "line_code":  "η-1",
-                                                   "name":  "Luminvelo Line",
-                                                   "name_zh":  "溯光線",
-                                                   "colour_hex":  "#00FFFF"
                                                },
                                                {
                                                    "company":  "AR",

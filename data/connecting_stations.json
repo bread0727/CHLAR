@@ -499,13 +499,6 @@
                        "physical_passageway":  false,
                        "lines":  [
                                      {
-                                         "company":  "ISR",
-                                         "line_code":  "O10",
-                                         "name":  "Namiumi Line",
-                                         "name_zh":  "浪海線",
-                                         "colour_hex":  "#0044FF"
-                                     },
-                                     {
                                          "company":  "AR",
                                          "line_code":  "A13",
                                          "name":  "Serenjade Line",
@@ -544,6 +537,13 @@
                                "name_zh":  "桃衹湖",
                                "physical_passageway":  false,
                                "lines":  [
+                                             {
+                                                 "company":  "ISR",
+                                                 "line_code":  "O10",
+                                                 "name":  "Namiumi Line",
+                                                 "name_zh":  "浪海線",
+                                                 "colour_hex":  "#0044FF"
+                                             },
                                              {
                                                  "company":  "AR",
                                                  "line_code":  "A16",
@@ -981,13 +981,6 @@
                                        "name_zh":  "淚瓊湖",
                                        "physical_passageway":  false,
                                        "lines":  [
-                                                     {
-                                                         "company":  "ISR",
-                                                         "line_code":  "O10",
-                                                         "name":  "Namiumi Line",
-                                                         "name_zh":  "浪海線",
-                                                         "colour_hex":  "#0044FF"
-                                                     },
                                                      {
                                                          "company":  "AR",
                                                          "line_code":  "A13",

@@ -1,0 +1,14 @@
+name = "ar-signage-sync"
+main = "ar-sync-worker.js"
+compatibility_date = "2026-01-01"
+
+# Set secrets via Cloudflare Dashboard -> Workers -> Settings -> Variables & Secrets (or wrangler secret put):
+#   AR_PASSCODE  = "081220"
+#   GITHUB_TOKEN = "<fine-grained PAT with Actions: write + Contents: write on bread0727/CHLAR>"
+#
+# Optional plain vars:
+[vars]
+GITHUB_OWNER = "bread0727"
+GITHUB_REPO = "CHLAR"
+GITHUB_BRANCH = "main"
+WORKFLOW_FILE = "auto-sync-signs.yml"

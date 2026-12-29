@@ -1,0 +1,18 @@
+{
+  "name": "AR 聯合鐵路指示牌控制面板",
+  "short_name": "AR 聯鐵看板",
+  "description": "Allied Railways PictureSign Dashboard & Cloud Sync",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1116",
+  "theme_color": "#0f1116",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

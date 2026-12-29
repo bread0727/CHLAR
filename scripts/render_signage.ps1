@@ -769,14 +769,14 @@ function Render-NSStationTile($line, [string]$en, [string]$zh, [string]$hira, [s
 # - Separates direct interchanges at this station from connected stations (station_connections table)
 function Get-StationInterchangeData($line, $interchanges, $connStations, [string[]]$extraExcludeCodes = @()) {
   $selfKey = "AR:$($line.line_code)"
+  $exSet = @{}
+  foreach ($ec in @($extraExcludeCodes)) { if ($ec) { $exSet[[string]$ec] = $true } }
 
-  # 1. Direct transfer lines at this station (excluding current line, CO, and any through-service target line)
+  # 1. Direct transfer lines at this station (excluding current line, CO, and any through-service target line across ALL companies)
   $direct = @()
   $seenDirect = @{ $selfKey = $true }
-  foreach ($ec in @($extraExcludeCodes)) {
-    if ($ec) { $seenDirect["AR:$ec"] = $true }
-  }
   foreach ($ic in @($interchanges | Where-Object { $_ -ne $null -and $_.line_code -ne 'CO' })) {
+    if ($exSet.ContainsKey([string]$ic.line_code)) { continue }
     $k = "$($ic.company):$($ic.line_code)"
     if (-not $seenDirect.ContainsKey($k)) {
       $seenDirect[$k] = $true
@@ -800,12 +800,12 @@ function Get-StationInterchangeData($line, $interchanges, $connStations, [string
   $seenManifest = @{}
   foreach ($d in $direct) { $seenManifest["$($d.company):$($d.line_code)"] = $true }
   $seenManifest[$selfKey] = $true
-  foreach ($ec in @($extraExcludeCodes)) { if ($ec) { $seenManifest["AR:$ec"] = $true } }
 
   foreach ($cs in @($connStations | Where-Object { $_ -ne $null })) {
     $cLines = @()
     $seenC = @{ $selfKey = $true }
     foreach ($cl in @($cs.lines | Where-Object { $_ -ne $null -and $_.line_code -ne 'CO' })) {
+      if ($exSet.ContainsKey([string]$cl.line_code)) { continue }
       $k = "$($cl.company):$($cl.line_code)"
       if (-not $seenC.ContainsKey($k)) {
         $seenC[$k] = $true
@@ -1054,14 +1054,13 @@ function Draw-SmartDirectBadges($g, $directList, [float]$cx, [float]$yTop, [floa
 
   # Case 2 (Rule A first, then Rule B): Keep AR lines visibly LARGER than other company lines!
   $best = $null
-  # Tier A: AR 13.6 down to 8.0, Other ~0.74x AR (min 5.8)
-  for ($dAR = 13.6; $dAR -ge 5.4; $dAR -= 0.5) {
-    $ratio = if ($dAR -ge 8.0) { 0.74 } else { 0.80 }
-    $dOth = [Math]::Max(4.5, $dAR * $ratio)
-    $gap = if ($dAR -ge 10.0) { 1.6 } elseif ($dAR -ge 7.5) { 1.3 } else { 1.0 }
+  for ($dAR = 13.6; $dAR -ge 4.0; $dAR -= 0.4) {
+    $ratio = if ($dAR -ge 8.0) { 0.74 } else { 0.82 }
+    $dOth = [Math]::Max(3.4, $dAR * $ratio)
+    $gap = if ($dAR -ge 10.0) { 1.6 } elseif ($dAR -ge 7.5) { 1.2 } elseif ($dAR -ge 5.4) { 0.9 } else { 0.7 }
     $mAR  = Measure-TierRows $arList.Count $dAR $gap $boxW
     $mOth = Measure-TierRows $otherList.Count $dOth $gap $boxW
-    $midGap = if ($arList.Count -gt 0 -and $otherList.Count -gt 0) { 1.6 } else { 0.0 }
+    $midGap = if ($arList.Count -gt 0 -and $otherList.Count -gt 0) { [Math]::Min(1.5, $gap + 0.4) } else { 0.0 }
     $totH = $mAR.h + $midGap + $mOth.h
     if ($totH -le $boxH) {
       $best = @{ dAR = $dAR; dOth = $dOth; gap = $gap; perAR = $mAR.perRow; perOth = $mOth.perRow; midGap = $midGap; totH = $totH }
@@ -1069,10 +1068,10 @@ function Draw-SmartDirectBadges($g, $directList, [float]$cx, [float]$yTop, [floa
     }
   }
   if (-not $best) {
-    $gap = 0.9; $dAR = 5.4; $dOth = 4.4
+    $gap = 0.6; $dAR = 3.8; $dOth = 3.2
     $mAR  = Measure-TierRows $arList.Count $dAR $gap $boxW
     $mOth = Measure-TierRows $otherList.Count $dOth $gap $boxW
-    $best = @{ dAR = $dAR; dOth = $dOth; gap = $gap; perAR = $mAR.perRow; perOth = $mOth.perRow; midGap = 1.0; totH = ($mAR.h + $mOth.h + 1.0) }
+    $best = @{ dAR = $dAR; dOth = $dOth; gap = $gap; perAR = $mAR.perRow; perOth = $mOth.perRow; midGap = 0.8; totH = ($mAR.h + $mOth.h + 0.8) }
   }
 
   $y = $yTop
@@ -1143,9 +1142,9 @@ function Draw-RouteConnCapsules($g, $connGroups, [float]$cx, [float]$colW, [floa
   $pCap = New-Object System.Drawing.Pen (Parse-HexColor '#828A96'), (0.9 * $S)
   $bSub = New-Object System.Drawing.SolidBrush (Parse-HexColor '#DCE2EA')
 
-  $cGap = 1.6
-  $maxCaps = [Math]::Min($conns.Count, 3)
-  $pillW = $colW - 4.0
+  $cGap = 1.4
+  $maxCaps = $conns.Count
+  $pillW = $colW - 3.5
   $pillH = [Math]::Min(21.0, ($availH - ($maxCaps - 1) * $cGap) / $maxCaps)
   $y = $yTop
 
@@ -1874,14 +1873,23 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     else { [array]::Reverse($ordered); $oCur = $stops.Count - 1 - $curIdx }
 
     if ($throughInfo -and @($throughInfo.stops).Count -gt 0) {
-      for ($ti = 0; $ti -lt $ordered.Count; $ti++) {
-        if ([string]$ordered[$ti].name_en -eq [string]$throughInfo.atStation) { $handoffOrdIdx = $ti; break }
-      }
-      if ($handoffOrdIdx -ge 0 -and $handoffOrdIdx -eq ($ordered.Count - 1)) {
+      $bThBrush = New-Object System.Drawing.SolidBrush (Parse-HexColor $throughInfo.color)
+      if ($throughInfo.bridgeStop) {
+        # Bridge through-service (e.g. A7 Origin -> Wang Tuen Ngai in A7 color -> O5 stops in O5 color!)
         $ordered = @($ordered) + @($throughInfo.stops)
-        $bThBrush = New-Object System.Drawing.SolidBrush (Parse-HexColor $throughInfo.color)
+        for ($ti = 0; $ti -lt $ordered.Count; $ti++) {
+          if ([string]$ordered[$ti].name_en -eq [string]$throughInfo.atStation) { $handoffOrdIdx = $ti; break }
+        }
       } else {
-        $handoffOrdIdx = -1
+        for ($ti = 0; $ti -lt $ordered.Count; $ti++) {
+          if ([string]$ordered[$ti].name_en -eq [string]$throughInfo.atStation) { $handoffOrdIdx = $ti; break }
+        }
+        if ($handoffOrdIdx -ge 0 -and $handoffOrdIdx -eq ($ordered.Count - 1)) {
+          $ordered = @($ordered) + @($throughInfo.stops)
+        } else {
+          $handoffOrdIdx = -1
+          $bThBrush.Dispose(); $bThBrush = $null
+        }
       }
     }
 
@@ -1904,7 +1912,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
   $xFarEnd = if ($isCirc) { & $mapX 0.945 } else { & $mapX 0.892 }
   $xTerm   = if ($isCirc) { & $mapX 0.978 } else { & $mapX 0.946 }
 
-  $farSpan = [Math]::Abs($xFarEnd - $xFocEnd) - 10.0
+  $farSpan = [Math]::Abs($xFarEnd - $xFocEnd) - 16.0
   $estColW = if ($far.Count -gt 0) { $farSpan / $far.Count } else { 999.0 }
   $maxFarXch = 0
   foreach ($fs in $far) {
@@ -1914,37 +1922,68 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
   $estRows = if ($maxFarXch -gt 5) { [Math]::Ceiling($maxFarXch / 2.0) } else { [Math]::Max(1, $maxFarXch) }
   $estDiamH = if ($maxFarXch -gt 0) { (56.0 - ($estRows - 1) * 1.2) / $estRows } else { 999.0 }
   $estDiamW = if ($maxFarXch -gt 5) { ($estColW - 2.0) / 2.0 } else { $estColW - 1.5 }
-  $useSkeleton = (-not $isCirc) -and (($N -gt 38) -or ($far.Count -gt 0 -and [Math]::Min($estDiamH, $estDiamW) -lt 5.6))
+  # Trigger Auto Skeleton whenever far zone > 8 stops OR column width < 22 px so every stop stays readable in-game!
+  $useSkeleton = (-not $isCirc) -and (($far.Count -gt 8) -or ($N -gt 38) -or ($far.Count -gt 0 -and ($estColW -lt 22.0 -or [Math]::Min($estDiamH, $estDiamW) -lt 5.6)))
 
   if ($useSkeleton -and $far.Count -gt 0) {
     $xFocEnd = & $mapX 0.560
   }
 
-  $fStart = if ($dir -eq 'R') { $xCur + 60.0 } else { $xCur - 60.0 }
-  $fEnd   = if ($dir -eq 'R') { $xFocEnd - 22.0 } else { $xFocEnd + 22.0 }
-  $fStep  = if ($focus.Count -gt 1) { ($fEnd - $fStart) / ($focus.Count - 1) } else { 0 }
-  $colW   = [Math]::Min(68.0, [Math]::Max(50.0, [Math]::Abs($fStep) - 3.5))
-  $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+  # Balanced spacing:
+  # - When no far stops exist (e.g. A10 Kwun Wui Village), spread Focus + Terminus EVENLY across xCur..xTerm!
+  # - When 1..8 far stops exist, keep safe clearance from BOTH Focus end and Terminus!
+  if (-not $isCirc -and $hasTerm -and $far.Count -eq 0) {
+    $nAhead = $focus.Count + 1
+    $evenSpan = $xTerm - $xCur
+    $evenStep = $evenSpan / [double]$nAhead
+    $fStart = $xCur + $evenStep
+    $fStep  = $evenStep
+    $fEnd   = $xCur + $focus.Count * $evenStep
+    $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 8.0))
+    $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+  } else {
+    $fStart = if ($dir -eq 'R') { $xCur + 64.0 } else { $xCur - 64.0 }
+    $fEnd   = if ($dir -eq 'R') { $xFocEnd - 24.0 } else { $xFocEnd + 24.0 }
+    $fStep  = if ($focus.Count -gt 1) { ($fEnd - $fStart) / ($focus.Count - 1) } else { 0 }
+    $colW   = [Math]::Min(64.0, [Math]::Max(46.0, [Math]::Abs($fStep) - 5.0))
+    $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+  }
 
   # Compute X position map for any ordered index so through-service handoff color switching is exact
-  $xOfFocus = { param([int]$fi) if ($focus.Count -eq 1) { ($fStart + $fEnd) / 2.0 } else { $fStart + $fi * $fStep } }
-  $fx0 = if ($dir -eq 'R') { $xFocEnd + 14.0 } else { $xFocEnd - 14.0 }
-  $fx1 = if ($dir -eq 'R') { $xFarEnd - 2.0 }  else { $xFarEnd + 2.0 }
-  $farStep = if ($far.Count -gt 1) { ($fx1 - $fx0) / ($far.Count - 1) } else { 0 }
+  $xOfFocus = { param([int]$fi) if ($focus.Count -eq 1) { $fStart } else { $fStart + $fi * $fStep } }
+  if ($far.Count -gt 0 -and -not $useSkeleton -and -not $isCirc) {
+    if ($far.Count -le 4) {
+      # Perfectly balanced spacing between last focus stop and Terminus!
+      $farStep = ($xTerm - $xLastFoc) / [double]($far.Count + 1)
+      $fx0 = $xLastFoc + $farStep
+      $fx1 = $xTerm - $farStep
+    } else {
+      $fx0 = if ($dir -eq 'R') { $xLastFoc + 40.0 } else { $xLastFoc - 40.0 }
+      $fx1 = if ($dir -eq 'R') { $xTerm - 42.0 }    else { $xTerm + 42.0 }
+      $farStep = if ($far.Count -gt 1) { ($fx1 - $fx0) / ($far.Count - 1) } else { 0 }
+    }
+  } else {
+    $fx0 = if ($dir -eq 'R') { $xFocEnd + 16.0 } else { $xFocEnd - 16.0 }
+    $fx1 = if ($dir -eq 'R') { $xFarEnd - 2.0 }  else { $xFarEnd + 2.0 }
+    $farStep = if ($far.Count -gt 1) { ($fx1 - $fx0) / ($far.Count - 1) } else { 0 }
+  }
   $xOfFar = { param([int]$fi) if ($far.Count -eq 1) { ($fx0 + $fx1) / 2.0 } else { $fx0 + $fi * $farStep } }
 
-  # 1. Passed Section (0%-14%)
+  # 1. Passed Section (0%-14%) — always wrap @(...) so 1-element arrays are never unwrapped!
   if ($passed.Count -gt 0) {
+    $showPass = @(if ($passed.Count -gt 3) { @($passed[($passed.Count - 3)..($passed.Count - 1)]) } else { @($passed) })
+    $p0 = if ($dir -eq 'R') { & $mapX 0.028 } else { & $mapX 0.052 }
+    $p1 = if ($dir -eq 'R') { & $mapX 0.095 } else { & $mapX 0.106 }
+    $firstPassX = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 }
+    # Only extend gray bar to canvas edge when more than 3 passed stops exist (or Circular); otherwise stop cleanly at the terminus dot!
+    $passStart = if ($isCirc -or $passed.Count -gt 3) { if ($dir -eq 'R') { 0.0 } else { $W } } else { $firstPassX }
+
     $bGray = New-Object System.Drawing.SolidBrush $cPassLine
-    $xMinP = [Math]::Min($xCur, $(if ($dir -eq 'R') { 0.0 } else { $W }))
-    $xMaxP = [Math]::Max($xCur, $(if ($dir -eq 'R') { 0.0 } else { $W }))
+    $xMinP = [Math]::Min($xCur, $passStart)
+    $xMaxP = [Math]::Max($xCur, $passStart)
     $g.FillRectangle($bGray, ($xMinP * $S), (($yLine - 3.5) * $S), (($xMaxP - $xMinP) * $S), (7.0 * $S))
     $bGray.Dispose()
 
-    $showPass = if ($passed.Count -gt 3) { @($passed[($passed.Count - 3)..($passed.Count - 1)]) } else { $passed }
-    # On dir='L', leave extra right-edge room so -45° English never hits canvas border
-    $p0 = if ($dir -eq 'R') { & $mapX 0.028 } else { & $mapX 0.052 }
-    $p1 = if ($dir -eq 'R') { & $mapX 0.095 } else { & $mapX 0.106 }
     for ($i = 0; $i -lt $showPass.Count; $i++) {
       $px = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 + ($p1 - $p0) * ($i / [double]($showPass.Count - 1)) }
       $g.FillEllipse([System.Drawing.Brushes]::White, (($px - 4.0) * $S), (($yLine - 4.0) * $S), (8.0 * $S), (8.0 * $S))
@@ -1994,16 +2033,15 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
           $g.FillPolygon($bThBrush, $ap)
         }
       }
-      # Place through-service pill cleanly in the open track gap AFTER handoff station (never overlapping station name!)
+      # Place through-service pill cleanly: above the track when wide gap (>=85px), or safely below badges (yMid=94) when adjacent Focus stops are close!
       $nextX = if ($handoffOrdIdx -eq $oCur -and $focus.Count -gt 0) { & $xOfFocus 0 }
                elseif ($handoffOrdIdx -lt ($oCur + $focus.Count)) { & $xOfFocus ($handoffOrdIdx - $oCur) }
                elseif (-not $useSkeleton -and $handoffOrdIdx -lt ($N - 1)) { if ($handoffOrdIdx -eq ($oCur + $focus.Count) -and $far.Count -gt 0) { & $xOfFar 0 } else { $solidEnd } }
                else { $solidEnd }
+      $gapW = [Math]::Abs($nextX - $xHandoff)
       $tagX = ($xHandoff + $nextX) / 2.0
-      $minTagX = [Math]::Min($xHandoff, $nextX) + 20.0
-      $maxTagX = [Math]::Max($xHandoff, $nextX) - 20.0
-      if ([Math]::Abs($nextX - $xHandoff) -lt 48.0) { $tagX = if ($dir -eq 'R') { $xHandoff + 42.0 } else { $xHandoff - 42.0 } }
-      Draw-ThroughTag $g $tagX ($yLine - 2.0) $throughInfo.badge $throughInfo.color $S $true ([Math]::Max(20.0, $minTagX)) ([Math]::Min(748.0, $maxTagX))
+      $tagYTrack = if ($gapW -ge 85.0) { $yLine - 2.0 } else { 108.0 }
+      Draw-ThroughTag $g $tagX $tagYTrack $throughInfo.badge $throughInfo.color $S $true 20.0 748.0
     } else {
       $lx1 = [Math]::Min($xCur, $solidEnd); $lx2 = [Math]::Max($xCur, $solidEnd)
       $g.FillRectangle($bAcc, ($lx1 * $S), (($yLine - 3.6) * $S), (($lx2 - $lx1) * $S), (7.2 * $S))
@@ -2046,8 +2084,8 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     $extraEx = if ($isOnTh -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
     $uConns = Get-ConnectingStations $uEn
     $uXch   = Get-StationInterchangeData $line $st.interchanges $uConns $extraEx
-    $nConns = [Math]::Min($uXch.connGroups.Count, 2)
-    $connH  = if ($nConns -eq 0) { 0.0 } elseif ($nConns -eq 1) { 21.5 } else { 40.5 }
+    $nConns = $uXch.connGroups.Count
+    $connH  = if ($nConns -eq 0) { 0.0 } else { [Math]::Min(42.0, $nConns * 19.5) }
     $dirH   = 124.5 - 66.0 - $(if ($nConns -gt 0) { $connH + 3.0 } else { 0.0 })
     $afterY = Draw-SmartDirectBadges $g $uXch.direct $fx 66.0 ($colW - 2.0) $dirH $S
     if ($nConns -gt 0) {
@@ -2085,12 +2123,16 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         $extraEx = if ($isOnTh -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
         $sxch = (Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations $fEn) $extraEx).direct
         if ($sxch.Count -gt 0) {
-          $nShow = [Math]::Min($sxch.Count, 7)
-          $gapC = 1.4
-          $dC = [Math]::Max(5.8, [Math]::Min(9.2, [Math]::Min(($absStep - 1.6), (57.0 - ($nShow - 1) * $gapC) / $nShow)))
-          for ($k = 0; $k -lt $nShow; $k++) {
-            $cy = (65.5 + $dC / 2.0) + $k * ($dC + $gapC)
-            Draw-LineBadge $g ($sx * $S) ($cy * $S) ($dC * $S) $sxch[$k].badge (Parse-HexColor $sxch[$k].colour_hex)
+          # Show ALL interchanges — never truncate! <=6 uses single clean vertical column; >6 wraps cleanly via Draw-SmartDirectBadges
+          if ($sxch.Count -le 6) {
+            $gapC = 1.4
+            $dC = [Math]::Max(6.0, [Math]::Min(9.2, [Math]::Min(($absStep - 1.6), (57.0 - ($sxch.Count - 1) * $gapC) / $sxch.Count)))
+            for ($k = 0; $k -lt $sxch.Count; $k++) {
+              $cy = (65.5 + $dC / 2.0) + $k * ($dC + $gapC)
+              Draw-LineBadge $g ($sx * $S) ($cy * $S) ($dC * $S) $sxch[$k].badge (Parse-HexColor $sxch[$k].colour_hex)
+            }
+          } else {
+            [void](Draw-SmartDirectBadges $g $sxch $sx 65.5 ([Math]::Max(20.0, $absStep - 2.0)) 58.0 $S)
           }
         }
       }
@@ -2107,7 +2149,11 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         }
       }
       if ($kept.Count -gt 3) {
-        $kept = @($kept | Sort-Object { $_.xch.direct.Count } -Descending | Select-Object -First 3 | Sort-Object farIdx)
+        # Always preserve through-service handoff station (e.g. Wang Tuen Ngai) in skeleton hubs!
+        $mustKeep = @($kept | Where-Object { $handoffOrdIdx -ge 0 -and $_.ordIdx -eq $handoffOrdIdx })
+        $others   = @($kept | Where-Object { -not ($handoffOrdIdx -ge 0 -and $_.ordIdx -eq $handoffOrdIdx) } | Sort-Object { $_.xch.direct.Count } -Descending)
+        $pick = @($mustKeep) + @($others | Select-Object -First ([Math]::Max(0, 3 - $mustKeep.Count)))
+        $kept = @($pick | Sort-Object farIdx)
       }
 
       $anchors = @([PSCustomObject]@{ x = $xLastFoc; farIdx = -1; stop = $null; xch = $null; ordIdx = ($oCur + $focus.Count) })
@@ -2244,17 +2290,20 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
   $mXs = @(); for ($i = 0; $i -lt $nM; $i++) { $mXs += $colXs[$i] }
   $bXs = @(); for ($i = 0; $i -lt $nB; $i++) { $bXs += $colXs[$i] }
 
-  # 1. Gray Passed Section + up to 2 passed stations (3 languages!)
+  # 1. Gray Passed Section + up to 2 passed stations (3 languages; always wrap @(...) and stop cleanly at terminus!)
   if ($hasPrev) {
+    $showPass = @(if ($pass.Count -gt 2) { @($pass[($pass.Count - 2)..($pass.Count - 1)]) } else { @($pass) })
+    $p0 = if ($dir -eq 'R') { 26.0 } else { $W - 30.0 }
+    $p1 = if ($dir -eq 'R') { 72.0 } else { $W - 76.0 }
+    $firstPassX = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 }
+    $passStart = if ($pass.Count -gt 2) { if ($dir -eq 'R') { 0.0 } else { $W } } else { $firstPassX }
+
     $bGray = New-Object System.Drawing.SolidBrush $cPassLine
-    $xMinP = [Math]::Min($xCur, $(if ($dir -eq 'R') { 0.0 } else { $W }))
-    $xMaxP = [Math]::Max($xCur, $(if ($dir -eq 'R') { 0.0 } else { $W }))
+    $xMinP = [Math]::Min($xCur, $passStart)
+    $xMaxP = [Math]::Max($xCur, $passStart)
     $g.FillRectangle($bGray, ($xMinP * $S), (($yMid - 3.2) * $S), (($xMaxP - $xMinP) * $S), (6.4 * $S))
     $bGray.Dispose()
 
-    $showPass = if ($pass.Count -gt 2) { @($pass[($pass.Count - 2)..($pass.Count - 1)]) } else { $pass }
-    $p0 = if ($dir -eq 'R') { 26.0 } else { $W - 30.0 }
-    $p1 = if ($dir -eq 'R') { 72.0 } else { $W - 76.0 }
     for ($i = 0; $i -lt $showPass.Count; $i++) {
       $px = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 + ($p1 - $p0) * ($i / [double]($showPass.Count - 1)) }
       $g.FillEllipse([System.Drawing.Brushes]::White, (($px - 4.0) * $S), (($yMid - 4.0) * $S), (8.0 * $S), (8.0 * $S))
@@ -2664,18 +2713,35 @@ if (Test-Path $circPath) {
 }
 $lineByCode = @{}
 foreach ($lnObj in $network) { $lineByCode[$lnObj.line_code] = $lnObj }
+$nonArPath = Join-Path $DataDir 'non_ar_lines.json'
+if (Test-Path $nonArPath) {
+  $nonArParsed = Get-Content $nonArPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  foreach ($nlObj in @($nonArParsed)) {
+    if ($nlObj -and $nlObj.line_code) {
+      $lk = [string]$nlObj.line_code
+      if (-not $lineByCode.ContainsKey($lk)) { $lineByCode[$lk] = $nlObj }
+    }
+  }
+}
 
 function Get-ThroughServiceInfo([string]$fromLineCode, [string]$fromBranchCode, [string]$atStationEn, [int]$maxExtra = 3) {
+  # Support BOTH direct at_station rules (e.g. A24->A16) AND after_station bridge rules (e.g. A7 Origin -> Wang Tuen Ngai -> O5)!
   $rule = $throughRules | Where-Object {
-    $_.from_line -eq $fromLineCode -and ([string]$_.from_branch -eq [string]$fromBranchCode) -and $_.at_station -eq $atStationEn
+    $_.from_line -eq $fromLineCode -and ([string]$_.from_branch -eq [string]$fromBranchCode) -and (
+      ($_.PSObject.Properties['after_station'] -and [string]$_.after_station -eq $atStationEn) -or
+      ($_.at_station -eq $atStationEn)
+    )
   } | Select-Object -First 1
   if (-not $rule) { return $null }
+  $isBridge = ($rule.PSObject.Properties['after_station'] -and [string]$rule.after_station -eq $atStationEn)
+  $targetAtEn = [string]$rule.at_station
   $tLn = $lineByCode[[string]$rule.to_line]
   if (-not $tLn) { return $null }
+  $tCo = if ($tLn.PSObject.Properties['company'] -and $tLn.company) { [string]$tLn.company } else { 'AR' }
   $tStops = @($tLn.stops)
   $tIdx = -1
   for ($i = 0; $i -lt $tStops.Count; $i++) {
-    if ([string]$tStops[$i].name_en -eq $atStationEn) { $tIdx = $i; break }
+    if ([string]$tStops[$i].name_en -eq $targetAtEn) { $tIdx = $i; break }
   }
   if ($tIdx -lt 0) { return $null }
   $extra = @(); $hasMore = $false
@@ -2688,17 +2754,18 @@ function Get-ThroughServiceInfo([string]$fromLineCode, [string]$fromBranchCode, 
     for ($k = 1; $k -le [Math]::Min($maxExtra, $avail); $k++) { $extra += $tStops[$tIdx - $k] }
     $hasMore = ($avail -gt $maxExtra)
   }
-  # Also keep arrow on through-service continuation (e.g. A16 continues south past Sinnam!) if extra.Count > 0 and rule allows continuation
+  $allThStops = if ($isBridge) { @($tStops[$tIdx]) + @($extra) } else { @($extra) }
   return [PSCustomObject]@{
-    atStation   = $atStationEn
+    atStation   = $targetAtEn
     atStationZh = [string]$tStops[$tIdx].name_zh
+    bridgeStop  = $(if ($isBridge) { $tStops[$tIdx] } else { $null })
     toLineCode  = [string]$tLn.line_code
     toLineName  = [string]$tLn.name
     toLineZh    = [string]$tLn.name_zh
-    badge       = (Get-BadgeText 'AR' ([string]$tLn.line_code))
+    badge       = (Get-BadgeText $tCo ([string]$tLn.line_code))
     color       = [string]$tLn.colour_hex
     finalStop   = $(if ([string]$rule.to_direction -eq 'Forward') { $tStops[$tStops.Count - 1] } else { $tStops[0] })
-    stops       = $extra
+    stops       = $allThStops
     hasMore     = $hasMore
   }
 }
@@ -2855,7 +2922,7 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
 
 function Get-LineFingerprint($ln, [int]$S) {
   $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append("v10-aline86-6x1-wcag-scale$S|")
+  [void]$sb.Append("v11-aline86-fixes-a7o5-scale$S|")
   [void]$sb.Append("|LH:" + (Get-LineHira $ln.line_code))
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
@@ -3013,6 +3080,9 @@ foreach ($ln in $targetLines) {
   $seenTrackWall = @{}
   $stopList = @()
 
+  $mainFwdTh = if ($stops.Count -ge 1) { Get-ThroughServiceInfo $ln.line_code '' ([string]$stops[$stops.Count - 1].name_en) 25 } else { $null }
+  $mainBwdTh = if ($stops.Count -ge 1) { Get-ThroughServiceInfo $ln.line_code '' ([string]$stops[0].name_en) 25 } else { $null }
+
   if (-not $RouteOnly -and $stops.Count -ge 1) {
     $firstSt = $stops[0]
     $lastSt  = $stops[$stops.Count - 1]
@@ -3020,16 +3090,34 @@ foreach ($ln in $targetLines) {
     $mainBwd = @{ en = [string]$firstSt.name_en; zh = [string]$firstSt.name_zh; hira = (Get-Hira ([string]$firstSt.name_en)) }
 
     # Always emit single-terminus Main-prong To tiles (used for stations AFTER a fork on the main prong!)
-    Render-ToTile $ln $mainFwd.en $mainFwd.zh $mainFwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Forward.png")  $Scale; $totalFiles++
-    Render-ToTile $ln $mainBwd.en $mainBwd.zh $mainBwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Backward.png") $Scale; $totalFiles++
+    if ($mainFwdTh -and $mainFwdTh.finalStop) {
+      $fs = $mainFwdTh.finalStop
+      $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mainFwdTh.atStation; atZh=$mainFwdTh.atStationZh; toBadge=$mainFwdTh.badge; toColor=$mainFwdTh.color; toLineZh=$mainFwdTh.toLineZh }
+      Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${lineFolder}_Main_To_Forward.png") $Scale; $totalFiles++
+    } else {
+      Render-ToTile $ln $mainFwd.en $mainFwd.zh $mainFwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Forward.png") $Scale; $totalFiles++
+    }
+    if ($mainBwdTh -and $mainBwdTh.finalStop) {
+      $fs = $mainBwdTh.finalStop
+      $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mainBwdTh.atStation; atZh=$mainBwdTh.atStationZh; toBadge=$mainBwdTh.badge; toColor=$mainBwdTh.color; toLineZh=$mainBwdTh.toLineZh }
+      Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${lineFolder}_Main_To_Backward.png") $Scale; $totalFiles++
+    } else {
+      Render-ToTile $ln $mainBwd.en $mainBwd.zh $mainBwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Backward.png") $Scale; $totalFiles++
+    }
 
-    # Helper to render Trunk To tile (auto Dual-Terminus Style A, or S3b Through-Service Dual-Terminus if branch has through_services.json!)
-    foreach ($dirPair in @(@('Forward','UP',$mainFwd), @('Backward','DOWN',$mainBwd))) {
-      $dName = $dirPair[0]; $dCode = $dirPair[1]; $mDest = $dirPair[2]
+    # Helper to render Trunk To tile (auto Dual-Terminus Style A, S3b Through-Service Dual-Terminus, or Main-Line Through-Service like A7->O5!)
+    foreach ($dirPair in @(@('Forward','UP',$mainFwd,$mainFwdTh), @('Backward','DOWN',$mainBwd,$mainBwdTh))) {
+      $dName = $dirPair[0]; $dCode = $dirPair[1]; $mDest = $dirPair[2]; $mTh = $dirPair[3]
       $outTo = Join-Path $lvDir "${lineFolder}_To_${dName}.png"
       $dirBrs = @($ln.branches | Where-Object { $_ -ne $null -and [string]$_.divergence_direction -eq $dCode -and @($_.branch_stops).Count -gt 0 })
       if ($dirBrs.Count -eq 0) {
-        Render-ToTile $ln $mDest.en $mDest.zh $mDest.hira $outTo $Scale; $totalFiles++
+        if ($mTh -and $mTh.finalStop) {
+          $fs = $mTh.finalStop
+          $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mTh.atStation; atZh=$mTh.atStationZh; toBadge=$mTh.badge; toColor=$mTh.color; toLineZh=$mTh.toLineZh }
+          Render-SingleThroughToTile $ln $thObj $outTo $Scale; $totalFiles++
+        } else {
+          Render-ToTile $ln $mDest.en $mDest.zh $mDest.hira $outTo $Scale; $totalFiles++
+        }
       } else {
         $br0 = $dirBrs[0]
         $brOnly = @($br0.branch_stops)
@@ -3156,11 +3244,17 @@ foreach ($ln in $targetLines) {
           $fwdUp = @()
           for ($k = 1; $k -le [Math]::Min(5, $fwdCount); $k++) { $fwdUp += $stops[$idx + $k] }
           $fwdRem = [Math]::Max(0, $fwdCount - 5)
-          Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale; $totalFiles++
-          Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale; $totalFiles++
+          $fwdTh4 = $null
+          if ($mainFwdTh -and $fwdRem -eq 0 -and $fwdUp.Count -lt 5) {
+            $fwdTh4 = $mainFwdTh
+            $fwdUp += @($mainFwdTh.stops | Select-Object -First (5 - $fwdUp.Count))
+            $fwdRem = [Math]::Max(0, $mainFwdTh.stops.Count - (5 - ($fwdUp.Count - @($mainFwdTh.stops | Select-Object -First (5 - ($fwdCount))).Count)))
+          }
+          Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale $fwdTh4; $totalFiles++
+          Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale $fwdTh4; $totalFiles++
           if ($isALine) {
-            Render-ARRouteMap6x1 $ln $stops $idx 'Forward' 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_R.png") $Scale $false; $totalFiles++
-            Render-ARRouteMap6x1 $ln $stops $idx 'Forward' 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_L.png") $Scale $false; $totalFiles++
+            Render-ARRouteMap6x1 $ln $stops $idx 'Forward' 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_R.png") $Scale $false $mainFwdTh; $totalFiles++
+            Render-ARRouteMap6x1 $ln $stops $idx 'Forward' 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_L.png") $Scale $false $mainFwdTh; $totalFiles++
           }
         }
 
@@ -3229,11 +3323,17 @@ foreach ($ln in $targetLines) {
           $bwdUp = @()
           for ($k = 1; $k -le [Math]::Min(5, $bwdCount); $k++) { $bwdUp += $stops[$idx - $k] }
           $bwdRem = [Math]::Max(0, $bwdCount - 5)
-          Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale; $totalFiles++
-          Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale; $totalFiles++
+          $bwdTh4 = $null
+          if ($mainBwdTh -and $bwdRem -eq 0 -and $bwdUp.Count -lt 5) {
+            $bwdTh4 = $mainBwdTh
+            $bwdUp += @($mainBwdTh.stops | Select-Object -First (5 - $bwdUp.Count))
+            $bwdRem = 1
+          }
+          Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_R.png") $Scale $bwdTh4; $totalFiles++
+          Render-RouteStrip4x1 $ln $st ($idx -lt ($stops.Count - 1)) $bwdUp $bwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Backward_L.png") $Scale $bwdTh4; $totalFiles++
           if ($isALine) {
-            Render-ARRouteMap6x1 $ln $stops $idx 'Backward' 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Backward_R.png") $Scale $false; $totalFiles++
-            Render-ARRouteMap6x1 $ln $stops $idx 'Backward' 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Backward_L.png") $Scale $false; $totalFiles++
+            Render-ARRouteMap6x1 $ln $stops $idx 'Backward' 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Backward_R.png") $Scale $false $mainBwdTh; $totalFiles++
+            Render-ARRouteMap6x1 $ln $stops $idx 'Backward' 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Backward_L.png") $Scale $false $mainBwdTh; $totalFiles++
           }
         }
 
@@ -3263,6 +3363,14 @@ foreach ($ln in $targetLines) {
 
         if ($isCirc -or ($idx + 1 -lt $stops.Count)) {
           $fwd = if ($isCirc) { $stops[($idx + 1) % $stops.Count] } else { $stops[$idx + 1] }
+          $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
+          $fConns = Get-ConnectingStations $fEn
+          Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++
+          Render-InterchangeTile $ln (Get-StationInterchangeData $ln $fwd.interchanges $fConns) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
+          Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
+          Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
+        } elseif ($mainFwdTh -and $mainFwdTh.bridgeStop) {
+          $fwd = $mainFwdTh.bridgeStop
           $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
           $fConns = Get-ConnectingStations $fEn
           Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++

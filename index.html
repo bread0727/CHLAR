@@ -2,7 +2,14 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AR 聯鐵看板" />
+  <meta name="theme-color" content="#0f1116" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>聯合鐵路 Allied Railways — 指示牌控制面板</title>
   <style>
     :root {
@@ -312,9 +319,57 @@
       opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 999;
     }
     .toast.show { opacity: 1; }
+
+    /* Mobile / iPad PWA touch polish */
+    @media (max-width: 960px) {
+      main { padding: 14px 14px calc(36px + env(safe-area-inset-bottom)); }
+      aside { padding: 12px 12px; gap: 6px; position: static; height: auto; }
+      .nav-btn, .btn, select, input { min-height: 42px; }
+      .side-section { margin-top: 8px; padding-top: 8px; }
+    }
+
+    /* Full-screen passcode lock overlay (081220 -> SHA-256 verified) */
+    #lockOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at top, #1b2434 0%, #0d1017 70%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    #lockOverlay.hidden { display: none; }
+    .lock-card {
+      width: 100%; max-width: 360px;
+      background: #161b26; border: 1px solid #303a4f;
+      border-radius: 18px; padding: 26px 22px; text-align: center;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+    }
+    .lock-card .brand-icon { margin: 0 auto 12px; width: 54px; height: 54px; font-size: 1.25rem; }
+    .lock-input {
+      width: 100%; text-align: center; font-size: 1.5rem; letter-spacing: 0.35em;
+      padding: 12px; border-radius: 12px; border: 1px solid #3c4862;
+      background: #0f131c; color: #fff; margin: 14px 0 12px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .lock-err { color: #f87171; font-size: 0.82rem; min-height: 18px; margin-bottom: 8px; }
+    @keyframes lockShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+    .lock-shake { animation: lockShake 0.25s ease 2; }
+    .run-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border);
+      font-size: 0.79rem; margin-top: 6px;
+    }
   </style>
 </head>
 <body>
+  <div id="lockOverlay" class="hidden" aria-label="AR Dashboard Lock">
+    <div class="lock-card" id="lockCard">
+      <div class="brand-icon">AR</div>
+      <h2 style="margin:0 0 4px;font-size:1.15rem;">聯合鐵路 AR 看板</h2>
+      <div style="font-size:0.8rem;color:var(--muted);">請輸入 6 位密碼解鎖（iPhone / iPad 可加入主畫面）</div>
+      <input id="lockPassInput" class="lock-input" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" autocomplete="off" />
+      <div id="lockErr" class="lock-err"></div>
+      <button id="lockUnlockBtn" class="btn btn-green" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem;">🔓 解鎖進入看板</button>
+    </div>
+  </div>
   <aside>
     <div class="brand">
       <div class="brand-icon">AR</div>
@@ -328,6 +383,7 @@
     <button class="nav-btn" data-tab="explorer" data-i18n="navExplorer">路線總覽與車站搜尋</button>
     <button class="nav-btn" data-tab="signpic" data-i18n="navSignPic">SignPic 批量工具與釘選</button>
     <button class="nav-btn" data-tab="sync" data-i18n="navSync">資料庫檢查與編輯器</button>
+    <button id="lockNowBtn" class="nav-btn" type="button" style="color:#fca5a5;">🔒 鎖定看板</button>
 
     <div class="side-section">
       <h3 data-i18n="quickSettings">快速設定</h3>
@@ -592,6 +648,27 @@
           <a id="ghActionsLink" class="btn btn-primary" href="https://github.com/bread0727/CHLAR/actions/workflows/auto-sync-signs.yml" target="_blank" rel="noopener">☁️ 開啟 GitHub 雲端同步 / 排程頁面</a>
         </div>
         <div id="localStudioHint" class="note" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card" id="cloudWorkerCard">
+        <h2>
+          <span>📱 手機／iPad 雲端一鍵同步（免開電腦・密碼解鎖）</span>
+          <span id="cwStatusBadge" class="badge badge-fixed">未連線</span>
+        </h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
+          <div style="flex:1;min-width:220px;">
+            <label for="cwUrlInput">Cloudflare Worker 網址（每部機只需貼 1 次，密碼 <code>081220</code>）</label>
+            <input id="cwUrlInput" placeholder="https://ar-signage-sync.你的帳號.workers.dev" />
+          </div>
+          <button id="cwConnectBtn" class="btn btn-primary" type="button">🔗 連線並儲存</button>
+          <button id="cwRefreshBtn" class="btn" type="button">🔄 刷新進度</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button id="cwSyncFastBtn" class="btn btn-green" type="button" disabled>⚡ 雲端快速同步（只更新變動）</button>
+          <button id="cwSyncFullBtn" class="btn" type="button" disabled>♻️ 全線雲端重繪（49 條）</button>
+        </div>
+        <div id="cwMeta" class="note" style="margin-top:8px;">部署步驟請參考 Repo 內 <code>cloudflare-worker/SETUP_GUIDE.md</code>。完成後手機只需要打密碼即可觸發同步，<code>ARSignage v2.4.0</code> 會喺 120 秒內自動更新伺服器告示牌！</div>
+        <div id="cwRunsList" style="margin-top:8px;"></div>
       </div>
 
       <div class="card">
@@ -1735,22 +1812,43 @@
         const hasHira = Object.keys(editedHira).length > 0;
         if (!hasStyles && !hasHira) { showToast('尚未修改任何車站顏色或平假名'); return; }
         const btn = $('applyBatchEditsBtn');
-        btn.disabled = true; btn.textContent = '⏳ 正在批量生成並上傳 GitHub...';
+        btn.disabled = true; btn.textContent = '⏳ 正在儲存並觸發重新生成...';
         try {
-          const r = await fetch('/api/pillar-generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ styles: editedStyles, hiragana: editedHira, upload: true })
-          });
-          const data = await r.json();
-          if (!r.ok || !data.ok) throw new Error(data.error || ('HTTP ' + r.status));
-          Object.entries(editedStyles).forEach(([k, v]) => { styleData[k] = { pillarBg: v }; });
-          Object.entries(editedHira).forEach(([k, v]) => { hiraData[k] = v; });
-          editedStyles = {}; editedHira = {};
-          pillarCacheBust = Date.now();
-          renderBuilder();
-          renderStationEditor();
-          showToast(`✅ 已批量生成 ${data.count} 張站名牌並上傳 GitHub！`);
+          if (isLocalStudio) {
+            const r = await fetch('/api/pillar-generate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ styles: editedStyles, hiragana: editedHira, upload: true })
+            });
+            const data = await r.json();
+            if (!r.ok || !data.ok) throw new Error(data.error || ('HTTP ' + r.status));
+            Object.entries(editedStyles).forEach(([k, v]) => { styleData[k] = { pillarBg: v }; });
+            Object.entries(editedHira).forEach(([k, v]) => { hiraData[k] = v; });
+            editedStyles = {}; editedHira = {};
+            pillarCacheBust = Date.now();
+            renderBuilder();
+            renderStationEditor();
+            showToast(`✅ 已批量生成 ${data.count} 張站名牌並上傳 GitHub！`);
+          } else if (cwConnected) {
+            let saved = [];
+            if (hasStyles) {
+              const mergedS = Object.assign({}, styleData);
+              Object.entries(editedStyles).forEach(([k, v]) => { mergedS[k] = { pillarBg: v }; });
+              const rs = await cwFetch('/save-data', { method: 'POST', body: JSON.stringify({ file: 'data/station_styles.json', content: mergedS, trigger_sync: !hasHira }) });
+              if (!rs.ok) throw new Error(rs.error || 'station_styles.json 上傳失敗');
+              Object.assign(styleData, mergedS); saved.push('站色');
+            }
+            if (hasHira) {
+              const mergedH = Object.assign({}, hiraData, editedHira);
+              const rh = await cwFetch('/save-data', { method: 'POST', body: JSON.stringify({ file: 'data/hiragana.json', content: mergedH, trigger_sync: true }) });
+              if (!rh.ok) throw new Error(rh.error || 'hiragana.json 上傳失敗');
+              Object.assign(hiraData, mergedH); saved.push('平假名');
+            }
+            editedStyles = {}; editedHira = {};
+            renderStationEditor();
+            refreshCloudStatus();
+            showToast(`☁️ 已透過手機雲端更新 ${saved.join(' & ')} 並觸發 GitHub 重繪！`);
+          }
         } catch (err) {
           showToast('批量上傳失敗：' + err.message);
         } finally {
@@ -1758,6 +1856,171 @@
         }
       });
     }
+
+    // ==================== PASSCODE LOCK (081220 -> SHA-256) + CLOUDFLARE WORKER ====================
+    const AR_PASS_HASH = '12508f05d6d766d9028610b059a5f86b9d19e76cc52a46a0f053ffe353b9d183';
+    let unlockedPass = sessionStorage.getItem('ar_pass') || localStorage.getItem('ar_pass_saved') || '';
+    let cwConnected = false;
+    let cwPollTimer = null;
+
+    async function sha256Hex(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Minimal JS SHA-256 fallback (for non-secure file:// context)
+      const K = [1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+      const msg = new TextEncoder().encode(str);
+      const l = msg.length * 8;
+      const padded = new Uint8Array(Math.ceil((msg.length + 9) / 64) * 64);
+      padded.set(msg); padded[msg.length] = 0x80;
+      const dv = new DataView(padded.buffer); dv.setUint32(padded.length - 4, l, false);
+      let H = [1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+      const R = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let i = 0; i < padded.length; i += 64) {
+        const W = new Array(64);
+        for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false);
+        for (let t = 16; t < 64; t++) {
+          const s0 = R(W[t-15],7)^R(W[t-15],18)^(W[t-15]>>>3);
+          const s1 = R(W[t-2],17)^R(W[t-2],19)^(W[t-2]>>>10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = R(e,6)^R(e,11)^R(e,25), ch = (e&f)^((~e)&g);
+          const t1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+          const S0 = R(a,2)^R(a,13)^R(a,22), maj = (a&b)^(a&c)^(b&c);
+          const t2 = (S0 + maj) >>> 0;
+          h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+        }
+        H = H.map((v, idx) => (v + [a,b,c,d,e,f,g,h][idx]) >>> 0);
+      }
+      return H.map(v => v.toString(16).padStart(8, '0')).join('');
+    }
+
+    function initPasscodeLock() {
+      const ov = $('lockOverlay'), inp = $('lockPassInput'), err = $('lockErr'), card = $('lockCard');
+      const showLock = () => { ov.classList.remove('hidden'); inp.value = ''; err.textContent = ''; setTimeout(() => inp.focus(), 80); };
+      const tryUnlock = async () => {
+        const val = inp.value.trim();
+        const hex = await sha256Hex(val);
+        if (hex === AR_PASS_HASH) {
+          unlockedPass = val;
+          sessionStorage.setItem('ar_pass', val);
+          localStorage.setItem('ar_pass_saved', val);
+          ov.classList.add('hidden');
+          initCloudWorker();
+        } else {
+          err.textContent = '密碼不正確，請重試';
+          card.classList.remove('lock-shake'); void card.offsetWidth; card.classList.add('lock-shake');
+          inp.value = '';
+        }
+      };
+      $('lockUnlockBtn').addEventListener('click', tryUnlock);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+      $('lockNowBtn').addEventListener('click', () => {
+        unlockedPass = '';
+        sessionStorage.removeItem('ar_pass');
+        localStorage.removeItem('ar_pass_saved');
+        showLock();
+      });
+      if (unlockedPass) {
+        sha256Hex(unlockedPass).then(h => {
+          if (h === AR_PASS_HASH) { ov.classList.add('hidden'); initCloudWorker(); }
+          else showLock();
+        });
+      } else {
+        showLock();
+      }
+    }
+
+    async function cwFetch(path, opts = {}) {
+      const url = ($('cwUrlInput').value || localStorage.getItem('ar_cwUrl') || '').trim().replace(/\/+$/, '');
+      if (!url) throw new Error('尚未設定 Cloudflare Worker 網址');
+      const resp = await fetch(url + path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AR-Passcode': unlockedPass,
+          ...(opts.headers || {})
+        }
+      });
+      return resp.json();
+    }
+
+    async function initCloudWorker() {
+      const saved = localStorage.getItem('ar_cwUrl') || '';
+      if ($('cwUrlInput') && saved) $('cwUrlInput').value = saved;
+      $('cwConnectBtn').onclick = async () => {
+        const u = $('cwUrlInput').value.trim().replace(/\/+$/, '');
+        if (!u) { showToast('請輸入 Worker 網址'); return; }
+        localStorage.setItem('ar_cwUrl', u);
+        await connectCloudWorker(true);
+      };
+      $('cwRefreshBtn').onclick = () => refreshCloudStatus();
+      $('cwSyncFastBtn').onclick = () => triggerCloudDispatch(false);
+      $('cwSyncFullBtn').onclick = () => triggerCloudDispatch(true);
+      if (saved && unlockedPass) await connectCloudWorker(false);
+    }
+
+    async function connectCloudWorker(showMsg) {
+      const badge = $('cwStatusBadge');
+      try {
+        const res = await cwFetch('/ping', { method: 'GET' });
+        if (!res.ok) throw new Error(res.error || '連線失敗');
+        cwConnected = true;
+        badge.className = 'badge badge-live';
+        badge.textContent = '✅ 已連線';
+        $('cwSyncFastBtn').disabled = false;
+        $('cwSyncFullBtn').disabled = false;
+        if ($('applyBatchEditsBtn')) $('applyBatchEditsBtn').style.display = 'inline-block';
+        if (showMsg) showToast('☁️ 雲端同步引擎已連線！');
+        refreshCloudStatus();
+      } catch (e) {
+        cwConnected = false;
+        badge.className = 'badge badge-fixed';
+        badge.textContent = '未連線';
+        $('cwSyncFastBtn').disabled = true;
+        $('cwSyncFullBtn').disabled = true;
+        if (showMsg) showToast('Worker 連線失敗：' + e.message);
+      }
+    }
+
+    async function refreshCloudStatus() {
+      if (!cwConnected) return;
+      try {
+        const st = await cwFetch('/status', { method: 'GET' });
+        if (!st.ok) return;
+        $('cwMeta').innerHTML = `最新 GitHub Commit：<code>${st.latest_sha || '—'}</code>（${st.latest_msg || ''}）`;
+        const runs = st.runs || [];
+        $('cwRunsList').innerHTML = runs.map(r => {
+          const ico = r.status === 'completed' ? (r.conclusion === 'success' ? '✅' : '❌') : '⏳';
+          const lbl = r.status === 'completed' ? r.conclusion : r.status;
+          const dt = (r.created_at || '').replace('T', ' ').slice(0, 16) + ' UTC';
+          return `<div class="run-row"><span>${ico} <strong>${lbl}</strong> · ${dt}</span><a class="btn btn-sm" href="${r.html_url}" target="_blank" rel="noopener">詳情</a></div>`;
+        }).join('');
+        const anyRunning = runs.some(r => r.status !== 'completed');
+        if (anyRunning && !cwPollTimer) {
+          cwPollTimer = setInterval(refreshCloudStatus, 8000);
+        } else if (!anyRunning && cwPollTimer) {
+          clearInterval(cwPollTimer); cwPollTimer = null;
+        }
+      } catch (_) {}
+    }
+
+    async function triggerCloudDispatch(forceAll) {
+      if (!cwConnected) { showToast('請先連線 Cloudflare Worker'); return; }
+      try {
+        const res = await cwFetch('/dispatch', { method: 'POST', body: JSON.stringify({ force_all: forceAll }) });
+        if (!res.ok) throw new Error(res.error || '觸發失敗');
+        showToast(forceAll ? '♻️ 已觸發全線雲端重繪！' : '⚡ 已觸發雲端快速同步！');
+        setTimeout(refreshCloudStatus, 2500);
+      } catch (e) {
+        showToast('觸發失敗：' + e.message);
+      }
+    }
+
+    initPasscodeLock();
 
     async function initLocalStudio() {
       initPillarCustomizer();

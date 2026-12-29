@@ -192,3 +192,24 @@ foreach ($cn in $conns) {
 }
 $byName | ConvertTo-Json -Depth 6 | Set-Content -Path $connOutFile -Encoding UTF8
 Write-Host "Synced $($byName.Count) stations with connections to $connOutFile"
+
+# Also export non-AR lines (e.g. O5 Spring Line) so cross-company through-services render with real stops & interchanges!
+$nonArOutFile = Join-Path (Split-Path $OutFile -Parent) 'non_ar_lines.json'
+$nonArLines = $lines | Where-Object { $_.company_id -ne $arComp.id } | Sort-Object line_code
+$nonArOut = @()
+foreach ($ln in $nonArLines) {
+  $co = $compMap[$ln.company_id]
+  $lineRows = @($allLS | Where-Object { $_.line_id -eq $ln.id -and [string]::IsNullOrWhiteSpace($_.branch_id) } | Sort-Object sequence)
+  $stops = @()
+  foreach ($r in $lineRows) { $stops += (Convert-StopRow $r $ln) }
+  $nonArOut += [PSCustomObject]@{
+    company    = if ($co) { $co.short_code } else { '' }
+    line_code  = $ln.line_code
+    name       = $ln.name
+    name_zh    = $ln.name_zh
+    colour_hex = $ln.colour_hex
+    stops      = $stops
+  }
+}
+$nonArOut | ConvertTo-Json -Depth 6 | Set-Content -Path $nonArOutFile -Encoding UTF8
+Write-Host "Synced $($nonArOut.Count) non-AR lines (incl. O5) to $nonArOutFile"

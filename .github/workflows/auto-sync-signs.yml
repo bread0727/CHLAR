@@ -11,6 +11,11 @@ on:
         required: false
         default: false
         type: boolean
+      lines:
+        description: 'Optional comma-separated AR line codes (e.g. A1,A7,A24). Leave empty for normal sync.'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -45,13 +50,12 @@ jobs:
           $fontsDir = "$env:WINDIR\Fonts"
           $regPath = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
           $specs = @(
-            @{ name='Noto Sans';    css='https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700';    file='NotoSans-Regular.ttf' },
-            @{ name='Noto Sans TC'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400';     file='NotoSansTC-Regular.ttf' },
-            @{ name='Noto Sans JP'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400';     file='NotoSansJP-Regular.ttf' }
+            @{ name='Noto Sans';    css='https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700'; file='NotoSans-Regular.ttf' },
+            @{ name='Noto Sans TC'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400';  file='NotoSansTC-Regular.ttf' },
+            @{ name='Noto Sans JP'; css='https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400';  file='NotoSansJP-Regular.ttf' }
           )
           foreach ($sp in $specs) {
             try {
-              # Legacy UA asks Google Fonts for direct static TTF URL
               $css = (Invoke-WebRequest -Uri $sp.css -Headers @{ 'User-Agent' = 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)' } -UseBasicParsing).Content
               if ($css -match 'url\((https://[^)]+\.ttf)\)') {
                 $ttfUrl = $matches[1]
@@ -65,7 +69,7 @@ jobs:
             }
           }
 
-      - name: Sync live Supabase railway database
+      - name: Sync live Supabase railway database (incl. non-AR lines like O5)
         shell: powershell
         env:
           AR_SUPABASE_URL: ${{ secrets.AR_SUPABASE_URL }}
@@ -73,13 +77,19 @@ jobs:
         run: |
           powershell -ExecutionPolicy Bypass -File .\scripts\sync_database.ps1
 
-      - name: Re-render changed Allied Railways signs (4x HD)
+      - name: Re-render Allied Railways HD signs
         shell: powershell
+        env:
+          INPUT_LINES: ${{ inputs.lines }}
+          INPUT_FORCE: ${{ inputs.force_rerender_all }}
         run: |
-          if ("${{ inputs.force_rerender_all }}" -eq "true") {
-            powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -AllLines
+          if (-not [string]::IsNullOrWhiteSpace($env:INPUT_LINES)) {
+            $arr = @($env:INPUT_LINES.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            & .\scripts\render_signage.ps1 -Lines $arr
+          } elseif ($env:INPUT_FORCE -eq 'true') {
+            & .\scripts\render_signage.ps1 -AllLines
           } else {
-            powershell -ExecutionPolicy Bypass -File .\scripts\render_signage.ps1 -AllLines -ChangedOnly
+            & .\scripts\render_signage.ps1 -AllLines -ChangedOnly
           }
 
       - name: Commit and push updated signs if anything changed
