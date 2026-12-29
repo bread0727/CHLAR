@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHLBus v2.1.3 — 完整互動使用手冊 | Transit Studio Guide</title>
+  <meta name="description" content="CHLBus v2.1.3 Paper 1.21.4 虛擬軌道巴士系統完整互動教學網站（繁體中文 / English）" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="mobile-topbar">
+    <button id="menuToggle" class="icon-btn" aria-label="Menu">☰</button>
+    <div class="brand-compact">
+      <span class="badge-bus">BUS</span>
+      <strong>CHLBus v2.1.3</strong>
+    </div>
+    <button id="langToggleMobile" class="lang-btn" type="button">EN</button>
+  </div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">🚌</div>
+        <div>
+          <div class="brand-title">CHLBus</div>
+          <div class="brand-sub">v2.1.3 · Paper 1.21.4</div>
+        </div>
+      </div>
+
+      <button id="langToggle" class="lang-btn full-width" type="button">🌐 Switch to English</button>
+
+      <nav class="nav-list" id="sideNav">
+        <a href="#overview" class="nav-link active" data-zh="概覽與 v2.1.3 更新" data-en="Overview & Changelog">概覽與 v2.1.3 更新</a>
+        <a href="#quickstart" class="nav-link" data-zh="5 步快速上手" data-en="5-Step Quick Start">5 步快速上手</a>
+        <a href="#hotbar" class="nav-link" data-zh="9 件套工具互動器" data-en="9-Slot Studio Hotbar">9 件套工具互動器</a>
+        <a href="#linking" class="nav-link" data-zh="直線 vs 分叉圖解" data-en="Direct Link vs Switch">直線 vs 分叉圖解</a>
+        <a href="#curves" class="nav-link" data-zh="平滑加速曲線模擬" data-en="Smooth Curves Lab">平滑加速曲線模擬</a>
+        <a href="#hud" class="nav-link" data-zh="純頂部 BossBar 預覽" data-en="Top BossBar HUD">純頂部 BossBar 預覽</a>
+        <a href="#guis" class="nav-link" data-zh="8 大 GUI 介面導覽" data-en="8 Interactive GUIs">8 大 GUI 介面導覽</a>
+        <a href="#passenger-driver" class="nav-link" data-zh="乘客與司機模式" data-en="Passenger & Driver">乘客與司機模式</a>
+        <a href="#commands" class="nav-link" data-zh="完整指令搜尋" data-en="Command Reference">完整指令搜尋</a>
+        <a href="#config" class="nav-link" data-zh="config.yml 設定參考" data-en="Config Reference">config.yml 設定參考</a>
+        <a href="#faq" class="nav-link" data-zh="常見問題 FAQ" data-en="Troubleshooting FAQ">常見問題 FAQ</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="perm-chip use">chlbus.use · <span data-zh="所有玩家" data-en="All Players">所有玩家</span></div>
+        <div class="perm-chip admin">chlbus.admin · <span data-zh="OP 管理員" data-en="OP Admins">OP 管理員</span></div>
+        <a class="back-root" href="../" data-zh="← 返回 CHLAR 鐵路面板" data-en="← Back to CHLAR Dashboard">← 返回 CHLAR 鐵路面板</a>
+      </div>
+    </aside>
+
+    <div id="backdrop" class="backdrop"></div>
+
+    <main class="main-content">
+      <!-- HERO / OVERVIEW -->
+      <section id="overview" class="hero-card section-anchor">
+        <div class="hero-eyebrow">
+          <span class="pill pill-emerald">v2.1.3 Latest</span>
+          <span class="pill pill-blue">PaperMC 1.21.4 · Java 21</span>
+          <span class="pill pill-gold">Zero-Command Studio Kit</span>
+        </div>
+        <h1 data-zh="CHLBus 虛擬軌道巴士系統 · 完整互動教學" data-en="CHLBus Virtual-Rail Bus System · Interactive Guide">
+          CHLBus 虛擬軌道巴士系統 · 完整互動教學
+        </h1>
+        <p class="hero-desc" data-zh="專為 East Asian Metro / CHLAR 打造嘅無碰撞平滑巴士系統：支援 Redstone 級五次 S 曲線加減速、250m 前瞻式煞車、零指令 9 件套 Studio 工具列、純頂部 BossBar LED 顯示屏（絕無中央大字或底部撞字），以及 100% 乘客專用巴士站牌鎖定保護。" data-en="A collision-free, ultra-smooth virtual-rail bus plugin built for East Asian Metro / CHLAR. Features Redstone-grade quintic S-curve kinematics, 250m look-ahead braking, a zero-command 9-piece Studio hotbar, a clean top BossBar-only LED HUD (no center title or bottom actionbar clutter), and passenger-only stop sign protection.">
+          專為 East Asian Metro / CHLAR 打造嘅無碰撞平滑巴士系統：支援 Redstone 級五次 S 曲線加減速、250m 前瞻式煞車、零指令 9 件套 Studio 工具列、純頂部 BossBar LED 顯示屏（絕無中央大字或底部撞字），以及 100% 乘客專用巴士站牌鎖定保護。
+        </p>
+        <div class="hero-actions">
+          <a href="#hotbar" class="btn btn-primary" data-zh="試玩 9 件套工具互動器" data-en="Explore 9-Slot Hotbar">試玩 9 件套工具互動器</a>
+          <a href="#curves" class="btn btn-secondary" data-zh="模擬加速曲線" data-en="Test Speed Curves">模擬加速曲線</a>
+          <a href="#commands" class="btn btn-ghost" data-zh="搜尋指令" data-en="Search Commands">搜尋指令</a>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num">9</div>
+            <div class="stat-label" data-zh="滿格 Studio 編輯工具" data-en="Studio Hotbar Tools">滿格 Studio 編輯工具</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">7</div>
+            <div class="stat-label" data-zh="Redstone 級速度曲線" data-en="Redstone Speed Curves">Redstone 級速度曲線</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">250m</div>
+            <div class="stat-label" data-zh="前瞻式 SUVAT 預判煞車" data-en="Look-Ahead Braking">前瞻式 SUVAT 預判煞車</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">8</div>
+            <div class="stat-label" data-zh="完整互動 GUI 介面" data-en="Interactive GUIs">完整互動 GUI 介面</div>
+          </div>
+        </div>
+
+        <div class="changelog-strip">
+          <h3 data-zh="v2.1.3 焦點更新" data-en="What's New in v2.1.3">v2.1.3 焦點更新</h3>
+          <div class="change-grid">
+            <div class="change-item">
+              <span class="tag tag-new">v2.1.3</span>
+              <span data-zh="徹底刪除中央 Title/Subtitle 到站大字同乘車底部 ActionBar，只保留最頂乾淨 BossBar！" data-en="Removed center arrival Title/Subtitle and riding bottom ActionBar completely. Clean top BossBar only!">徹底刪除中央 Title/Subtitle 到站大字同乘車底部 ActionBar，只保留最頂乾淨 BossBar！</span>
+            </div>
+            <div class="change-item">
+              <span class="tag tag-cyan">v2.1.2</span>
+              <span data-zh="新增 [格 6] 🎨 Line Brush 路線刷子 + [格 7] ⚡ Speed & Test Tool，零指令綁線、設起終點、限速及試車。" data-en="Added Slot 6 Line Brush & Slot 7 Speed & Test Tool for zero-command binding, origin/terminal, speed zones & testing.">新增 [格 6] 🎨 Line Brush 路線刷子 + [格 7] ⚡ Speed & Test Tool，零指令綁線、設起終點、限速及試車。</span>
+            </div>
+            <div class="change-item">
+              <span class="tag tag-gold">v2.1.1</span>
+              <span data-zh="新增 Bound Stops GUI 同 All Stops Browser；一般乘客右鍵站牌 100% 唯讀，管理員僅喺 edit mode 可見格 52。" data-en="Added Bound Stops GUI & All Stops Browser. Stop signs stay 100% passenger-only unless admin is inside /chlbus edit.">新增 Bound Stops GUI 同 All Stops Browser；一般乘客右鍵站牌 100% 唯讀，管理員僅喺 edit mode 可見格 52。</span>
+            </div>
+            <div class="change-item">
+              <span class="tag tag-purple">v2.1.0</span>
+              <span data-zh="移植 Redstone 7 種平滑加減速曲線、250m 前瞻煞車、限速區、落車鐘 /chlbus bell、特快線、自動發車及全息牌。" data-en="Ported 7 Redstone curves, 250m look-ahead braking, speed zones, /chlbus bell, Express Mode, auto-dispatch & ETA holograms.">移植 Redstone 7 種平滑加減速曲線、250m 前瞻煞車、限速區、落車鐘 /chlbus bell、特快線、自動發車及全息牌。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK START -->
+      <section id="quickstart" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="🚀 5 步快速上手（起一條全新巴士線）" data-en="🚀 5-Step Quick Start (Build a Bus Line)">🚀 5 步快速上手（起一條全新巴士線）</h2>
+          <p data-zh="只需要 OP 執行一次 /chlbus edit，之後幾乎全程唔使再打指令。" data-en="Run /chlbus edit once as OP—almost everything afterwards works directly with tools & GUIs.">只需要 OP 執行一次 /chlbus edit，之後幾乎全程唔使再打指令。</p>
+        </div>
+        <div id="quickStartSteps" class="steps-grid"></div>
+      </section>
+
+      <!-- INTERACTIVE 9-SLOT HOTBAR -->
+      <section id="hotbar" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="🧰 滿格 9 件套 Studio 工具互動器 (/chlbus edit)" data-en="🧰 Interactive 9-Slot Studio Hotbar (/chlbus edit)">🧰 滿格 9 件套 Studio 工具互動器 (/chlbus edit)</h2>
+          <p data-zh="點擊下面任何一格 Minecraft 快捷欄道具，查看完整左右鍵、Shift 同 F 鍵功能。" data-en="Click any slot in the replica Minecraft hotbar below to inspect its Left/Right-Click, Shift, and F-key actions.">點擊下面任何一格 Minecraft 快捷欄道具，查看完整左右鍵、Shift 同 F 鍵功能。</p>
+        </div>
+
+        <div class="hotbar-wrapper">
+          <div class="hotbar-frame" id="mcHotbar" role="tablist" aria-label="Studio Hotbar"></div>
+          <div class="hotbar-hint" data-zh="💡 小提示：進入 /chlbus edit 後會自動備份你原本嘅快捷欄，退出時 100% 還原。" data-en="💡 Tip: Entering /chlbus edit automatically backs up your hotbar and restores it 100% when you exit.">
+            💡 小提示：進入 /chlbus edit 後會自動備份你原本嘅快捷欄，退出時 100% 還原。
+          </div>
+        </div>
+
+        <div id="toolDetail" class="tool-detail-panel"></div>
+      </section>
+
+      <!-- DIRECT LINK VS SWITCH -->
+      <section id="linking" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="🔀 直線連接 (No Switch) vs 分叉模式 (Switch)" data-en="🔀 Direct Link (No Switch) vs Branch Mode (Switch)">🔀 直線連接 (No Switch) vs 分叉模式 (Switch)</h2>
+          <p data-zh="預設為 DIRECT 模式，連完 A → B 會自動選取 B，永遠唔會再誤整多餘 Switch！" data-en="Default is DIRECT mode. Linking A → B auto-selects B so you never accidentally create unwanted switches!">預設為 DIRECT 模式，連完 A → B 會自動選取 B，永遠唔會再誤整多餘 Switch！</p>
+        </div>
+
+        <div class="mode-toggle-bar">
+          <button id="btnDirectMode" class="seg-btn active" type="button" data-zh="竹子 · DIRECT (No Switch)" data-en="Bamboo · DIRECT (No Switch)">竹子 · DIRECT (No Switch)</button>
+          <button id="btnBranchMode" class="seg-btn" type="button" data-zh="木棒 · BRANCH (Switch)" data-en="Stick · BRANCH (Switch)">木棒 · BRANCH (Switch)</button>
+        </div>
+
+        <div class="diagram-box">
+          <svg id="linkDiagram" viewBox="0 0 760 220" class="link-svg" aria-label="Node linking diagram"></svg>
+          <div id="linkExplain" class="diagram-caption"></div>
+        </div>
+
+        <div class="callout callout-amber">
+          <strong data-zh="已經唔小心整咗 Switch 點樣清走？" data-en="How to remove an accidental Switch?">已經唔小心整咗 Switch 點樣清走？</strong>
+          <span data-zh="用 [格 2] Linker Stick 左鍵該節點 → 喺第二排搵到你想保留嘅出口羊毛 → Shift + 左鍵 即可一鍵刪除 Switch！或指令：" data-en="Left-Click the node with Slot 2 Linker Stick → Shift + Left-Click the wool exit you want to keep! Or run:">
+            用 [格 2] Linker Stick 左鍵該節點 → 喺第二排搵到你想保留嘅出口羊毛 → Shift + 左鍵 即可一鍵刪除 Switch！或指令：
+          </span>
+          <code class="inline-copy" data-copy="/chlbus node clearbranch <nodeId> <keepNextId>">/chlbus node clearbranch &lt;nodeId&gt; &lt;keepNextId&gt;</code>
+        </div>
+      </section>
+
+      <!-- SMOOTH ACCELERATION CURVES LAB -->
+      <section id="curves" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="📈 Redstone 級平滑加減速曲線模擬器" data-en="📈 Redstone-Grade Acceleration Curve Simulator">📈 Redstone 級平滑加減速曲線模擬器</h2>
+          <p data-zh="直接移植你伺服器 Redstone 插件 curves.yml 嘅 7 種數學曲線，支援 250m 前瞻式 SUVAT 預判煞車。" data-en="Ported directly from your server's Redstone curves.yml with 7 mathematical profiles plus 250m look-ahead SUVAT braking.">直接移植你伺服器 Redstone 插件 curves.yml 嘅 7 種數學曲線，支援 250m 前瞻式 SUVAT 預判煞車。</p>
+        </div>
+
+        <div class="curve-controls">
+          <div class="curve-buttons" id="curveButtons"></div>
+          <div class="speed-slider-box">
+            <label for="maxSpeedRange">
+              <span data-zh="目標最高車速" data-en="Target Max Speed">目標最高車速</span>:
+              <strong id="maxSpeedLabel">80 km/h</strong>
+            </label>
+            <input id="maxSpeedRange" type="range" min="30" max="140" step="5" value="80" />
+          </div>
+        </div>
+
+        <div class="canvas-panel">
+          <canvas id="curveCanvas" width="840" height="290"></canvas>
+        </div>
+
+        <div class="curve-meta">
+          <div>
+            <div class="curve-formula" id="curveFormula">p³ × (10 - 15p + 6p²)</div>
+            <div class="curve-desc" id="curveDesc"></div>
+          </div>
+          <button id="copyCurveCmd" class="btn btn-primary btn-sm" type="button">/chlbus route setcurve 104 smooth2</button>
+        </div>
+      </section>
+
+      <!-- BOSSBAR ONLY HUD SIMULATOR -->
+      <section id="hud" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="🖥️ 純頂部 BossBar HUD 預覽（v2.1.3 零遮擋設計）" data-en="🖥️ Clean Top BossBar HUD Preview (v2.1.3)">🖥️ 純頂部 BossBar HUD 預覽（v2.1.3 零遮擋設計）</h2>
+          <p data-zh="已徹底移除中央 Title/Subtitle 到站大字同底部乘車 ActionBar，中間視野 100% 乾淨，亦唔會同 Redstone 插件測速儀撞字！" data-en="Center arrival Title/Subtitle and riding ActionBar have been completely removed—keeping your screen 100% clear and conflict-free with Redstone's speedometer!">已徹底移除中央 Title/Subtitle 到站大字同底部乘車 ActionBar，中間視野 100% 乾淨，亦唔會同 Redstone 插件測速儀撞字！</p>
+        </div>
+
+        <div class="mode-toggle-bar">
+          <button class="seg-btn active boss-state-btn" data-state="cruise" type="button" data-zh="行駛中 (藍色)" data-en="Cruising (Blue)">行駛中 (藍色)</button>
+          <button class="seg-btn boss-state-btn" data-state="board" type="button" data-zh="到站上落客 (綠色)" data-en="Boarding (Green)">到站上落客 (綠色)</button>
+          <button class="seg-btn boss-state-btn" data-state="bell" type="button" data-zh="落車鐘 (紅色)" data-en="Bell Pressed (Red)">落車鐘 (紅色)</button>
+          <button class="seg-btn boss-state-btn" data-state="driver" type="button" data-zh="司機模式 (藍)" data-en="Driver Mode (Blue)">司機模式 (藍)</button>
+        </div>
+
+        <div class="mc-screen-mock">
+          <div class="mc-bossbar-wrap">
+            <div id="bossText" class="mc-bossbar-text">🚌 104 ➔ Terminal | 52 km/h | Next: 鹿穗河灘 Luk Shui River Beach (52m)</div>
+            <div class="mc-bossbar-track">
+              <div id="bossFill" class="mc-bossbar-fill blue" style="width: 58%"></div>
+            </div>
+          </div>
+          <div class="mc-center-clear">
+            <span data-zh="✓ 中央視野 100% 清爽（無 Title / Subtitle 遮擋）" data-en="✓ Center view 100% clear (no Title / Subtitle)">✓ 中央視野 100% 清爽（無 Title / Subtitle 遮擋）</span>
+          </div>
+          <div class="mc-bottom-clear">
+            <span data-zh="✓ 底部 ActionBar 留空（乘車唔撞字，完美兼容 Redstone 測速儀）" data-en="✓ Bottom ActionBar left clear (zero flicker with Redstone plugin)">✓ 底部 ActionBar 留空（乘車唔撞字，完美兼容 Redstone 測速儀）</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 INTERACTIVE GUIS -->
+      <section id="guis" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="🪟 8 大互動 GUI 介面導覽" data-en="🪟 All 8 Interactive GUIs">🪟 8 大互動 GUI 介面導覽</h2>
+          <p data-zh="普通乘客右鍵巴士站牌只見到純發車面板；所有編輯 GUI 均受 chlbus.admin 權限保護。" data-en="Regular players only see the passenger spawn panel on signs. All edit GUIs are protected by chlbus.admin.">普通乘客右鍵巴士站牌只見到純發車面板；所有編輯 GUI 均受 chlbus.admin 權限保護。</p>
+        </div>
+        <div id="guiGrid" class="gui-grid"></div>
+      </section>
+
+      <!-- PASSENGER & DRIVER MODE -->
+      <section id="passenger-driver" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="🧑‍🤝‍🧑 乘客體驗 & 司機駕駛台" data-en="🧑‍🤝‍🧑 Passenger & Driver Mode">🧑‍🤝‍🧑 乘客體驗 & 司機駕駛台</h2>
+        </div>
+        <div class="two-col">
+          <div class="subcard">
+            <h3 data-zh="乘客乘車指南 (chlbus.use)" data-en="Passenger Guide (chlbus.use)">乘客乘車指南 (chlbus.use)</h3>
+            <ul id="passengerList" class="clean-list"></ul>
+          </div>
+          <div class="subcard">
+            <h3 data-zh="司機駕駛模式 7 件按鈕" data-en="Driver Mode Controls (7 Items)">司機駕駛模式 7 件按鈕</h3>
+            <ul id="driverList" class="clean-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMMANDS SEARCH -->
+      <section id="commands" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="⌨️ 完整指令參考（即時搜尋 & 一鍵複製）" data-en="⌨️ Searchable Command Reference">⌨️ 完整指令參考（即時搜尋 & 一鍵複製）</h2>
+          <p data-zh="點擊任何指令即可複製到剪貼簿。" data-en="Click any command card to copy it straight to your clipboard.">點擊任何指令即可複製到剪貼簿。</p>
+        </div>
+        <div class="cmd-toolbar">
+          <input id="cmdSearch" type="search" placeholder="搜尋指令 / Search commands (e.g. bell, curve, speed, bind)..." />
+          <div class="filter-pills" id="cmdFilters"></div>
+        </div>
+        <div id="cmdList" class="cmd-list"></div>
+      </section>
+
+      <!-- CONFIG REFERENCE -->
+      <section id="config" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="⚙️ config.yml 設定參數說明" data-en="⚙️ config.yml Configuration Reference">⚙️ config.yml 設定參數說明</h2>
+          <p data-zh="修改完後執行 /chlbus reload 即可即時套用。" data-en="Run /chlbus reload after editing to apply changes immediately.">修改完後執行 /chlbus reload 即可即時套用。</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-zh="參數 Key" data-en="Key">參數 Key</th>
+                <th data-zh="預設值" data-en="Default">預設值</th>
+                <th data-zh="說明" data-en="Description">說明</th>
+              </tr>
+            </thead>
+            <tbody id="configTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="card section-anchor">
+        <div class="section-head">
+          <h2 data-zh="❓ 常見問題排解 (FAQ)" data-en="❓ Troubleshooting & FAQ">❓ 常見問題排解 (FAQ)</h2>
+        </div>
+        <div id="faqList" class="faq-list"></div>
+      </section>
+
+      <footer class="site-footer">
+        <p>CHLBus v2.1.3 Documentation · Built for <strong>East Asian Metro / CHLAR</strong> (PaperMC 1.21.4)</p>
+        <p><a href="../">CHLAR Allied Railways Dashboard</a> · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub Repo</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">已複製！</div>
+  <script src="./app.js"></script>
+</body>
+</html>
