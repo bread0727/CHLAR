@@ -1,6 +1,14 @@
 name = "ar-signage-sync"
 main = "ar-sync-worker.js"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-12-29"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
 
 # Set secrets via Cloudflare Dashboard -> Workers -> Settings -> Variables & Secrets (or wrangler secret put):
 #   AR_PASSCODE  = "081220"

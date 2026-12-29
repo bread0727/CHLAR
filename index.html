@@ -657,8 +657,8 @@
         </h2>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
           <div style="flex:1;min-width:220px;">
-            <label for="cwUrlInput">Cloudflare Worker 網址（每部機只需貼 1 次，密碼 <code>081220</code>）</label>
-            <input id="cwUrlInput" placeholder="https://ar-signage-sync.你的帳號.workers.dev" />
+            <label for="cwUrlInput">Cloudflare Worker 網址（已預先內建，密碼 <code>081220</code>）</label>
+            <input id="cwUrlInput" value="https://ar-signage-sync.bread0727.workers.dev" placeholder="https://ar-signage-sync.bread0727.workers.dev" />
           </div>
           <button id="cwConnectBtn" class="btn btn-primary" type="button">🔗 連線並儲存</button>
           <button id="cwRefreshBtn" class="btn" type="button">🔄 刷新進度</button>
@@ -667,7 +667,7 @@
           <button id="cwSyncFastBtn" class="btn btn-green" type="button" disabled>⚡ 雲端快速同步（只更新變動）</button>
           <button id="cwSyncFullBtn" class="btn" type="button" disabled>♻️ 全線雲端重繪（49 條）</button>
         </div>
-        <div id="cwMeta" class="note" style="margin-top:8px;">部署步驟請參考 Repo 內 <code>cloudflare-worker/SETUP_GUIDE.md</code>。完成後手機只需要打密碼即可觸發同步，<code>ARSignage v2.4.0</code> 會喺 120 秒內自動更新伺服器告示牌！</div>
+        <div id="cwMeta" class="note" style="margin-top:8px;">已預先連線至 <code>https://ar-signage-sync.bread0727.workers.dev</code>！手機打開網址並輸入密碼 <code>081220</code> 即可觸發雲端同步，<code>ARSignage v2.4.1</code> 會喺 120 秒內自動更新伺服器告示牌！</div>
         <div id="cwRunsList" style="margin-top:8px;"></div>
       </div>
 
@@ -1944,8 +1944,10 @@
       }
     }
 
+    const DEFAULT_CW_URL = 'https://ar-signage-sync.bread0727.workers.dev';
+
     async function cwFetch(path, opts = {}) {
-      const url = ($('cwUrlInput').value || localStorage.getItem('ar_cwUrl') || '').trim().replace(/\/+$/, '');
+      const url = ($('cwUrlInput').value || localStorage.getItem('ar_cwUrl') || DEFAULT_CW_URL).trim().replace(/\/+$/, '');
       if (!url) throw new Error('尚未設定 Cloudflare Worker 網址');
       const resp = await fetch(url + path, {
         ...opts,
@@ -1959,11 +1961,10 @@
     }
 
     async function initCloudWorker() {
-      const saved = localStorage.getItem('ar_cwUrl') || '';
-      if ($('cwUrlInput') && saved) $('cwUrlInput').value = saved;
+      const saved = localStorage.getItem('ar_cwUrl') || DEFAULT_CW_URL;
+      if ($('cwUrlInput')) $('cwUrlInput').value = saved;
       $('cwConnectBtn').onclick = async () => {
-        const u = $('cwUrlInput').value.trim().replace(/\/+$/, '');
-        if (!u) { showToast('請輸入 Worker 網址'); return; }
+        const u = $('cwUrlInput').value.trim().replace(/\/+$/, '') || DEFAULT_CW_URL;
         localStorage.setItem('ar_cwUrl', u);
         await connectCloudWorker(true);
       };

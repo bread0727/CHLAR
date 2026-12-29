@@ -70,13 +70,17 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
-    if (!env.AR_PASSCODE || !env.GITHUB_TOKEN) {
-      return jsonResp({ ok: false, error: 'Worker secrets AR_PASSCODE / GITHUB_TOKEN are not configured yet.' }, 500, origin);
+    if (!env.AR_PASSCODE) {
+      return jsonResp({ ok: false, error: 'Worker secret AR_PASSCODE is not configured yet.', missing: ['AR_PASSCODE'] }, 500, origin);
     }
 
     const pass = request.headers.get('X-AR-Passcode') || '';
     if (!timingSafeEqual(pass, String(env.AR_PASSCODE))) {
       return jsonResp({ ok: false, error: 'Invalid passcode (密碼錯誤)' }, 401, origin);
+    }
+
+    if (!env.GITHUB_TOKEN) {
+      return jsonResp({ ok: false, error: '尚欠 GITHUB_TOKEN Secret（請於 Cloudflare Worker Settings → Variables and Secrets 貼上細粒度 PAT）', missing: ['GITHUB_TOKEN'] }, 503, origin);
     }
 
     const owner  = env.GITHUB_OWNER  || 'bread0727';
