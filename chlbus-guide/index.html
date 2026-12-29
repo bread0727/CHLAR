@@ -24,6 +24,7 @@
     <nav class="tab-bar" role="tablist" aria-label="Guide sections">
       <div class="tab-bar-inner">
         <button class="tab-btn active" data-tab="home" type="button" data-zh="🏠 快速開始" data-en="🏠 Start">🏠 快速開始</button>
+        <button class="tab-btn" data-tab="create" type="button" data-zh="🆕 開線教學" data-en="🆕 Create Line">🆕 開線教學</button>
         <button class="tab-btn" data-tab="passenger" type="button" data-zh="🧑‍🤝‍🧑 乘客指南" data-en="🧑‍🤝‍🧑 Ride">🧑‍🤝‍🧑 乘客指南</button>
         <button class="tab-btn" data-tab="tools" type="button" data-zh="🛠️ 9 件工具" data-en="🛠️ Tools">🛠️ 9 件工具</button>
         <button class="tab-btn" data-tab="switch" type="button" data-zh="🔀 分叉 & 綁站" data-en="🔀 Switch & Bind">🔀 分叉 & 綁站</button>
@@ -60,7 +61,122 @@
       </div>
     </section>
 
-    <!-- TAB 2: PASSENGER -->
+    <!-- TAB 2: CREATE LINE (FULL WALKTHROUGH) -->
+    <section id="tab-create" class="tab-panel">
+      <div class="hero compact">
+        <h1 data-zh="🆕 從零開始開一條巴士線（完整教學）" data-en="🆕 Create a Bus Line from Scratch">🆕 從零開始開一條巴士線（完整教學）</h1>
+        <p class="lead" data-zh="由零到開通試車，跟住呢 10 個清晰步驟就可以開好一條去回程／循環巴士線。" data-en="Follow these 10 clear steps from an empty road to a running two-way or circular bus line.">由零到開通試車，跟住呢 10 個清晰步驟就可以開好一條去回程／循環巴士線。</p>
+      </div>
+
+      <!-- PART 1 -->
+      <div class="box">
+        <h2 data-zh="Part 1 · 建立路線與方向（Step 1–3）" data-en="Part 1 · Create Route & Directions (Steps 1–3)">Part 1 · 建立路線與方向（Step 1–3）</h2>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-badge">1</div>
+            <div>
+              <h3 data-zh="進入 Edit Mode（自動備份原本快捷欄）" data-en="Enter Edit Mode (Hotbar Auto-Backed Up)">進入 Edit Mode（自動備份原本快捷欄）</h3>
+              <p data-zh="管理員（OP）輸入指令進入 9 件套工作台，創造模式中鍵複製方塊亦唔會食走工具：" data-en="Run /chlbus edit (OP only). Creative middle-click will never overwrite your tools:">管理員（OP）輸入指令進入 9 件套工作台，創造模式中鍵複製方塊亦唔會食走工具：</p>
+              <code class="copy-pill" data-copy="/chlbus edit">/chlbus edit</code>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-badge">2</div>
+            <div>
+              <h3 data-zh="（可選）建立巴士公司" data-en="(Optional) Create a Bus Company">（可選）建立巴士公司</h3>
+              <p data-zh="想路線名牌顯示公司名（例如 九巴 / 聯夕巴士）可以先建公司：" data-en="Optional: register a company name & color for bus nametags:">想路線名牌顯示公司名（例如 九巴 / 聯夕巴士）可以先建公司：</p>
+              <code class="copy-pill" data-copy="/chlbus company create ckb 聯夕巴士 GOLD">/chlbus company create ckb 聯夕巴士 GOLD</code>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-badge">3</div>
+            <div>
+              <h3 data-zh="開新路線並設定車速／車型／方向" data-en="Create Route, Speeds & Directions">開新路線並設定車速／車型／方向</h3>
+              <p data-zh="拎 [格 5] 指南針 → 點頂部綠寶石「➕ Create New Route」（或用下面指令）。建立後自動打開「路線工作台」：Row 2 調車速 / 單雙層 / 曲線（推薦 SMOOTH2），Row 1 一鍵新增 Outbound 去程 / Inbound 回程 / Circular 循環，再右鍵變體羊毛輸入目的地！" data-en="Open Slot 5 Compass → click the emerald 'Create New Route' (or run below). In the unified Route Workstation: Row 2 sets speed/vehicle/curve (SMOOTH2 recommended), Row 1 adds Outbound/Inbound/Circular, Right-Click wool to set destination!">拎 [格 5] 指南針 → 點頂部綠寶石「➕ Create New Route」（或用下面指令）。建立後自動打開「路線工作台」：Row 2 調車速 / 單雙層 / 曲線（推薦 SMOOTH2），Row 1 一鍵新增 Outbound 去程 / Inbound 回程 / Circular 循環，再右鍵變體羊毛輸入目的地！</p>
+              <code class="copy-pill" data-copy="/chlbus route create 104 104 GOLD">/chlbus route create 104 104 GOLD</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 2 -->
+      <div class="box">
+        <h2 data-zh="Part 2 · 鋪馬路節點與連線（Step 4–5）" data-en="Part 2 · Lay Road Nodes & Links (Steps 4–5)">Part 2 · 鋪馬路節點與連線（Step 4–5）</h2>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-badge">4</div>
+            <div>
+              <h3 data-zh="用 [格 1] 烈焰棒鋪出馬路軌跡" data-en="Place Waypoint Nodes with Slot 1 Blaze Rod">用 [格 1] 烈焰棒鋪出馬路軌跡</h3>
+              <p data-zh="先確認 [格 2] 係竹子（DIRECT 無 Switch 模式），沿馬路中心右鍵方塊頂面放節點，彎位放密啲過彎更順！去到回程另一條車道前，先按 Shift + 右鍵空氣 取消選取，再開始鋪回程獨立車道，咁就唔會誤整 Switch。" data-en="Keep Slot 2 as Bamboo (DIRECT / No Switch). Right-click block tops along the road lane (closer on turns for smoother curves). Press Shift + Right-Click Air to start a fresh chain for the opposite carriageway!">先確認 [格 2] 係竹子（DIRECT 無 Switch 模式），沿馬路中心右鍵方塊頂面放節點，彎位放密啲過彎更順！去到回程另一條車道前，先按 Shift + 右鍵空氣 取消選取，再開始鋪回程獨立車道，咁就唔會誤整 Switch。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-badge">5</div>
+            <div>
+              <h3 data-zh="分叉口先轉木棒，微調用珍珠 & 時鐘" data-en="Use Branch Mode at Forks, Pearl & Clock to Fine-Tune">分叉口先轉木棒，微調用珍珠 & 時鐘</h3>
+              <p data-zh="只有真三岔路口先將 [格 2] Shift+右鍵轉成木棒（BRANCH）加分叉，再左鍵嗰個節點睇羅盤方位同下一站名揀每條線行邊一邊！位置歪咗用 [格 3] 終界珍珠移動或插入新點；整錯隨時用 [格 8] 時鐘 Undo（25 步）。" data-en="Only switch Slot 2 to Stick (BRANCH) at real junctions, then Left-Click the fork to route each line by compass direction & next stop! Use Slot 3 Ender Pearl to move/insert nodes, and Slot 8 Clock to Undo (25 steps).">只有真三岔路口先將 [格 2] Shift+右鍵轉成木棒（BRANCH）加分叉，再左鍵嗰個節點睇羅盤方位同下一站名揀每條線行邊一邊！位置歪咗用 [格 3] 終界珍珠移動或插入新點；整錯隨時用 [格 8] 時鐘 Undo（25 步）。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 3 -->
+      <div class="box">
+        <h2 data-zh="Part 3 · 設巴士站、改名 & 水晶自動整木牌（Step 6）" data-en="Part 3 · Mark Stops, Name & Generate Wooden Signs (Step 6)">Part 3 · 設巴士站、改名 & 水晶自動整木牌（Step 6）</h2>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-badge">6</div>
+            <div>
+              <h3 data-zh="用 [格 4] 紫水晶開站 + 自動生成告示牌" data-en="Mark Stop & Generate Sign with Slot 4 Crystal">用 [格 4] 紫水晶開站 + 自動生成告示牌</h3>
+              <p data-zh="1. 用 [格 4] 紫水晶 右鍵要停車嘅節點 → 變成巴士站（Stop ON）" data-en="1. Right-Click a road node with Slot 4 Amethyst Shard → toggles Bus Stop ON.">1. 用 [格 4] 紫水晶 右鍵要停車嘅節點 → 變成巴士站（Stop ON）</p>
+              <p data-zh="2. 左鍵嗰個站開 Node Inspector → 點「✏️ Rename Stop」，喺對話輸入 zh:成瀨站 再輸入 en:Naruse Station" data-en="2. Left-Click the node → click 'Rename Stop' → type 'zh:Naruse' or 'en:Naruse Station' in chat.">2. 左鍵嗰個站開 Node Inspector → 點「✏️ Rename Stop」，喺對話輸入 zh:成瀨站 再輸入 en:Naruse Station</p>
+              <p data-zh="3. 點頂部「🪧 Place Bus Stop Sign」→ 右鍵任何牆面（牆牌）/ 地面（企牌）/ 天花板（吊牌）→ 從 12 款木頭紋理（含 Pale Oak、櫻花、竹子）揀一款，即刻自動生成並綁定寫好字！" data-en="3. Click 'Place Bus Stop Sign' → Right-Click any wall/floor/ceiling → pick from 12 wood textures (incl. Pale Oak, Cherry, Bamboo) to generate & auto-bind!">3. 點頂部「🪧 Place Bus Stop Sign」→ 右鍵任何牆面（牆牌）/ 地面（企牌）/ 天花板（吊牌）→ 從 12 款木頭紋理（含 Pale Oak、櫻花、竹子）揀一款，即刻自動生成並綁定寫好字！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 4 (INTERACTIVE TWO-WAY VS CIRCULAR) -->
+      <div class="box highlight-blue">
+        <h2 data-zh="Part 4 · 設起終點 & 逐方向綁站（Step 7–8）" data-en="Part 4 · Set Start/Terminal & Bind Per Direction (Steps 7–8)">Part 4 · 設起終點 & 逐方向綁站（Step 7–8）</h2>
+        <div class="pill-row">
+          <button id="btnTwoWay" class="chip-btn active" type="button" data-zh="↔ 雙向線（去程 + 回程 / 共用總站）" data-en="↔ Two-Way (Outbound + Inbound)">↔ 雙向線（去程 + 回程 / 共用總站）</button>
+          <button id="btnCircular" class="chip-btn" type="button" data-zh="🔁 循環線（Circular）" data-en="🔁 Circular Loop">🔁 循環線（Circular）</button>
+        </div>
+        <div id="createModeBox" class="step-list"></div>
+      </div>
+
+      <!-- PART 5 -->
+      <div class="box">
+        <h2 data-zh="Part 5 · 檢查、限速、試車 & 收工（Step 9–10）" data-en="Part 5 · Validate, Speed Zones, Test & Launch (Steps 9–10)">Part 5 · 檢查、限速、試車 & 收工（Step 9–10）</h2>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-badge">9</div>
+            <div>
+              <h3 data-zh="跑一次健康檢查" data-en="Run Route Health Validator">跑一次健康檢查</h3>
+              <p data-zh="用 [格 5] 指南針 Shift+右鍵（或打下面指令），確認所有方向顯示 ✅ Healthy！如果見到斷鏈或未到終點即刻返去補番連線。" data-en="Shift + Right-Click Slot 5 Compass (or run below) to verify every direction shows ✅ Healthy with no broken links!">用 [格 5] 指南針 Shift+右鍵（或打下面指令），確認所有方向顯示 ✅ Healthy！如果見到斷鏈或未到終點即刻返去補番連線：</p>
+              <code class="copy-pill" data-copy="/chlbus validate 104">/chlbus validate 104</code>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-badge">10</div>
+            <div>
+              <h3 data-zh="設限速、試車、退出 Edit Mode" data-en="Set Speed Limits, Test-Spawn & Exit Edit Mode">設限速、試車、退出 Edit Mode</h3>
+              <p data-zh="用 [格 7] Speed & Test Tool：右鍵節點設定轉彎/市區限速（30–120 km/h）；左鍵起點節點即場試車睇加速、轉彎、停站同純頂部 BossBar！滿意就用 [格 9] 屏障退出編輯，玩家即刻可以右鍵站牌搭車！" data-en="With Slot 7 Speed & Test Tool: Right-Click nodes for speed limits (30–120 km/h), Left-Click start node to test-spawn! Exit with Slot 9 Barrier so passengers can ride immediately.">用 [格 7] Speed & Test Tool：右鍵節點設定轉彎/市區限速（30–120 km/h）；左鍵起點節點即場試車睇加速、轉彎、停站同純頂部 BossBar！滿意就用 [格 9] 屏障退出編輯，玩家即刻可以右鍵站牌搭車！</p>
+              <code class="copy-pill" data-copy="/chlbus edit off">/chlbus edit off</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECKLIST -->
+      <div class="box soft-green">
+        <h2 data-zh="✅ 開線完成 Checklist" data-en="✅ Pre-Launch Checklist">✅ 開線完成 Checklist</h2>
+        <ul id="createChecklist" class="clean-bullets"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: PASSENGER -->
     <section id="tab-passenger" class="tab-panel">
       <div class="hero compact">
         <h1 data-zh="🧑‍🤝‍🧑 乘客搭車指南" data-en="🧑‍🤝‍🧑 How to Ride the Bus">🧑‍🤝‍🧑 乘客搭車指南</h1>

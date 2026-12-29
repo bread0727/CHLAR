@@ -3,10 +3,12 @@
   let activeTab = "home";
   let selectedSlot = 5;
   let linkMode = "direct";
+  let createMode = "twoway";
   let selectedCurve = "SMOOTH2";
   let cmdCat = "all";
 
   const TASKS = [
+    { icon: "🆕", tab: "create", title: { zh: "從零開一條新巴士線", en: "Create a new bus line" }, desc: { zh: "10 步由起線、放點、整牌到試車", en: "Full 10-step route creation guide" } },
     { icon: "🧑‍🤝‍🧑", tab: "passenger", title: { zh: "我想搭巴士", en: "I want to ride" }, desc: { zh: "告示牌出車、上落車、落車鐘", en: "Spawn at sign, board, ring bell" } },
     { icon: "🔁", tab: "switch", title: { zh: "去程 / 回程 / 循環線", en: "Outbound / Inbound / Circular" }, desc: { zh: "一鍵設定方向 & 共用總站", en: "Variants GUI & shared terminus" } },
     { icon: "🔀", tab: "switch", title: { zh: "設定 Switch 分叉方向", en: "Route lines at a Switch" }, desc: { zh: "叫每條巴士線喺路口行正確方向", en: "Pick compass branch per route" } },
@@ -412,9 +414,109 @@
     });
   }
 
+  function renderCreateGuide() {
+    const modeBox = document.getElementById("createModeBox");
+    if (!modeBox) return;
+    if (createMode === "twoway") {
+      modeBox.innerHTML = lang === "zh" ? `
+        <div class="step-item">
+          <div class="step-badge">7</div>
+          <div>
+            <h3>設定去程 (Outbound) 起終點 & 綁站</h3>
+            <p>拎 [格 6] Line Brush → Shift+右鍵揀好 <strong>104 [去程]</strong>。沿去程方向：<strong>左鍵</strong>起點站設 START、<strong>Shift+左鍵</strong>終點站設 TERMINAL、<strong>右鍵</strong>去程沿途站綁定（或者用 Auto-Bind 一鍵綁晒去程！）。</p>
+            <code class="copy-pill" data-copy="/chlbus route autobind 104 main">/chlbus route autobind 104 main</code>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-badge">8</div>
+          <div>
+            <h3>按 Shift + F 秒切／自動建立回程 (Inbound) 再綁回程站</h3>
+            <p>手持 [格 6] 按 <strong>Shift + F</strong> 秒切去 <strong>104 [回程]</strong>（未有會自動建立！）。再喺回程起點左鍵設 START、回程終點（就算同去程首站係同一個 Node 都冇問題！）Shift+左鍵設 TERMINAL，最後綁定回程沿途站：</p>
+            <code class="copy-pill" data-copy="/chlbus route autobind 104 inbound">/chlbus route autobind 104 inbound</code>
+            <p class="small-note">※ v2.3.2 逐方向獨立綁定：去程站只顯示／停去程，回程站只顯示／停回程（Express Mode 關閉都一樣飛站！），共用總站會自動隱藏純落客終點方向。</p>
+          </div>
+        </div>
+      ` : `
+        <div class="step-item">
+          <div class="step-badge">7</div>
+          <div>
+            <h3>Set Outbound Start/Terminal & Bind Stops</h3>
+            <p>Hold Slot 6 Line Brush → Shift+Right-Click to pick <strong>104 [Outbound]</strong>. <strong>Left-Click</strong> origin for START, <strong>Shift+Left-Click</strong> end for TERMINAL, and <strong>Right-Click</strong> outbound stops (or auto-bind all outbound stops at once!):</p>
+            <code class="copy-pill" data-copy="/chlbus route autobind 104 main">/chlbus route autobind 104 main</code>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-badge">8</div>
+          <div>
+            <h3>Press Shift + F for Inbound & Bind Return Stops</h3>
+            <p>Hold Slot 6 and press <strong>Shift + F</strong> to switch to (or auto-create!) <strong>104 [Inbound]</strong>. Set its START & TERMINAL (shared terminus where inbound terminal == outbound start is fully supported!), then bind return stops:</p>
+            <code class="copy-pill" data-copy="/chlbus route autobind 104 inbound">/chlbus route autobind 104 inbound</code>
+            <p class="small-note">※ v2.3.2 binds per-direction: outbound stops show & stop ONLY outbound; inbound stops show & stop ONLY inbound (even when Express Mode is OFF!).</p>
+          </div>
+        </div>
+      `;
+    } else {
+      modeBox.innerHTML = lang === "zh" ? `
+        <div class="step-item">
+          <div class="step-badge">7</div>
+          <div>
+            <h3>建立循環線 (Circular) 變體並首尾連成一圈</h3>
+            <p>喺路線工作台頂部按「➕ Circular 循環」（或喺 Brush Picker 頂部一鍵新增）。確保最後一個節點用 [格 2] 竹子連返去起點站節點！</p>
+            <code class="copy-pill" data-copy="/chlbus variant create 104 circular Circular circular">/chlbus variant create 104 circular Circular circular</code>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-badge">8</div>
+          <div>
+            <h3>設起點／終點 & Auto-Bind 繞圈全線站點</h3>
+            <p>用 [格 6] Line Brush 揀 <strong>104 [循環]</strong>：對起點站按 <strong>左鍵設 START</strong>，如果想繞完 1 圈返原站收車，就對<strong>同一個站按 Shift+左鍵設 TERMINAL</strong>（想無限循環就唔設終點 / 維持 -1）。最後一鍵綁定全圈站點：</p>
+            <code class="copy-pill" data-copy="/chlbus route autobind 104 circular">/chlbus route autobind 104 circular</code>
+          </div>
+        </div>
+      ` : `
+        <div class="step-item">
+          <div class="step-badge">7</div>
+          <div>
+            <h3>Create a Circular Variant & Close the Loop</h3>
+            <p>Click '➕ Circular' at the top of Route Workstation (or Brush Picker). Make sure the last road node links back to the first stop node using Slot 2 Bamboo!</p>
+            <code class="copy-pill" data-copy="/chlbus variant create 104 circular Circular circular">/chlbus variant create 104 circular Circular circular</code>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-badge">8</div>
+          <div>
+            <h3>Set Start/Terminal & Auto-Bind Loop Stops</h3>
+            <p>With Slot 6 Line Brush on <strong>104 [Circular]</strong>: <strong>Left-Click</strong> origin for START. For a 1-lap loop ending back at origin, <strong>Shift+Left-Click the SAME node</strong> for TERMINAL (or leave TERMINAL = -1 for continuous looping). Then auto-bind:</p>
+            <code class="copy-pill" data-copy="/chlbus route autobind 104 circular">/chlbus route autobind 104 circular</code>
+          </div>
+        </div>
+      `;
+    }
+
+    const chk = document.getElementById("createChecklist");
+    if (chk) {
+      const items = lang === "zh" ? [
+        "已建立路線同設定好目的地（唔好留空 Terminal）",
+        "所有彎位節點係單線 DIRECT（冇意外整到 Switch）",
+        "每個方向都有設啱 START 同 TERMINAL 節點",
+        "每個站牌只綁定經過嗰一邊嘅方向（唔好亂塞去程+回程）",
+        "/chlbus validate <routeId> 顯示 ✅ Healthy 同試車順利到站！"
+      ] : [
+        "Route created with proper destination text set on each direction",
+        "Straight/curved road segments use DIRECT links (no accidental Switches)",
+        "START and TERMINAL nodes are set for every direction",
+        "Each stop sign is bound ONLY to the direction serving that side",
+        "/chlbus validate <routeId> reports ✅ Healthy and test bus runs smoothly!"
+      ];
+      chk.innerHTML = items.map(t => `<li>${t}</li>`).join("");
+    }
+    bindCopy();
+  }
+
   function renderAll() {
     applyLang();
     renderHome();
+    renderCreateGuide();
     renderTools();
     renderLinkSvg();
     renderCmds();
@@ -443,6 +545,23 @@
     document.getElementById("btnDirect").classList.remove("active");
     renderLinkSvg();
   });
+
+  const btnTwoWay = document.getElementById("btnTwoWay");
+  const btnCircular = document.getElementById("btnCircular");
+  if (btnTwoWay && btnCircular) {
+    btnTwoWay.addEventListener("click", () => {
+      createMode = "twoway";
+      btnTwoWay.classList.add("active");
+      btnCircular.classList.remove("active");
+      renderCreateGuide();
+    });
+    btnCircular.addEventListener("click", () => {
+      createMode = "circular";
+      btnCircular.classList.add("active");
+      btnTwoWay.classList.remove("active");
+      renderCreateGuide();
+    });
+  }
 
   document.querySelectorAll(".boss-btn").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".boss-btn").forEach(x => x.classList.remove("active"));
