@@ -360,14 +360,15 @@
   </style>
 </head>
 <body>
-  <div id="lockOverlay" class="hidden" aria-label="AR Dashboard Lock">
+  <div id="lockOverlay" class="hidden" aria-label="AR Admin Unlock">
     <div class="lock-card" id="lockCard">
       <div class="brand-icon">AR</div>
-      <h2 style="margin:0 0 4px;font-size:1.15rem;">聯合鐵路 AR 看板</h2>
-      <div style="font-size:0.8rem;color:var(--muted);">請輸入 6 位密碼解鎖（iPhone / iPad 可加入主畫面）</div>
+      <h2 style="margin:0 0 4px;font-size:1.15rem;">管理員解鎖（編輯 / 同步）</h2>
+      <div style="font-size:0.8rem;color:var(--muted);">一般瀏覽與複製連結免密碼；修改站色、平假名、資料庫檢查或觸發同步需輸入 6 位密碼。</div>
       <input id="lockPassInput" class="lock-input" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" autocomplete="off" />
       <div id="lockErr" class="lock-err"></div>
-      <button id="lockUnlockBtn" class="btn btn-green" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem;">🔓 解鎖進入看板</button>
+      <button id="lockUnlockBtn" class="btn btn-green" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem;">🔓 解鎖管理員模式</button>
+      <button id="lockCancelBtn" class="btn" type="button" style="width:100%;justify-content:center;margin-top:8px;">取消（繼續純瀏覽）</button>
     </div>
   </div>
   <aside>
@@ -383,7 +384,7 @@
     <button class="nav-btn" data-tab="explorer" data-i18n="navExplorer">路線總覽與車站搜尋</button>
     <button class="nav-btn" data-tab="signpic" data-i18n="navSignPic">SignPic 批量工具與釘選</button>
     <button class="nav-btn" data-tab="sync" data-i18n="navSync">資料庫檢查與編輯器</button>
-    <button id="lockNowBtn" class="nav-btn" type="button" style="color:#fca5a5;">🔒 鎖定看板</button>
+    <button id="adminAuthBtn" class="nav-btn" type="button" style="color:#fbbf24;">🔒 管理員登入（編輯 / 同步）</button>
 
     <div class="side-section">
       <h3 data-i18n="quickSettings">快速設定</h3>
@@ -535,20 +536,26 @@
           </h2>
           <img id="pillarImg" class="preview-img" style="max-height:270px;margin:0 auto;" alt="Pillar preview" />
           <div id="pillarCustomizer" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <span style="font-size:0.82rem;font-weight:700;">🎨 自訂此站站名牌顏色</span>
-              <span id="pillarColorStatus" style="font-size:0.74rem;color:var(--muted);"></span>
+            <div id="pillarLockedNotice" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.8rem;color:var(--muted);">🔒 自訂站名牌底色僅限管理員編輯</span>
+              <button id="pillarUnlockBtn" class="btn btn-sm" type="button">🔓 解鎖編輯</button>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <input type="color" id="pillarColorPicker" value="#545454" style="width:42px;height:32px;padding:2px;cursor:pointer;" />
-              <input type="text" id="pillarColorHex" value="#545454" maxlength="7" style="width:88px;font-family:monospace;padding:6px 8px;" />
-              <button id="pillarUseLineColBtn" class="btn btn-sm" title="使用目前路線顏色">跟路線色</button>
-              <button id="pillarResetColBtn" class="btn btn-sm" title="還原預設深灰 #545454">預設灰</button>
-            </div>
-            <div id="pillarSwatches" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-              <button id="pillarPreviewBtn" class="btn btn-sm" style="flex:1;">👁️ 本地生成預覽</button>
-              <button id="pillarGenUploadBtn" class="btn btn-green btn-sm" style="flex:1;font-weight:700;">🚀 生成並上傳 GitHub</button>
+            <div id="pillarEditControls" style="display:none;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span style="font-size:0.82rem;font-weight:700;">🎨 自訂此站站名牌顏色</span>
+                <span id="pillarColorStatus" style="font-size:0.74rem;color:var(--muted);"></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input type="color" id="pillarColorPicker" value="#545454" style="width:42px;height:32px;padding:2px;cursor:pointer;" />
+                <input type="text" id="pillarColorHex" value="#545454" maxlength="7" style="width:88px;font-family:monospace;padding:6px 8px;" />
+                <button id="pillarUseLineColBtn" class="btn btn-sm" title="使用目前路線顏色">跟路線色</button>
+                <button id="pillarResetColBtn" class="btn btn-sm" title="還原預設深灰 #545454">預設灰</button>
+              </div>
+              <div id="pillarSwatches" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <button id="pillarPreviewBtn" class="btn btn-sm" style="flex:1;">👁️ 本地生成預覽</button>
+                <button id="pillarGenUploadBtn" class="btn btn-green btn-sm" style="flex:1;font-weight:700;">🚀 生成並上傳 GitHub</button>
+              </div>
             </div>
           </div>
           <div class="cmd-box">
@@ -636,6 +643,13 @@
 
     <!-- ==================== TAB 4: DATABASE RECHECK & EDITOR ==================== -->
     <section id="tab-sync" class="tab-pane">
+      <div id="syncLockedBanner" class="card" style="text-align:center;padding:34px 20px;">
+        <div style="font-size:2rem;margin-bottom:8px;">🔒</div>
+        <h2 style="justify-content:center;margin-bottom:8px;">管理員專用：同步與編輯</h2>
+        <p style="color:var(--muted);font-size:0.88rem;max-width:480px;margin:0 auto 18px;">此分頁包含雲端同步、資料庫檢查與平假名／站色編輯功能，需輸入管理員密碼解鎖。</p>
+        <button id="syncUnlockBtn" class="btn btn-green" type="button" style="padding:10px 22px;font-size:0.95rem;">🔓 輸入管理員密碼解鎖</button>
+      </div>
+      <div id="syncAdminContent" style="display:none;">
       <div class="callout warn" data-i18n="syncNote">
         <strong>自動同步說明：</strong>GitHub Actions 會每 6 小時自動讀取資料庫並更新圖檔；隨時想手動立即更新，只要雙擊你電腦 <code>/Project/Start_AR_Dashboard.bat</code> 按上方綠色按鈕，或點下方「開啟 GitHub 雲端立即同步」即可！金鑰只存在你本機，絕不上傳到公開儲存庫。
       </div>
@@ -715,6 +729,7 @@
             <tbody id="editorRows"></tbody>
           </table>
         </div>
+      </div>
       </div>
     </section>
   </main>
@@ -1687,7 +1702,7 @@
 
       $('clearPinsBtn').addEventListener('click', () => { pins = []; localStorage.setItem('ar_pins','[]'); renderPins(); });
 
-      $('checkDbBtn').addEventListener('click', checkLiveDatabase);
+      $('checkDbBtn').addEventListener('click', () => requireAdmin(checkLiveDatabase));
       $('copyRecheckPromptBtn').addEventListener('click', () => copyText(lastDiffSummary, lang === 'zh' ? '已複製更新清單，可直接貼給 AI！' : 'Copied update prompt!'));
       $('clearDbCredsBtn').addEventListener('click', () => {
         localStorage.removeItem('ar_sbUrl'); localStorage.removeItem('ar_sbKey');
@@ -1739,10 +1754,7 @@
     }
 
     async function runPillarGenerate(uploadToGitHub) {
-      if (!isLocalStudio) {
-        showToast('請先雙擊 /Project/Start_AR_Dashboard.bat 使用本機版生成並上傳！');
-        return;
-      }
+      if (!isAdminUnlocked) { openAdminModal(() => runPillarGenerate(uploadToGitHub)); return; }
       const stops = activeStops();
       if (!stops.length) return;
       const cur = stops[parseInt($('stationSel').value || '0', 10)];
@@ -1755,6 +1767,38 @@
       const statusEl = $('pillarColorStatus');
       const prevBtn = $('pillarPreviewBtn');
       const upBtn = $('pillarGenUploadBtn');
+      if (!isLocalStudio) {
+        if (!uploadToGitHub || !cwConnected) {
+          showToast(cwConnected ? '雲端模式請按「生成並上傳 GitHub」直接套用！' : '請先連線 Cloudflare Worker 或開啟本機版！');
+          return;
+        }
+        upBtn.disabled = true;
+        statusEl.style.color = '#fbbf24';
+        statusEl.textContent = '⏳ 正在透過雲端更新站色並觸發 GitHub 重繪...';
+        try {
+          const mergedS = Object.assign({}, styleData);
+          mergedS[cur.en] = { pillarBg: col };
+          const res = await cwFetch('/save-data', {
+            method: 'POST',
+            body: JSON.stringify({ file: 'data/station_styles.json', content: mergedS, trigger_sync: true })
+          });
+          if (!res.ok) throw new Error(res.error || '雲端儲存失敗');
+          styleData[cur.en] = { pillarBg: col };
+          editedStyles[cur.en] = col;
+          renderStationEditor();
+          refreshCloudStatus();
+          statusEl.style.color = '#4ade80';
+          statusEl.textContent = `☁️ 已儲存 (${col}) 並觸發雲端重繪！約 1–2 分鐘自動更新。`;
+          showToast('☁️ 站色已上傳並觸發 GitHub 雲端重繪！');
+        } catch (err) {
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = '❌ 失敗：' + err.message;
+          showToast('雲端更新失敗：' + err.message);
+        } finally {
+          applyAdminUI();
+        }
+        return;
+      }
       prevBtn.disabled = true; upBtn.disabled = true;
       statusEl.style.color = '#fbbf24';
       statusEl.textContent = uploadToGitHub ? '⏳ 正在生成 4× HD 站名牌並上傳 GitHub...' : '⏳ 正在本地生成 4× HD 預覽...';
@@ -1817,7 +1861,7 @@
       $('pillarPreviewBtn').addEventListener('click', () => runPillarGenerate(false));
       $('pillarGenUploadBtn').addEventListener('click', () => runPillarGenerate(true));
 
-      $('applyBatchEditsBtn').addEventListener('click', async () => {
+      $('applyBatchEditsBtn').addEventListener('click', () => requireAdmin(async () => {
         const hasStyles = Object.keys(editedStyles).length > 0;
         const hasHira = Object.keys(editedHira).length > 0;
         if (!hasStyles && !hasHira) { showToast('尚未修改任何車站顏色或平假名'); return; }
@@ -1864,14 +1908,52 @@
         } finally {
           btn.disabled = false; btn.textContent = '🚀 儲存修改並生成上傳 GitHub';
         }
-      });
+      }));
     }
 
-    // ==================== PASSCODE LOCK (081220 -> SHA-256) + CLOUDFLARE WORKER ====================
+    // ==================== ADMIN PASSCODE (081220 -> SHA-256) + PUBLIC READ-ONLY ====================
     const AR_PASS_HASH = '12508f05d6d766d9028610b059a5f86b9d19e76cc52a46a0f053ffe353b9d183';
     let unlockedPass = sessionStorage.getItem('ar_pass') || localStorage.getItem('ar_pass_saved') || '';
+    let isAdminUnlocked = false;
+    let pendingAdminAction = null;
     let cwConnected = false;
     let cwPollTimer = null;
+
+    function applyAdminUI() {
+      const authBtn = $('adminAuthBtn');
+      if (authBtn) {
+        authBtn.textContent = isAdminUnlocked ? '🔓 管理員模式（點擊登出鎖定）' : '🔒 管理員登入（編輯 / 同步）';
+        authBtn.style.color = isAdminUnlocked ? '#4ade80' : '#fbbf24';
+      }
+      if ($('pillarLockedNotice')) $('pillarLockedNotice').style.display = isAdminUnlocked ? 'none' : 'flex';
+      if ($('pillarEditControls')) $('pillarEditControls').style.display = isAdminUnlocked ? 'block' : 'none';
+      if ($('syncLockedBanner')) $('syncLockedBanner').style.display = isAdminUnlocked ? 'none' : 'block';
+      if ($('syncAdminContent')) $('syncAdminContent').style.display = isAdminUnlocked ? 'block' : 'none';
+      if ($('pillarPreviewBtn')) $('pillarPreviewBtn').disabled = !(isAdminUnlocked && isLocalStudio);
+      if ($('pillarGenUploadBtn')) $('pillarGenUploadBtn').disabled = !(isAdminUnlocked && (isLocalStudio || cwConnected));
+      if ($('applyBatchEditsBtn')) $('applyBatchEditsBtn').style.display = (isAdminUnlocked && (isLocalStudio || cwConnected)) ? 'inline-block' : 'none';
+      if ($('pillarColorStatus') && isAdminUnlocked && !isLocalStudio) {
+        if (cwConnected) {
+          $('pillarColorStatus').style.color = '#4ade80';
+          $('pillarColorStatus').textContent = '☁️ 雲端模式：可修改站色並自動觸發 GitHub 重繪';
+        } else {
+          $('pillarColorStatus').style.color = 'var(--muted)';
+          $('pillarColorStatus').textContent = '請先到「資料庫檢查與編輯器」連線雲端同步';
+        }
+      }
+    }
+
+    function openAdminModal(onSuccess) {
+      pendingAdminAction = (typeof onSuccess === 'function') ? onSuccess : null;
+      const ov = $('lockOverlay'), inp = $('lockPassInput'), err = $('lockErr');
+      ov.classList.remove('hidden'); inp.value = ''; err.textContent = '';
+      setTimeout(() => inp.focus(), 80);
+    }
+
+    function requireAdmin(fn) {
+      if (isAdminUnlocked) { fn(); return; }
+      openAdminModal(fn);
+    }
 
     async function sha256Hex(str) {
       if (window.crypto && crypto.subtle) {
@@ -1910,16 +1992,23 @@
 
     function initPasscodeLock() {
       const ov = $('lockOverlay'), inp = $('lockPassInput'), err = $('lockErr'), card = $('lockCard');
-      const showLock = () => { ov.classList.remove('hidden'); inp.value = ''; err.textContent = ''; setTimeout(() => inp.focus(), 80); };
+      const closeModal = () => { ov.classList.add('hidden'); pendingAdminAction = null; };
       const tryUnlock = async () => {
         const val = inp.value.trim();
         const hex = await sha256Hex(val);
         if (hex === AR_PASS_HASH) {
           unlockedPass = val;
+          isAdminUnlocked = true;
           sessionStorage.setItem('ar_pass', val);
           localStorage.setItem('ar_pass_saved', val);
           ov.classList.add('hidden');
-          initCloudWorker();
+          applyAdminUI();
+          await initCloudWorker();
+          showToast('🔓 已解鎖管理員模式！');
+          if (pendingAdminAction) {
+            const cb = pendingAdminAction; pendingAdminAction = null;
+            cb();
+          }
         } else {
           err.textContent = '密碼不正確，請重試';
           card.classList.remove('lock-shake'); void card.offsetWidth; card.classList.add('lock-shake');
@@ -1927,20 +2016,41 @@
         }
       };
       $('lockUnlockBtn').addEventListener('click', tryUnlock);
+      $('lockCancelBtn').addEventListener('click', closeModal);
+      ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.classList.contains('hidden')) closeModal(); });
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
-      $('lockNowBtn').addEventListener('click', () => {
-        unlockedPass = '';
-        sessionStorage.removeItem('ar_pass');
-        localStorage.removeItem('ar_pass_saved');
-        showLock();
+      $('adminAuthBtn').addEventListener('click', () => {
+        if (isAdminUnlocked) {
+          isAdminUnlocked = false;
+          unlockedPass = '';
+          cwConnected = false;
+          if (cwPollTimer) { clearInterval(cwPollTimer); cwPollTimer = null; }
+          sessionStorage.removeItem('ar_pass');
+          localStorage.removeItem('ar_pass_saved');
+          applyAdminUI();
+          showToast('🔒 已登出並鎖定編輯功能');
+        } else {
+          openAdminModal();
+        }
       });
+      if ($('pillarUnlockBtn')) $('pillarUnlockBtn').addEventListener('click', () => openAdminModal());
+      if ($('syncUnlockBtn')) $('syncUnlockBtn').addEventListener('click', () => openAdminModal());
+
+      // Public read-only by default — never show modal automatically!
+      applyAdminUI();
       if (unlockedPass) {
         sha256Hex(unlockedPass).then(h => {
-          if (h === AR_PASS_HASH) { ov.classList.add('hidden'); initCloudWorker(); }
-          else showLock();
+          if (h === AR_PASS_HASH) {
+            isAdminUnlocked = true;
+            applyAdminUI();
+            initCloudWorker();
+          } else {
+            unlockedPass = '';
+            sessionStorage.removeItem('ar_pass');
+            localStorage.removeItem('ar_pass_saved');
+          }
         });
-      } else {
-        showLock();
       }
     }
 
@@ -1961,16 +2071,17 @@
     }
 
     async function initCloudWorker() {
+      if (!isAdminUnlocked) return;
       const saved = localStorage.getItem('ar_cwUrl') || DEFAULT_CW_URL;
       if ($('cwUrlInput')) $('cwUrlInput').value = saved;
-      $('cwConnectBtn').onclick = async () => {
+      $('cwConnectBtn').onclick = () => requireAdmin(async () => {
         const u = $('cwUrlInput').value.trim().replace(/\/+$/, '') || DEFAULT_CW_URL;
         localStorage.setItem('ar_cwUrl', u);
         await connectCloudWorker(true);
-      };
-      $('cwRefreshBtn').onclick = () => refreshCloudStatus();
-      $('cwSyncFastBtn').onclick = () => triggerCloudDispatch(false);
-      $('cwSyncFullBtn').onclick = () => triggerCloudDispatch(true);
+      });
+      $('cwRefreshBtn').onclick = () => requireAdmin(() => refreshCloudStatus());
+      $('cwSyncFastBtn').onclick = () => requireAdmin(() => triggerCloudDispatch(false));
+      $('cwSyncFullBtn').onclick = () => requireAdmin(() => triggerCloudDispatch(true));
       if (saved && unlockedPass) await connectCloudWorker(false);
     }
 
@@ -1984,7 +2095,7 @@
         badge.textContent = '✅ 已連線';
         $('cwSyncFastBtn').disabled = false;
         $('cwSyncFullBtn').disabled = false;
-        if ($('applyBatchEditsBtn')) $('applyBatchEditsBtn').style.display = 'inline-block';
+        applyAdminUI();
         if (showMsg) showToast('☁️ 雲端同步引擎已連線！');
         refreshCloudStatus();
       } catch (e) {
@@ -1993,6 +2104,7 @@
         badge.textContent = '未連線';
         $('cwSyncFastBtn').disabled = true;
         $('cwSyncFullBtn').disabled = true;
+        applyAdminUI();
         if (showMsg) showToast('Worker 連線失敗：' + e.message);
       }
     }
@@ -2061,29 +2173,30 @@
       } catch (_) {}
 
       if (!isLocalStudio) {
-        topBtn.textContent = lang === 'zh' ? '☁️ 雲端立即同步 (GitHub)' : '☁️ Cloud Sync (GitHub Actions)';
-        hint.innerHTML = '目前為 GitHub 網頁版（可點「☁️ 開啟 GitHub 雲端同步」在雲端一鍵執行，或每 6 小時自動更新）。若要在本機 10 秒快速同步，請雙擊 <code>/Project/Start_AR_Dashboard.bat</code> 開啟本機版。';
+        topBtn.textContent = lang === 'zh' ? '☁️ 雲端立即同步' : '☁️ Cloud Sync';
+        hint.innerHTML = '目前為 GitHub 網頁版（可點上方「☁️ 雲端快速同步」直接觸發，或每 6 小時自動更新）。若要在本機 10 秒快速同步，請雙擊 <code>/Project/Start_AR_Dashboard.bat</code> 開啟本機版。';
         fastBtn.disabled = true;
         fullBtn.disabled = true;
-        if ($('pillarPreviewBtn')) $('pillarPreviewBtn').disabled = true;
-        if ($('pillarGenUploadBtn')) $('pillarGenUploadBtn').disabled = true;
-        if ($('pillarColorStatus')) $('pillarColorStatus').textContent = '請用本機版 Start_AR_Dashboard.bat 啟用即時生成上傳';
+        applyAdminUI();
+      } else {
+        applyAdminUI();
       }
 
-      topBtn.addEventListener('click', () => {
+      topBtn.addEventListener('click', () => requireAdmin(() => {
         if (isLocalStudio) triggerLocalSync(false);
-        else window.open($('ghActionsLink').href, '_blank', 'noopener');
-      });
-      fastBtn.addEventListener('click', () => triggerLocalSync(false));
-      fullBtn.addEventListener('click', () => triggerLocalSync(true));
-      saveEnvBtn.addEventListener('click', async () => {
+        else if (cwConnected) triggerCloudDispatch(false);
+        else { switchTab('sync'); showToast('正在連線雲端同步引擎，請稍候...'); }
+      }));
+      fastBtn.addEventListener('click', () => requireAdmin(() => triggerLocalSync(false)));
+      fullBtn.addEventListener('click', () => requireAdmin(() => triggerLocalSync(true)));
+      saveEnvBtn.addEventListener('click', () => requireAdmin(async () => {
         const url = $('sbUrl').value.trim(), key = $('sbKey').value.trim();
         if (!url || !key) { showToast('請先填入 Supabase URL 與 Anon Key'); return; }
         localStorage.setItem('ar_sbUrl', url); localStorage.setItem('ar_sbKey', key);
         const r = await fetch('/api/save-env', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, key }) });
         if (r.ok) { showToast('✅ 已儲存至本機 .env.local！現在可以直接按一鍵同步'); initLocalStudio(); }
         else showToast('儲存失敗');
-      });
+      }));
     }
 
     async function triggerLocalSync(forceAll) {
