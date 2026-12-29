@@ -89,14 +89,14 @@
       ]
     },
     {
-      slot: 6, icon: "⚡", mat: "POWERED_RAIL", badge: "HOT",
-      name: { zh: "Speed & Test Tool · 限速 & 試車", en: "Speed & Test Tool" },
+      slot: 6, icon: "⚡", mat: "POWERED_RAIL", badge: "NEW",
+      name: { zh: "Speed & Test Tool · 速度畫筆 & 試車", en: "Speed Brush & Test Tool" },
       rows: [
-        { k: "右鍵節點", zh: "輪換限速：30→40→50→60→80→100→120→清除", en: "Cycle speed limit: 30..120 / Clear" },
-        { k: "Shift+右鍵節點", zh: "清除該節點限速", en: "Clear speed limit" },
+        { k: "Shift+右鍵節點", zh: "打開「⚡ 速度設定 UI」：預設 20–120 km/h、打數字、一鍵刷整段！", en: "Open Speed Editor GUI (presets, chat km/h, segment paint!)" },
+        { k: "右鍵空氣", zh: "打開「速度畫筆選擇器」（揀定 100 km/h 即可沿路刷）", en: "Open Speed Brush Picker GUI" },
+        { k: "右鍵節點", zh: "一鍵刷上目前 Speed Brush 速度（未揀就輪換預設）", en: "Paint active Speed Brush (or cycle presets)" },
         { k: "左鍵節點", zh: "即場於該節點試出一部 Brush 路線測試巴士", en: "Quick-spawn test bus here" },
-        { k: "右鍵空氣", zh: "打開全服巴士站總覽 All Stops Browser", en: "Open All Stops Browser" },
-        { k: "Shift+右鍵空氣", zh: "打開「選擇路線介面」GUI", en: "Open Route Picker GUI" },
+        { k: "Shift+右鍵空氣", zh: "打開「選擇路線 & 方向面板」GUI", en: "Open Route & Direction Picker GUI" },
         { k: "Shift+左鍵任意", zh: "一鍵清除全服所有運行中巴士", en: "Despawn all active buses" }
       ]
     },
@@ -136,7 +136,12 @@
     { cat: "switch", perm: "admin", cmd: "/chlbus node setnext <from> <to>", zh: "單線連接（唔要 Switch）", en: "Direct link (NO switch)" },
     { cat: "switch", perm: "admin", cmd: "/chlbus node clearbranch <id> <keep>", zh: "移除 Switch 還原單線", en: "Remove switch, keep 1 exit" },
     { cat: "switch", perm: "admin", cmd: "/chlbus node inspect [id]", zh: "打開節點 / 巴士站編輯介面", en: "Open Node Inspector GUI" },
-    { cat: "switch", perm: "admin", cmd: "/chlbus node setspeed <id> <kmh|clear>", zh: "設定或清除限速區", en: "Set/clear node speed limit" },
+    { cat: "switch", perm: "admin", cmd: "/chlbus node speed [id]", zh: "打開速度設定 / 速度畫筆 GUI", en: "Open Speed Editor / Brush GUI" },
+    { cat: "switch", perm: "admin", cmd: "/chlbus node setspeed <id> <kmh|clear>", zh: "設定單點速度（clear = Default 50）", en: "Set/clear node speed limit" },
+    { cat: "switch", perm: "admin", cmd: "/chlbus node setspeedrange <from> <to> <kmh|clear>", zh: "一鍵刷整段公路速度（支援 Undo）", en: "Paint speed across node range" },
+    { cat: "route", perm: "admin", cmd: "/chlbus route setnumber <id> <num>", zh: "修改路線顯示編號（如 106→106X）", en: "Change route display number" },
+    { cat: "route", perm: "admin", cmd: "/chlbus route rename <oldId> <newId>", zh: "安全重命名內部 ID（自動搬遷站點）", en: "Rename internal ID safely" },
+    { cat: "route", perm: "admin", cmd: "/chlbus route setcompany <id> <comp|none>", zh: "綁定或解除巴士公司", en: "Bind/unbind bus company" },
     { cat: "route", perm: "admin", cmd: "/chlbus route edit <id>", zh: "打開路線編輯器 GUI", en: "Open Route Editor GUI" },
     { cat: "route", perm: "admin", cmd: "/chlbus route autobind <id> [var]", zh: "一鍵自動綁定該方向沿線站點", en: "Auto-bind stops along variant path" },
     { cat: "edit", perm: "admin", cmd: "/chlbus stop bindroute <id> <r> [var]", zh: "綁定指定方向落巴士站", en: "Bind specific route:variant to stop" },

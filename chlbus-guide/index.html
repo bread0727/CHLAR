@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.3.2 使用指南</title>
-  <meta name="description" content="CHLBus v2.3.2 巴士插件超清晰互動教學網站（繁體中文 / English）" />
+  <title>CHLBus v2.4.0 使用指南</title>
+  <meta name="description" content="CHLBus v2.4.0 巴士插件超清晰互動教學網站（繁體中文 / English）" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.3.2</span>
+        <span class="ver-pill">v2.4.0</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">🌙 深色</button>
@@ -52,11 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="✨ v2.3.2 最新修復" data-en="✨ What's New in v2.3.2">✨ v2.3.2 最新修復</h3>
+        <h3 data-zh="✨ v2.4.0 重大更新" data-en="✨ What's New in v2.4.0">✨ v2.4.0 重大更新</h3>
         <ul class="clean-bullets">
-          <li data-zh="修復綁定新方向時唔小心自動塞入舊預設方向嘅 bug：而家喺舊站綁定回程只會保留回程，絕唔會自動變雙向！" data-en="Fixed legacy stop migration accidentally adding both default & new directions: binding inbound now keeps ONLY inbound!">修復綁定新方向時唔小心自動塞入舊預設方向嘅 bug：而家喺舊站綁定回程只會保留回程，絕唔會自動變雙向！</li>
-          <li data-zh="即使關閉 Express Mode，巴士都會尊重「逐方向綁站」：如果某站只綁回程，去程巴士經過會自動飛站唔會停！" data-en="Buses now respect explicit per-direction stop bindings even when Express Mode is OFF—skipping stops bound only to the opposite direction!">即使關閉 Express Mode，巴士都會尊重「逐方向綁站」：如果某站只綁回程，去程巴士經過會自動飛站唔會停！</li>
-          <li data-zh="包含 v2.3.0–2.3.1 全部升級：Creative 中鍵防食工具、紫水晶 12 款木頭自動生成站牌、Shift+F 秒轉去回程、三大一體化 Studio 工作台。" data-en="Includes all v2.3.0–2.3.1 upgrades: Creative pick-block hotbar lock, Crystal 12-wood sign generator, Shift+F direction toggle, unified Studio UI.">包含 v2.3.0–2.3.1 全部升級：Creative 中鍵防食工具、紫水晶 12 款木頭自動生成站牌、Shift+F 秒轉去回程、三大一體化 Studio 工作台。</li>
+          <li data-zh="市區 Default 50 km/h + 公路高速限速區：未 set 路段自動行 50，公路 set 80/100/120 直接飛馳唔會被鎖死，返回未 set 市區自動前瞻平滑降返 50！" data-en="Urban Default 50 km/h + Highway Speed Zones: unset roads run 50 km/h; highways set to 80/100/120 accelerate freely and smoothly pre-brake back to 50 when re-entering urban nodes!">市區 Default 50 km/h + 公路高速限速區：未 set 路段自動行 50，公路 set 80/100/120 直接飛馳唔會被鎖死，返回未 set 市區自動前瞻平滑降返 50！</li>
+          <li data-zh="全新 ⚡ 速度設定介面 + 速度畫筆 + 整段刷速度：用 [格 7] Shift+右鍵節點或右鍵空氣打開 UI，一鍵揀 20–120 km/h、直接打數字、或沿整條公路一鍵刷好！" data-en="New ⚡ Speed Editor GUI, Speed Brush & Segment Painting: Shift+Right-Click node (or Right-Click air) with Slot 7 to pick 20–120 km/h, type exact numbers in chat, or paint whole road segments!">全新 ⚡ 速度設定介面 + 速度畫筆 + 整段刷速度：用 [格 7] Shift+右鍵節點或右鍵空氣打開 UI，一鍵揀 20–120 km/h、直接打數字、或沿整條公路一鍵刷好！</li>
+          <li data-zh="路線工作台新增獨立「🏷️ 改顯示編號 / 安全重命名內部 ID」（自動搬遷站點同 Switch！）同獨立「🏢 公司綁定」按鈕。" data-en="Added dedicated 'Route Codes' (edit Display Number & safely rename Internal ID migrating stops/switches!) and standalone 'Company' button in Route Workstation.">路線工作台新增獨立「🏷️ 改顯示編號 / 安全重命名內部 ID」（自動搬遷站點同 Switch！）同獨立「🏢 公司綁定」按鈕。</li>
+          <li data-zh="修復 4 個 bug：刪路線徹底清殘餘、支援 LIGHT_BLUE 等顏色別名及 #Hex、站牌 ETA 精準分方向、刪公司清殘餘！" data-en="4 bug fixes: clean route deletion, LIGHT_BLUE/alias/#Hex color support, direction-aware ETA, and company deletion cleanup!">修復 4 個 bug：刪路線徹底清殘餘、支援 LIGHT_BLUE 等顏色別名及 #Hex、站牌 ETA 精準分方向、刪公司清殘餘！</li>
         </ul>
       </div>
     </section>
@@ -424,7 +425,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.3.2 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v2.4.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
