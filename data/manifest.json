@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2026-12-29T20:30:58.8342973+08:00",
+    "generatedAt":  "2026-12-29T12:42:32.0628179+00:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -2657,12 +2657,24 @@
                                         "zh":  "玉轉北",
                                         "hira":  "ぎょくてんきた",
                                         "slug":  "EmeraldSpiralNorth",
-                                        "xchCount":  0,
+                                        "xchCount":  1,
                                         "interchanges":  [
-
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O22",
+                                                                 "badge":  "O22",
+                                                                 "color":  "#4649FF",
+                                                                 "name":  "Tsz Tong Wai Line",
+                                                                 "zh":  "祠堂圍線",
+                                                                 "viaConn":  true
+                                                             }
                                                          ],
                                         "connecting":  [
-
+                                                           {
+                                                               "en":  "Tai Leung Shan",
+                                                               "zh":  "大涼山",
+                                                               "passage":  false
+                                                           }
                                                        ]
                                     },
                                     {
@@ -3210,12 +3222,12 @@
                                                              "zh":  "玉轉北",
                                                              "hira":  "ぎょくてんきた",
                                                              "slug":  "EmeraldSpiralNorth",
-                                                             "xchCount":  0,
+                                                             "xchCount":  1,
                                                              "interchanges":  [
-
+                                                                                  "@{co=ISR; code=O22; badge=O22; color=#4649FF; name=Tsz Tong Wai Line; zh=祠堂圍線; viaConn=True}"
                                                                               ],
                                                              "connecting":  [
-
+                                                                                "@{en=Tai Leung Shan; zh=大涼山; passage=False}"
                                                                             ]
                                                          },
                                                          {

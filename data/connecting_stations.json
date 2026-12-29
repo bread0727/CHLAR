@@ -353,6 +353,23 @@
                                     ]
                       }
                   ],
+    "Emerald Spiral North":  [
+                                 {
+                                     "station_id":  "e5ce24a0-2ef1-4cc4-a833-a3887cc15902",
+                                     "name_en":  "Tai Leung Shan",
+                                     "name_zh":  "大涼山",
+                                     "physical_passageway":  false,
+                                     "lines":  [
+                                                   {
+                                                       "company":  "ISR",
+                                                       "line_code":  "O22",
+                                                       "name":  "Tsz Tong Wai Line",
+                                                       "name_zh":  "祠堂圍線",
+                                                       "colour_hex":  "#4649FF"
+                                                   }
+                                               ]
+                                 }
+                             ],
     "Echo Sill North":  [
                             {
                                 "station_id":  "bbeec033-f2be-45a7-9c02-67432d388aef",
@@ -846,6 +863,23 @@
                                                     ]
                                       }
                                   ],
+    "Tai Leung Shan":  [
+                           {
+                               "station_id":  "8a5a8ae2-5dde-4482-a789-7d570e600ac8",
+                               "name_en":  "Emerald Spiral North",
+                               "name_zh":  "玉轉北",
+                               "physical_passageway":  false,
+                               "lines":  [
+                                             {
+                                                 "company":  "AR",
+                                                 "line_code":  "A12",
+                                                 "name":  "Mountroot Line",
+                                                 "name_zh":  "山源線",
+                                                 "colour_hex":  "#603C20"
+                                             }
+                                         ]
+                           }
+                       ],
     "Allied Twilight":  [
                             {
                                 "station_id":  "ad83c4c9-a87f-4630-a76b-490665a3cdc7",
