@@ -659,6 +659,52 @@
                                          ]
                            }
                        ],
+    "Azure City":  [
+                       {
+                           "from_station_id":  "cf57493f-c508-4724-bef7-722424a51a45",
+                           "station_id":  "86ba6d05-28b5-4aef-9d1c-1491789be4cf",
+                           "name_en":  "Meridian Cape",
+                           "name_zh":  "天岬灣",
+                           "physical_passageway":  false,
+                           "lines":  [
+                                         {
+                                             "company":  "AR",
+                                             "line_code":  "α2",
+                                             "name":  "Alpha 2",
+                                             "name_zh":  "特快 · 貳",
+                                             "colour_hex":  "#46878F"
+                                         },
+                                         {
+                                             "company":  "UR",
+                                             "line_code":  "U2",
+                                             "name":  "Velaria Line",
+                                             "name_zh":  "雲錦線",
+                                             "colour_hex":  "#F28C28"
+                                         },
+                                         {
+                                             "company":  "UR",
+                                             "line_code":  "U2X",
+                                             "name":  "Velaria Express",
+                                             "name_zh":  "雲錦特快",
+                                             "colour_hex":  "#F28C28"
+                                         },
+                                         {
+                                             "company":  "AR",
+                                             "line_code":  "A2",
+                                             "name":  "Crapemyrtle Line",
+                                             "name_zh":  "紫薇線",
+                                             "colour_hex":  "#A9309F"
+                                         },
+                                         {
+                                             "company":  "AR",
+                                             "line_code":  "A20",
+                                             "name":  "Skyward Line",
+                                             "name_zh":  "凌霄線",
+                                             "colour_hex":  "#007BE2"
+                                         }
+                                     ]
+                       }
+                   ],
     "Miyashiro Village":  [
                               {
                                   "from_station_id":  "c5fec8d7-326e-47be-8237-d82223cf45b3",
@@ -1015,6 +1061,24 @@
                                  ]
                    }
                ],
+    "Meridian Cape":  [
+                          {
+                              "from_station_id":  "86ba6d05-28b5-4aef-9d1c-1491789be4cf",
+                              "station_id":  "cf57493f-c508-4724-bef7-722424a51a45",
+                              "name_en":  "Azure City",
+                              "name_zh":  "藍海城",
+                              "physical_passageway":  false,
+                              "lines":  [
+                                            {
+                                                "company":  "ISR",
+                                                "line_code":  "O29",
+                                                "name":  "Shiozaki Line",
+                                                "name_zh":  "潮崎線",
+                                                "colour_hex":  "#2D2F8F"
+                                            }
+                                        ]
+                          }
+                      ],
     "Blahaj":  [
                    {
                        "from_station_id":  "3029cc8e-4c71-449c-95ee-ac56e4b3f248",
