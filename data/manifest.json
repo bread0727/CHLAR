@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2026-12-29T21:32:39.7725380+08:00",
+    "generatedAt":  "2026-12-29T23:01:59.2012859+00:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -8523,7 +8523,7 @@
                                         "zh":  "天岬灣",
                                         "hira":  "てんこうわん",
                                         "slug":  "MeridianCape",
-                                        "xchCount":  4,
+                                        "xchCount":  5,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -8542,6 +8542,15 @@
                                                                  "name":  "Alpha 2",
                                                                  "zh":  "特快 · 貳",
                                                                  "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O29",
+                                                                 "badge":  "O29",
+                                                                 "color":  "#2D2F8F",
+                                                                 "name":  "Shiozaki Line",
+                                                                 "zh":  "潮崎線",
+                                                                 "viaConn":  true
                                                              },
                                                              {
                                                                  "co":  "UR",
@@ -8563,7 +8572,11 @@
                                                              }
                                                          ],
                                         "connecting":  [
-
+                                                           {
+                                                               "en":  "Azure City",
+                                                               "zh":  "藍海城",
+                                                               "passage":  false
+                                                           }
                                                        ]
                                     }
                                 ],
@@ -8610,7 +8623,7 @@
                                         "zh":  "天岬灣",
                                         "hira":  "てんこうわん",
                                         "slug":  "MeridianCape",
-                                        "xchCount":  4,
+                                        "xchCount":  5,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -8629,6 +8642,15 @@
                                                                  "name":  "Alpha 2",
                                                                  "zh":  "特快 · 貳",
                                                                  "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O29",
+                                                                 "badge":  "O29",
+                                                                 "color":  "#2D2F8F",
+                                                                 "name":  "Shiozaki Line",
+                                                                 "zh":  "潮崎線",
+                                                                 "viaConn":  true
                                                              },
                                                              {
                                                                  "co":  "UR",
@@ -8650,7 +8672,11 @@
                                                              }
                                                          ],
                                         "connecting":  [
-
+                                                           {
+                                                               "en":  "Azure City",
+                                                               "zh":  "藍海城",
+                                                               "passage":  false
+                                                           }
                                                        ]
                                     },
                                     {
@@ -18048,7 +18074,7 @@
                                         "zh":  "天岬灣",
                                         "hira":  "てんこうわん",
                                         "slug":  "MeridianCape",
-                                        "xchCount":  4,
+                                        "xchCount":  5,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -18067,6 +18093,15 @@
                                                                  "name":  "Skyward Line",
                                                                  "zh":  "凌霄線",
                                                                  "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O29",
+                                                                 "badge":  "O29",
+                                                                 "color":  "#2D2F8F",
+                                                                 "name":  "Shiozaki Line",
+                                                                 "zh":  "潮崎線",
+                                                                 "viaConn":  true
                                                              },
                                                              {
                                                                  "co":  "UR",
@@ -18088,7 +18123,11 @@
                                                              }
                                                          ],
                                         "connecting":  [
-
+                                                           {
+                                                               "en":  "Azure City",
+                                                               "zh":  "藍海城",
+                                                               "passage":  false
+                                                           }
                                                        ]
                                     }
                                 ],
