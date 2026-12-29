@@ -8,8 +8,9 @@
 
   const TASKS = [
     { icon: "🧑‍🤝‍🧑", tab: "passenger", title: { zh: "我想搭巴士", en: "I want to ride" }, desc: { zh: "告示牌出車、上落車、落車鐘", en: "Spawn at sign, board, ring bell" } },
+    { icon: "🔁", tab: "switch", title: { zh: "去程 / 回程 / 循環線", en: "Outbound / Inbound / Circular" }, desc: { zh: "一鍵設定方向 & 共用總站", en: "Variants GUI & shared terminus" } },
     { icon: "🔀", tab: "switch", title: { zh: "設定 Switch 分叉方向", en: "Route lines at a Switch" }, desc: { zh: "叫每條巴士線喺路口行正確方向", en: "Pick compass branch per route" } },
-    { icon: "🎨", tab: "tools", title: { zh: "切換 Line Brush 路線", en: "Change Line Brush route" }, desc: { zh: "Shift+右鍵開面板 / 按 F 輪換", en: "Shift+RClick picker / Press F" } },
+    { icon: "🎨", tab: "tools", title: { zh: "切換 Line Brush 路線方向", en: "Change Line Brush direction" }, desc: { zh: "Shift+右鍵開面板 / 按 F 輪換", en: "Shift+RClick picker / Press F" } },
     { icon: "🚏", tab: "switch", title: { zh: "綁定巴士站落路線", en: "Bind lines to stops" }, desc: { zh: "3 種零指令最快綁站方法", en: "3 fast zero-command ways" } },
     { icon: "🛠️", tab: "tools", title: { zh: "睇 9 件編輯工具用法", en: "Learn the 9 Studio tools" }, desc: { zh: "逐格互動點擊睇功能", en: "Interactive slot-by-slot guide" } },
     { icon: "⌨️", tab: "advanced", title: { zh: "搵指令 / 調速度曲線", en: "Commands & speed curves" }, desc: { zh: "搜尋複製指令 & Redstone 曲線", en: "Search commands & curve lab" } }
@@ -134,6 +135,12 @@
     { cat: "switch", perm: "admin", cmd: "/chlbus node setspeed <id> <kmh|clear>", zh: "設定或清除限速區", en: "Set/clear node speed limit" },
     { cat: "route", perm: "admin", cmd: "/chlbus route edit <id>", zh: "打開路線編輯器 GUI", en: "Open Route Editor GUI" },
     { cat: "route", perm: "admin", cmd: "/chlbus route autobind <id>", zh: "一鍵自動綁定沿線全部站點", en: "Auto-bind stops along path" },
+    { cat: "route", perm: "admin", cmd: "/chlbus variant create <r> <v> [name] [dir]", zh: "建立變體（outbound / inbound / circular）", en: "Create variant (outbound/inbound/circular)" },
+    { cat: "route", perm: "admin", cmd: "/chlbus variant setdir <r> <v> <dir>", zh: "修改方向（outbound / inbound / circular）", en: "Set variant direction" },
+    { cat: "route", perm: "admin", cmd: "/chlbus variant setdefault <r> <v>", zh: "設為該路線預設變體", en: "Set default variant" },
+    { cat: "route", perm: "admin", cmd: "/chlbus variant delete <r> <v>", zh: "刪除變體（最少保留 1 個）", en: "Delete variant (keeps ≥1)" },
+    { cat: "route", perm: "admin", cmd: "/chlbus variant setstart <r> <v> <nodeId>", zh: "設定該方向起點 START", en: "Set variant START node" },
+    { cat: "route", perm: "admin", cmd: "/chlbus variant setterminal <r> <v> <nodeId>", zh: "設定該方向終點 TERMINAL", en: "Set variant TERMINAL node" },
     { cat: "route", perm: "admin", cmd: "/chlbus route setcurve <id> <curve>", zh: "設定加速曲線 (smooth2 等)", en: "Set acceleration curve" },
     { cat: "route", perm: "admin", cmd: "/chlbus route setexpress <id> <true|false>", zh: "開關特快模式", en: "Toggle Express Mode" },
     { cat: "route", perm: "admin", cmd: "/chlbus route setinterval <id> <sec|0>", zh: "設定自動發車間隔（秒）", en: "Set auto-dispatch interval" },
@@ -156,7 +163,8 @@
 
   const FAQS = [
     { q: { zh: "點解 Shift + 右鍵以前會連跳兩次？", en: "Why did Shift + Right-Click toggle twice?" }, a: { zh: "Minecraft 有時會喺一幀內同時觸發兩次交互事件。v2.1.4 已加入 180ms + 250ms 防連觸冷卻，現在一定只切換一次！", en: "Minecraft can fire duplicate interact events in one click. v2.1.4 adds a 180ms/250ms debounce so it always switches cleanly once!" } },
-    { q: { zh: "點樣換 Line Brush 嘅巴士路線？", en: "How do I change the Line Brush route?" }, a: { zh: "最簡單係拿住 [格 6] 青綠染料按 Shift + 右鍵打開選擇路線面板直接點；或者按 F 鍵快速跳去下一條！", en: "Shift + Right-Click Slot 6 Line Brush to open the Route Picker GUI, or press F to cycle to the next route!" } },
+    { q: { zh: "點解回程總站同去程首站係同一個站？點算？", en: "What if inbound terminus and outbound first stop are the same node?" }, a: { zh: "v2.2.0 已完美支援！站牌會自動過濾掉「只落客嘅終點方向」，只顯示可發車嘅方向按鈕，而且唔畀喺非循環線終點誤發車。", en: "v2.2.0 handles shared termini automatically! Signs hide the alighting-only terminating direction and block reverse spawning at non-circular terminals." } },
+    { q: { zh: "點樣換 Line Brush 嘅巴士路線同方向？", en: "How do I change the Line Brush route & direction?" }, a: { zh: "最簡單係拿住 [格 6] 青綠染料按 Shift + 右鍵打開選擇面板，直接點 104 [去程] / [回程] / [循環]；或者按 F 鍵輪換！", en: "Shift + Right-Click Slot 6 Line Brush to open the Route & Direction Picker GUI, or press F to cycle through every route/direction!" } },
     { q: { zh: "一般乘客會唔會入到編輯頁？", en: "Can normal passengers open edit pages?" }, a: { zh: "絕對唔會！巴士站告示牌對一般玩家 100% 唯讀，只能發車上車。", en: "No! Stop signs are 100% passenger-only for regular players." } },
     { q: { zh: "升級後舊路線資料仲喺唔喺度？", en: "Are my existing routes safe?" }, a: { zh: "100% 保留兼容，唔需要重做任何路線。", en: "100% preserved and backward-compatible." } }
   ];
