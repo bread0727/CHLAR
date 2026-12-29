@@ -1542,7 +1542,7 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
       $fH1.Dispose(); $fH2.Dispose()
     } else {
       $g.FillEllipse([System.Drawing.Brushes]::White, (($tx - 5.8) * $S), (($yMid - 5.8) * $S), (11.6 * $S), (11.6 * $S))
-      $tConns = Get-ConnectingStations $tEn
+      $tConns = Get-ConnectingStations $tEn ([string]$tst.station_id) ([string]$tst.name_zh)
       $tXch   = Get-StationInterchangeData $line $tst.interchanges $tConns
       $afterY = Draw-SmartDirectBadges $g $tXch.direct $tx ($yMid + 8.0) ($trColW - 2.0) 38.0 $S
       if ($tXch.connGroups.Count -gt 0) { Draw-RouteConnCapsules $g $tXch.connGroups $tx $trColW $afterY (122.0 - $afterY) $S }
@@ -1561,7 +1561,7 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
     } else {
       $g.FillEllipse([System.Drawing.Brushes]::White, (($mx - 5.2) * $S), (($yTop - 5.2) * $S), (10.4 * $S), (10.4 * $S))
     }
-    $mConns = Get-ConnectingStations $mEn
+    $mConns = Get-ConnectingStations $mEn ([string]$mst.station_id) ([string]$mst.name_zh)
     $mXch   = Get-StationInterchangeData $line $mst.interchanges $mConns
     $mAvailH = 16.5
     $afterY = Draw-SmartDirectBadges $g $mXch.direct $mx ($yTop + 6.6) ($mColW - 4.0) $mAvailH $S
@@ -1586,7 +1586,7 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
       $g.FillEllipse([System.Drawing.Brushes]::White, (($bx - 5.2) * $S), (($yBot - 5.2) * $S), (10.4 * $S), (10.4 * $S))
     }
     $extraEx = if ($isOnThrough -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-    $bConns = Get-ConnectingStations $bEn
+    $bConns = Get-ConnectingStations $bEn ([string]$bst.station_id) ([string]$bst.name_zh)
     $bXch   = Get-StationInterchangeData $line $bst.interchanges $bConns $extraEx
     $afterY = Draw-SmartDirectBadges $g $bXch.direct $bx ($yBot + 6.6) ($bColW - 4.0) 20.5 $S
   }
@@ -1742,7 +1742,7 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
 
       $isOnThrough = ($curIsHandoff -or ($handoffIdx -ge 0 -and $i -gt $handoffIdx))
       $extraEx = if ($isOnThrough -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-      $uConns = Get-ConnectingStations $uEn
+      $uConns = Get-ConnectingStations $uEn ([string]$ust.station_id) ([string]$ust.name_zh)
       $uXch   = Get-StationInterchangeData $line $ust.interchanges $uConns $extraEx
       $nConns = [Math]::Min($uXch.connGroups.Count, 3)
 
@@ -1795,7 +1795,7 @@ function Select-SmartVia($line, $stops, [int]$curIdx, [string]$travelDir, [bool]
   $best = $null; $bestScore = -1
   foreach ($cand in $ahead) {
     $st = $cand.stop; $d = $cand.dist
-    $xch = Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations ([string]$st.name_en))
+    $xch = Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations ([string]$st.name_en) ([string]$st.station_id) ([string]$st.name_zh))
     $cnt = $xch.allForManifest.Count
     $sc = $cnt * 10
     if ($d -ge 3 -and $d -le 12 -and ($cnt -ge 1 -or $st.name_en -match $hubPattern)) { $sc += 15 }
@@ -2064,7 +2064,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
       $st = $far[$i]
       $ordIdx = $oCur + 1 + $focus.Count + $i
       $extraEx = if ($handoffOrdIdx -ge 0 -and $ordIdx -gt $handoffOrdIdx -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-      $xD = Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations ([string]$st.name_en)) $extraEx
+      $xD = Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations ([string]$st.name_en) ([string]$st.station_id) ([string]$st.name_zh)) $extraEx
       $cand = [PSCustomObject]@{ farIdx = $i; stop = $st; xch = $xD; ordIdx = $ordIdx }
       $allFarCand += $cand
       if ($xD.direct.Count -ge 2 -or $st.name_en -match $hubPat -or ($handoffOrdIdx -ge 0 -and $ordIdx -eq $handoffOrdIdx)) {
@@ -2265,7 +2265,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
   Draw-BaselineText $g 'Here · 当駅' $fH2 $bMut ($xCur * $S) (86.0 * $S) ([System.Drawing.StringAlignment]::Center)
   $fH1.Dispose(); $fH2.Dispose()
 
-  $curXch = Get-StationInterchangeData $line $curStop.interchanges (Get-ConnectingStations $curEn)
+  $curXch = Get-StationInterchangeData $line $curStop.interchanges (Get-ConnectingStations $curEn ([string]$curStop.station_id) ([string]$curStop.name_zh))
   if ($curXch.direct.Count -gt 0) {
     [void](Draw-SmartDirectBadges $g $curXch.direct $xCur 91.5 62.0 32.0 $S)
   }
@@ -2287,7 +2287,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     }
 
     $extraEx = if ($isOnTh -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-    $uConns = Get-ConnectingStations $uEn
+    $uConns = Get-ConnectingStations $uEn ([string]$st.station_id) ([string]$st.name_zh)
     $uXch   = Get-StationInterchangeData $line $st.interchanges $uConns $extraEx
     $nConns = $uXch.connGroups.Count
     $connH  = if ($nConns -eq 0) { 0.0 } else { [Math]::Min(42.0, $nConns * 19.5) }
@@ -2326,7 +2326,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         }
 
         $extraEx = if ($isOnTh -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-        $sxch = (Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations $fEn) $extraEx).direct
+        $sxch = (Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations $fEn ([string]$st.station_id) ([string]$st.name_zh)) $extraEx).direct
         if ($sxch.Count -gt 0) {
           # Show ALL interchanges — never truncate! <=6 uses single clean vertical column; >6 wraps cleanly via Draw-SmartDirectBadges
           if ($sxch.Count -le 6) {
@@ -2431,7 +2431,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     $g.FillEllipse([System.Drawing.Brushes]::White, (($xTerm - 7.2) * $S), (($yLine - 7.2) * $S), (14.4 * $S), (14.4 * $S))
     $g.FillEllipse($termDot, (($xTerm - 3.6) * $S), (($yLine - 3.6) * $S), (7.2 * $S), (7.2 * $S))
     $extraExT = if ($handoffOrdIdx -ge 0 -and ($N - 1) -gt $handoffOrdIdx -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-    $tXch = Get-StationInterchangeData $line $termStop.interchanges (Get-ConnectingStations $tEn) $extraExT
+    $tXch = Get-StationInterchangeData $line $termStop.interchanges (Get-ConnectingStations $tEn ([string]$termStop.station_id) ([string]$termStop.name_zh)) $extraExT
     $tConns = $tXch.connGroups.Count
     $tConnH = if ($tConns -eq 0) { 0.0 } else { [Math]::Min(42.0, $tConns * 19.5) }
     $tDirH  = 124.5 - 66.0 - $(if ($tConns -gt 0) { $tConnH + 3.0 } else { 0.0 })
@@ -2643,7 +2643,7 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
       $fH1.Dispose(); $fH2.Dispose()
     } else {
       $g.FillEllipse([System.Drawing.Brushes]::White, (($tx - 5.8) * $S), (($yMid - 5.8) * $S), (11.6 * $S), (11.6 * $S))
-      $tConns = Get-ConnectingStations $tEn
+      $tConns = Get-ConnectingStations $tEn ([string]$tst.station_id) ([string]$tst.name_zh)
       $tXch   = Get-StationInterchangeData $line $tst.interchanges $tConns
       $afterY = Draw-SmartDirectBadges $g $tXch.direct $tx ($yMid + 8.0) ($trColW - 2.0) 38.0 $S
       if ($tXch.connGroups.Count -gt 0) { Draw-RouteConnCapsules $g $tXch.connGroups $tx $trColW $afterY (122.0 - $afterY) $S }
@@ -2662,7 +2662,7 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
     } else {
       $g.FillEllipse([System.Drawing.Brushes]::White, (($mx - 5.2) * $S), (($yTop - 5.2) * $S), (10.4 * $S), (10.4 * $S))
     }
-    $mXch = Get-StationInterchangeData $line $mst.interchanges (Get-ConnectingStations $mEn)
+    $mXch = Get-StationInterchangeData $line $mst.interchanges (Get-ConnectingStations $mEn ([string]$mst.station_id) ([string]$mst.name_zh))
     [void](Draw-SmartDirectBadges $g $mXch.direct $mx ($yTop + 6.6) ($pColW - 4.0) 16.5 $S)
   }
 
@@ -2685,7 +2685,7 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
       $g.FillEllipse([System.Drawing.Brushes]::White, (($bx - 5.2) * $S), (($yBot - 5.2) * $S), (10.4 * $S), (10.4 * $S))
     }
     $extraEx = if ($isOnThrough -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-    $bXch = Get-StationInterchangeData $line $bst.interchanges (Get-ConnectingStations $bEn) $extraEx
+    $bXch = Get-StationInterchangeData $line $bst.interchanges (Get-ConnectingStations $bEn ([string]$bst.station_id) ([string]$bst.name_zh)) $extraEx
     [void](Draw-SmartDirectBadges $g $bXch.direct $bx ($yBot + 6.6) ($pColW - 4.0) 20.5 $S)
   }
 
@@ -3047,9 +3047,16 @@ function Get-PillarBg([string]$en) {
   if ($styleRaw.PSObject.Properties[$en]) { return [string]$styleRaw.PSObject.Properties[$en].Value.pillarBg }
   return [string]$styleRaw._default.pillarBg
 }
-function Get-ConnectingStations([string]$en) {
-  if (-not $connRaw -or -not $connRaw.PSObject.Properties[$en]) { return @() }
-  return @($connRaw.PSObject.Properties[$en].Value)
+function Get-ConnectingStations([string]$en, [string]$selfStationId = '', [string]$selfZh = '') {
+  if (-not $connRaw -or -not $connRaw.PSObject.Properties[$en]) { return ,@() }
+  $raw = @($connRaw.PSObject.Properties[$en].Value | Where-Object { $_ -ne $null })
+  $filtered = @($raw | Where-Object {
+    if ($selfStationId -and $_.PSObject.Properties['from_station_id'] -and [string]$_.from_station_id -ne $selfStationId) { return $false }
+    if ($selfStationId -and $_.PSObject.Properties['station_id'] -and [string]$_.station_id -eq $selfStationId) { return $false }
+    if ($selfZh -and [string]$_.name_zh -eq $selfZh -and [string]$_.name_en -eq $en) { return $false }
+    return $true
+  })
+  return ,$filtered
 }
 
 # ---- Fast Single-Station Pillar Mode (On-Demand Custom Color Generate & Upload!) ----
@@ -3181,7 +3188,7 @@ function Get-LineFingerprint($ln, [int]$S) {
     $en = [string]$st.name_en
     [void]$sb.Append("|H:$en=" + (Get-Hira $en))
     [void]$sb.Append("|P:$en=" + (Get-PillarBg $en))
-    $cs = Get-ConnectingStations $en
+    $cs = @(Get-ConnectingStations $en ([string]$st.station_id) ([string]$st.name_zh))
     if ($cs.Count -gt 0) {
       [void]$sb.Append("|C:$en=" + ($cs | ConvertTo-Json -Depth 5 -Compress))
       foreach ($cItem in $cs) { [void]$sb.Append("|CH:$($cItem.name_en)=" + (Get-Hira ([string]$cItem.name_en))) }
@@ -3198,7 +3205,7 @@ function Build-ManifestStopList($ln, $stopRows) {
   $list = New-Object System.Collections.Generic.List[object]
   foreach ($st in @($stopRows | Where-Object { $_ -ne $null })) {
     $en = [string]$st.name_en; $zh = [string]$st.name_zh; $hi = Get-Hira $en; $stSlug = Sanitize-FileName $en
-    $stConns = Get-ConnectingStations $en
+    $stConns = Get-ConnectingStations $en ([string]$st.station_id) ([string]$st.name_zh)
     $stXch   = Get-StationInterchangeData $ln $st.interchanges $stConns
     $xchSummary = @($stXch.allForManifest | ForEach-Object {
       [PSCustomObject]@{ co = $_.company; code = $_.line_code; badge = $_.badge; color = $_.colour_hex; name = $_.name; zh = $_.name_zh; viaConn = $_.connected }
@@ -3424,7 +3431,7 @@ foreach ($ln in $targetLines) {
     $zh = [string]$st.name_zh
     $hi = Get-Hira $en
     $stSlug = Sanitize-FileName $en
-    $stConns = Get-ConnectingStations $en
+    $stConns = Get-ConnectingStations $en ([string]$st.station_id) ([string]$st.name_zh)
     $stXch   = Get-StationInterchangeData $ln $st.interchanges $stConns
 
     if (-not $seenStation.ContainsKey($stSlug)) {
@@ -3668,7 +3675,7 @@ foreach ($ln in $targetLines) {
         if ($isCirc -or ($idx + 1 -lt $stops.Count)) {
           $fwd = if ($isCirc) { $stops[($idx + 1) % $stops.Count] } else { $stops[$idx + 1] }
           $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
-          $fConns = Get-ConnectingStations $fEn
+          $fConns = Get-ConnectingStations $fEn ([string]$fwd.station_id) ([string]$fwd.name_zh)
           Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++
           Render-InterchangeTile $ln (Get-StationInterchangeData $ln $fwd.interchanges $fConns) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
           Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
@@ -3676,7 +3683,7 @@ foreach ($ln in $targetLines) {
         } elseif ($mainFwdTh -and $mainFwdTh.bridgeStop) {
           $fwd = $mainFwdTh.bridgeStop
           $fEn = [string]$fwd.name_en; $fZh = [string]$fwd.name_zh; $fHi = Get-Hira $fEn
-          $fConns = Get-ConnectingStations $fEn
+          $fConns = Get-ConnectingStations $fEn ([string]$fwd.station_id) ([string]$fwd.name_zh)
           Render-NSStationTile   $ln $fEn $fZh $fHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Forward.png") $Scale; $totalFiles++
           Render-InterchangeTile $ln (Get-StationInterchangeData $ln $fwd.interchanges $fConns) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Forward.png") $Scale; $totalFiles++
           Render-TrackWallSign   $ln $en $zh $hi $fEn $fZh $fHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
@@ -3688,7 +3695,7 @@ foreach ($ln in $targetLines) {
         if ($isCirc -or ($idx - 1 -ge 0)) {
           $bwd = if ($isCirc) { $stops[($idx - 1 + $stops.Count) % $stops.Count] } else { $stops[$idx - 1] }
           $bEn = [string]$bwd.name_en; $bZh = [string]$bwd.name_zh; $bHi = Get-Hira $bEn
-          $bConns = Get-ConnectingStations $bEn
+          $bConns = Get-ConnectingStations $bEn ([string]$bwd.station_id) ([string]$bwd.name_zh)
           Render-NSStationTile   $ln $bEn $bZh $bHi (Join-Path $lvDir "${lineFolder}_${stSlug}_NS_Backward.png") $Scale; $totalFiles++
           Render-InterchangeTile $ln (Get-StationInterchangeData $ln $bwd.interchanges $bConns) (Join-Path $lvDir "${lineFolder}_${stSlug}_Interchange_Backward.png") $Scale; $totalFiles++
           Render-TrackWallSign   $ln $en $zh $hi $bEn $bZh $bHi 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
@@ -3778,7 +3785,7 @@ foreach ($ln in $targetLines) {
       $bst = $bStops[$bi]
       $ben = [string]$bst.name_en; $bzh = [string]$bst.name_zh; $bhi = Get-Hira $ben
       $bSlug = Sanitize-FileName $ben
-      $bConns = Get-ConnectingStations $ben
+      $bConns = Get-ConnectingStations $ben ([string]$bst.station_id) ([string]$bst.name_zh)
       $bXch   = Get-StationInterchangeData $ln $bst.interchanges $bConns
 
       # Render branch-only station's individual overhead & pillar tiles if not already on main line!
@@ -3843,7 +3850,7 @@ foreach ($ln in $targetLines) {
           if ($bi + 1 -lt $bStops.Count) {
             $bf = $bStops[$bi + 1]; $bfEn = [string]$bf.name_en; $bfZh = [string]$bf.name_zh; $bfHi = Get-Hira $bfEn
             Render-NSStationTile   $ln $bfEn $bfZh $bfHi (Join-Path $lvDir "${bPrefix}_${bSlug}_NS_Forward.png") $Scale; $totalFiles++
-            Render-InterchangeTile $ln (Get-StationInterchangeData $ln $bf.interchanges (Get-ConnectingStations $bfEn)) (Join-Path $lvDir "${bPrefix}_${bSlug}_Interchange_Forward.png") $Scale; $totalFiles++
+            Render-InterchangeTile $ln (Get-StationInterchangeData $ln $bf.interchanges (Get-ConnectingStations $bfEn ([string]$bf.station_id) ([string]$bf.name_zh))) (Join-Path $lvDir "${bPrefix}_${bSlug}_Interchange_Forward.png") $Scale; $totalFiles++
             Render-TrackWallSign   $ln $ben $bzh $bhi $bfEn $bfZh $bfHi 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Forward_R.png") $Scale; $totalFiles++
             Render-TrackWallSign   $ln $ben $bzh $bhi $bfEn $bfZh $bfHi 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Forward_L.png") $Scale; $totalFiles++
           } else {
@@ -3853,7 +3860,7 @@ foreach ($ln in $targetLines) {
           if ($bi - 1 -ge 0) {
             $bb = $bStops[$bi - 1]; $bbEn = [string]$bb.name_en; $bbZh = [string]$bb.name_zh; $bbHi = Get-Hira $bbEn
             Render-NSStationTile   $ln $bbEn $bbZh $bbHi (Join-Path $lvDir "${bPrefix}_${bSlug}_NS_Backward.png") $Scale; $totalFiles++
-            Render-InterchangeTile $ln (Get-StationInterchangeData $ln $bb.interchanges (Get-ConnectingStations $bbEn)) (Join-Path $lvDir "${bPrefix}_${bSlug}_Interchange_Backward.png") $Scale; $totalFiles++
+            Render-InterchangeTile $ln (Get-StationInterchangeData $ln $bb.interchanges (Get-ConnectingStations $bbEn ([string]$bb.station_id) ([string]$bb.name_zh))) (Join-Path $lvDir "${bPrefix}_${bSlug}_Interchange_Backward.png") $Scale; $totalFiles++
             Render-TrackWallSign   $ln $ben $bzh $bhi $bbEn $bbZh $bbHi 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Backward_R.png") $Scale; $totalFiles++
             Render-TrackWallSign   $ln $ben $bzh $bhi $bbEn $bbZh $bbHi 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_TrackWall_Backward_L.png") $Scale; $totalFiles++
           } else {

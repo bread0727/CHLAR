@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Syncs Allied Railways (AR) lines, stations, and interchanges from the server's Supabase railway database
   into data/ar_network.json.
@@ -172,7 +172,7 @@ foreach ($cn in $conns) {
   foreach ($pair in @(@($a,$b), @($b,$a))) {
     $from = $pair[0]; $to = $pair[1]
     if (-not $byName.ContainsKey($from.name_en)) { $byName[$from.name_en] = @() }
-    if (-not ($byName[$from.name_en] | Where-Object { $_.station_id -eq $to.id })) {
+    if (-not ($byName[$from.name_en] | Where-Object { $_.station_id -eq $to.id -and $_.from_station_id -eq $from.id })) {
       $toLines = @(); $seen = @{}
       foreach ($r in ($allLS | Where-Object { $_.station_id -eq $to.id })) {
         $ol = $lineMap[$r.line_id]
@@ -185,7 +185,7 @@ foreach ($cn in $conns) {
         }
       }
       $byName[$from.name_en] += [PSCustomObject]@{
-        station_id=$to.id; name_en=$to.name_en; name_zh=$to.name_zh; physical_passageway=[bool]$cn.physical_passageway; lines=$toLines
+        from_station_id=$from.id; station_id=$to.id; name_en=$to.name_en; name_zh=$to.name_zh; physical_passageway=[bool]$cn.physical_passageway; lines=$toLines
       }
     }
   }

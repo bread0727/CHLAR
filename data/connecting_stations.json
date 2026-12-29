@@ -1,6 +1,7 @@
 ﻿{
     "Miyashiro North":  [
                             {
+                                "from_station_id":  "405e433f-7e64-42a3-8de3-24c5c3555552",
                                 "station_id":  "c5fec8d7-326e-47be-8237-d82223cf45b3",
                                 "name_en":  "Miyashiro Village",
                                 "name_zh":  "宮白村",
@@ -46,6 +47,7 @@
                         ],
     "Starview Terrace":  [
                              {
+                                 "from_station_id":  "7d8b5c86-3392-42f7-9d6e-b76c836df57c",
                                  "station_id":  "8a2cec1f-c086-4fac-9e64-155f1df060c1",
                                  "name_en":  "Luk Shui",
                                  "name_zh":  "鹿穗",
@@ -96,6 +98,7 @@
                                            ]
                              },
                              {
+                                 "from_station_id":  "7d8b5c86-3392-42f7-9d6e-b76c836df57c",
                                  "station_id":  "73fb1f27-98f0-4f18-9a89-429e2da83ccd",
                                  "name_en":  "Luk Chung",
                                  "name_zh":  "鹿涌",
@@ -113,6 +116,7 @@
                          ],
     "Allied Cyisland":  [
                             {
+                                "from_station_id":  "4d8c2612-3319-4082-8726-2d89993954f5",
                                 "station_id":  "197e1988-ae78-44d6-a87f-3276b93332d9",
                                 "name_en":  "Allied Twilight",
                                 "name_zh":  "聯夕",
@@ -163,6 +167,7 @@
                                           ]
                             },
                             {
+                                "from_station_id":  "4d8c2612-3319-4082-8726-2d89993954f5",
                                 "station_id":  "ad83c4c9-a87f-4630-a76b-490665a3cdc7",
                                 "name_en":  "Altered Terrace",
                                 "name_zh":  "錯字台",
@@ -180,6 +185,7 @@
                         ],
     "Liberty Park":  [
                          {
+                             "from_station_id":  "ebe297c2-ab11-479e-a552-d176a87ca99f",
                              "station_id":  "4f94d34a-a6c0-46a7-aa5a-d69411bedd79",
                              "name_en":  "Aoi Plains",
                              "name_zh":  "青井原",
@@ -197,6 +203,7 @@
                      ],
     "Cloudbend":  [
                       {
+                          "from_station_id":  "49523a81-26bd-45b0-b2ce-09fcd88d0bac",
                           "station_id":  "3029cc8e-4c71-449c-95ee-ac56e4b3f248",
                           "name_en":  "Blahaj",
                           "name_zh":  "青藍鯊",
@@ -226,6 +233,7 @@
                                     ]
                       },
                       {
+                          "from_station_id":  "49523a81-26bd-45b0-b2ce-09fcd88d0bac",
                           "station_id":  "2821164e-50e3-42fe-a119-db8ea90c4730",
                           "name_en":  "Etrior",
                           "name_zh":  "逸景",
@@ -292,6 +300,7 @@
                   ],
     "Isesaki-Furukawa":  [
                              {
+                                 "from_station_id":  "5d48d738-8ed8-4c2d-b3a2-c0afeca6022f",
                                  "station_id":  "e9c04869-a54a-45d1-83bb-0f9f6563f2ca",
                                  "name_en":  "Isesaki",
                                  "name_zh":  "伊勢崎",
@@ -309,6 +318,7 @@
                          ],
     "Echo Sill":  [
                       {
+                          "from_station_id":  "bbeec033-f2be-45a7-9c02-67432d388aef",
                           "station_id":  "51263eee-5f6c-4df7-85df-9279e2583d41",
                           "name_en":  "Echo Sill Island",
                           "name_zh":  "回台島",
@@ -338,6 +348,7 @@
                                     ]
                       },
                       {
+                          "from_station_id":  "bbeec033-f2be-45a7-9c02-67432d388aef",
                           "station_id":  "5c8dd0cc-b077-498c-ad1d-dca0097f90db",
                           "name_en":  "Echo Sill North",
                           "name_zh":  "回台北",
@@ -355,6 +366,7 @@
                   ],
     "Emerald Spiral North":  [
                                  {
+                                     "from_station_id":  "8a5a8ae2-5dde-4482-a789-7d570e600ac8",
                                      "station_id":  "e5ce24a0-2ef1-4cc4-a833-a3887cc15902",
                                      "name_en":  "Tai Leung Shan",
                                      "name_zh":  "大涼山",
@@ -372,6 +384,7 @@
                              ],
     "Echo Sill North":  [
                             {
+                                "from_station_id":  "5c8dd0cc-b077-498c-ad1d-dca0097f90db",
                                 "station_id":  "bbeec033-f2be-45a7-9c02-67432d388aef",
                                 "name_en":  "Echo Sill",
                                 "name_zh":  "回台",
@@ -417,6 +430,7 @@
                         ],
     "Etrior":  [
                    {
+                       "from_station_id":  "2821164e-50e3-42fe-a119-db8ea90c4730",
                        "station_id":  "49523a81-26bd-45b0-b2ce-09fcd88d0bac",
                        "name_en":  "Cloudbend",
                        "name_zh":  "雲彎",
@@ -434,6 +448,7 @@
                ],
     "Aoi Plains":  [
                        {
+                           "from_station_id":  "4f94d34a-a6c0-46a7-aa5a-d69411bedd79",
                            "station_id":  "ebe297c2-ab11-479e-a552-d176a87ca99f",
                            "name_en":  "Liberty Park",
                            "name_zh":  "自由公園",
@@ -472,6 +487,7 @@
                    ],
     "Island Three West":  [
                               {
+                                  "from_station_id":  "f834a4ef-e110-4e1c-b4a7-4234d0613335",
                                   "station_id":  "0907f84d-a995-496b-bef6-66e6f54aa070",
                                   "name_en":  "Bluevault",
                                   "name_zh":  "藍穹",
@@ -510,6 +526,7 @@
                           ],
     "Shirakako":  [
                       {
+                          "from_station_id":  "0d4bf5e1-6105-4de8-a81b-6afe78586c85",
                           "station_id":  "66b12865-7744-4440-a298-aec4bb8cb2cf",
                           "name_en":  "Shirakako",
                           "name_zh":  "白囲",
@@ -525,6 +542,7 @@
                                     ]
                       },
                       {
+                          "from_station_id":  "66b12865-7744-4440-a298-aec4bb8cb2cf",
                           "station_id":  "0d4bf5e1-6105-4de8-a81b-6afe78586c85",
                           "name_en":  "Shirakako",
                           "name_zh":  "白圍",
@@ -549,6 +567,7 @@
                   ],
     "Tōgiko":  [
                    {
+                       "from_station_id":  "2d6f4817-aeb6-4353-8c93-5181fc0f10c9",
                        "station_id":  "2223300d-638e-47eb-965f-5642458d55ce",
                        "name_en":  "Argentear Loch",
                        "name_zh":  "淚瓊湖",
@@ -573,6 +592,7 @@
                ],
     "Argentear Loch":  [
                            {
+                               "from_station_id":  "2223300d-638e-47eb-965f-5642458d55ce",
                                "station_id":  "2016bc7a-2017-4413-acb2-3f8929ec4dfc",
                                "name_en":  "AR Argentear Loch Stn.",
                                "name_zh":  "聯鐵淚瓊湖站",
@@ -588,6 +608,7 @@
                                          ]
                            },
                            {
+                               "from_station_id":  "2223300d-638e-47eb-965f-5642458d55ce",
                                "station_id":  "2d6f4817-aeb6-4353-8c93-5181fc0f10c9",
                                "name_en":  "Tōgiko",
                                "name_zh":  "桃衹湖",
@@ -640,6 +661,7 @@
                        ],
     "Miyashiro Village":  [
                               {
+                                  "from_station_id":  "c5fec8d7-326e-47be-8237-d82223cf45b3",
                                   "station_id":  "405e433f-7e64-42a3-8de3-24c5c3555552",
                                   "name_en":  "Miyashiro North",
                                   "name_zh":  "宮白北",
@@ -657,6 +679,7 @@
                           ],
     "Echo Sill Island":  [
                              {
+                                 "from_station_id":  "51263eee-5f6c-4df7-85df-9279e2583d41",
                                  "station_id":  "bbeec033-f2be-45a7-9c02-67432d388aef",
                                  "name_en":  "Echo Sill",
                                  "name_zh":  "回台",
@@ -702,6 +725,7 @@
                          ],
     "Altered Terrace":  [
                             {
+                                "from_station_id":  "ad83c4c9-a87f-4630-a76b-490665a3cdc7",
                                 "station_id":  "197e1988-ae78-44d6-a87f-3276b93332d9",
                                 "name_en":  "Allied Twilight",
                                 "name_zh":  "聯夕",
@@ -752,6 +776,7 @@
                                           ]
                             },
                             {
+                                "from_station_id":  "ad83c4c9-a87f-4630-a76b-490665a3cdc7",
                                 "station_id":  "4d8c2612-3319-4082-8726-2d89993954f5",
                                 "name_en":  "Allied Cyisland",
                                 "name_zh":  "聯柏洲",
@@ -783,6 +808,7 @@
                         ],
     "Luk Shui":  [
                      {
+                         "from_station_id":  "8a2cec1f-c086-4fac-9e64-155f1df060c1",
                          "station_id":  "7d8b5c86-3392-42f7-9d6e-b76c836df57c",
                          "name_en":  "Starview Terrace",
                          "name_zh":  "星望台",
@@ -807,6 +833,7 @@
                  ],
     "Isesaki":  [
                     {
+                        "from_station_id":  "e9c04869-a54a-45d1-83bb-0f9f6563f2ca",
                         "station_id":  "5d48d738-8ed8-4c2d-b3a2-c0afeca6022f",
                         "name_en":  "Isesaki-Furukawa",
                         "name_zh":  "伊勢崎古川",
@@ -824,6 +851,7 @@
                 ],
     "Blåhval":  [
                     {
+                        "from_station_id":  "09f5ace2-f9ed-4f7a-997f-173a5c401719",
                         "station_id":  "eee84807-8d3a-4c03-8707-1749fb491f8b",
                         "name_en":  "Blahval",
                         "name_zh":  "藍鯨",
@@ -848,6 +876,7 @@
                 ],
     "Upper Plains Tsz Tong Wai":  [
                                       {
+                                          "from_station_id":  "5c7d3c33-ad3f-444b-a044-be3c7d7bc42f",
                                           "station_id":  "a91a2c18-688f-459c-a351-135f3a340a41",
                                           "name_en":  "Tsz Tong Wai",
                                           "name_zh":  "祠堂圍",
@@ -865,6 +894,7 @@
                                   ],
     "Tai Leung Shan":  [
                            {
+                               "from_station_id":  "e5ce24a0-2ef1-4cc4-a833-a3887cc15902",
                                "station_id":  "8a5a8ae2-5dde-4482-a789-7d570e600ac8",
                                "name_en":  "Emerald Spiral North",
                                "name_zh":  "玉轉北",
@@ -882,6 +912,7 @@
                        ],
     "Allied Twilight":  [
                             {
+                                "from_station_id":  "197e1988-ae78-44d6-a87f-3276b93332d9",
                                 "station_id":  "ad83c4c9-a87f-4630-a76b-490665a3cdc7",
                                 "name_en":  "Altered Terrace",
                                 "name_zh":  "錯字台",
@@ -897,6 +928,7 @@
                                           ]
                             },
                             {
+                                "from_station_id":  "197e1988-ae78-44d6-a87f-3276b93332d9",
                                 "station_id":  "4d8c2612-3319-4082-8726-2d89993954f5",
                                 "name_en":  "Allied Cyisland",
                                 "name_zh":  "聯柏洲",
@@ -928,6 +960,7 @@
                         ],
     "Bluevault":  [
                       {
+                          "from_station_id":  "0907f84d-a995-496b-bef6-66e6f54aa070",
                           "station_id":  "f834a4ef-e110-4e1c-b4a7-4234d0613335",
                           "name_en":  "Island Three West",
                           "name_zh":  "三島西",
@@ -952,6 +985,7 @@
                   ],
     "Blåhaj":  [
                    {
+                       "from_station_id":  "33f01641-98b5-4f26-b212-4accd898e245",
                        "station_id":  "3029cc8e-4c71-449c-95ee-ac56e4b3f248",
                        "name_en":  "Blahaj",
                        "name_zh":  "青藍鯊",
@@ -983,6 +1017,7 @@
                ],
     "Blahaj":  [
                    {
+                       "from_station_id":  "3029cc8e-4c71-449c-95ee-ac56e4b3f248",
                        "station_id":  "33f01641-98b5-4f26-b212-4accd898e245",
                        "name_en":  "Blåhaj",
                        "name_zh":  "藍鯊",
@@ -998,6 +1033,7 @@
                                  ]
                    },
                    {
+                       "from_station_id":  "3029cc8e-4c71-449c-95ee-ac56e4b3f248",
                        "station_id":  "49523a81-26bd-45b0-b2ce-09fcd88d0bac",
                        "name_en":  "Cloudbend",
                        "name_zh":  "雲彎",
@@ -1015,6 +1051,7 @@
                ],
     "Tsz Tong Wai":  [
                          {
+                             "from_station_id":  "a91a2c18-688f-459c-a351-135f3a340a41",
                              "station_id":  "5c7d3c33-ad3f-444b-a044-be3c7d7bc42f",
                              "name_en":  "Upper Plains Tsz Tong Wai",
                              "name_zh":  "上野祠堂圍",
@@ -1032,6 +1069,7 @@
                      ],
     "Blahval":  [
                     {
+                        "from_station_id":  "eee84807-8d3a-4c03-8707-1749fb491f8b",
                         "station_id":  "09f5ace2-f9ed-4f7a-997f-173a5c401719",
                         "name_en":  "Blåhval",
                         "name_zh":  "藍鯨",
@@ -1049,6 +1087,7 @@
                 ],
     "AR Argentear Loch Stn.":  [
                                    {
+                                       "from_station_id":  "2016bc7a-2017-4413-acb2-3f8929ec4dfc",
                                        "station_id":  "2223300d-638e-47eb-965f-5642458d55ce",
                                        "name_en":  "Argentear Loch",
                                        "name_zh":  "淚瓊湖",
@@ -1073,6 +1112,7 @@
                                ],
     "Luk Chung":  [
                       {
+                          "from_station_id":  "73fb1f27-98f0-4f18-9a89-429e2da83ccd",
                           "station_id":  "7d8b5c86-3392-42f7-9d6e-b76c836df57c",
                           "name_en":  "Starview Terrace",
                           "name_zh":  "星望台",
