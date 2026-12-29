@@ -2110,6 +2110,13 @@
                                                    "name":  "Mizuaya Line",
                                                    "name_zh":  "水綾綫",
                                                    "colour_hex":  "#A9D5E4"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O22A",
+                                                   "name":  "Leung Shan Branch",
+                                                   "name_zh":  "涼山支線",
+                                                   "colour_hex":  "#428A9B"
                                                }
                                            ]
                       },
@@ -5256,6 +5263,13 @@
                                                    "name":  "Mizuaya Line",
                                                    "name_zh":  "水綾綫",
                                                    "colour_hex":  "#A9D5E4"
+                                               },
+                                               {
+                                                   "company":  "ISR",
+                                                   "line_code":  "O22A",
+                                                   "name":  "Leung Shan Branch",
+                                                   "name_zh":  "涼山支線",
+                                                   "colour_hex":  "#428A9B"
                                                }
                                            ]
                       },

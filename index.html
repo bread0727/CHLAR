@@ -357,6 +357,152 @@
       padding: 7px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border);
       font-size: 0.79rem; margin-top: 6px;
     }
+
+    /* ===== Upgrade 5: Collapsible Sidebar Details ===== */
+    .side-details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .side-details summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 5px 6px;
+      border-radius: 7px;
+      user-select: none;
+    }
+    .side-details summary:hover { background: var(--panel); color: var(--text); }
+    .side-details summary::-webkit-details-marker { display: none; }
+    .side-details summary::after { content: '▸'; font-size: 0.78rem; transition: transform 0.16s ease; }
+    .side-details[open] summary::after { transform: rotate(90deg); }
+    .side-details-body { padding: 8px 4px 2px; }
+
+    /* ===== Upgrade 4: Colored Line-Badge Picker Wall ===== */
+    .line-wall-wrap {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .wall-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 9px;
+    }
+    .wall-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .wall-tab {
+      border: 1px solid var(--border); background: var(--panel2); color: var(--muted);
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .wall-tab:hover { color: #fff; }
+    .wall-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .line-wall {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .line-wall.collapsed { display: none; }
+    .line-dot-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; padding: 0;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      flex-shrink: 0;
+    }
+    .line-dot-btn:hover { transform: scale(1.12); z-index: 2; }
+    .line-dot-btn.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.28);
+      transform: scale(1.14);
+      z-index: 3;
+    }
+
+    /* ===== Upgrade 3: Quick Station Stepper Bar ===== */
+    .quick-stepper {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .stepper-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stepper-pill {
+      padding: 5px 12px; border-radius: 999px;
+      background: #101218; border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 700; color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* ===== Upgrade 2: Full-Screen Lightbox ===== */
+    .zoomable { cursor: zoom-in; }
+    .zoomable:hover { outline: 2px solid var(--blue); outline-offset: 2px; }
+    #lightbox {
+      position: fixed; inset: 0; z-index: 9990;
+      background: rgba(8, 10, 15, 0.94);
+      backdrop-filter: blur(6px);
+      display: flex; flex-direction: column;
+    }
+    #lightbox.hidden { display: none; }
+    .lb-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 14px;
+      background: #141822; border-bottom: 1px solid var(--border);
+    }
+    .lb-title { font-size: 0.88rem; font-weight: 700; color: #fff; min-width: 140px; }
+    .lb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .lb-stage {
+      flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
+      padding: 20px; -webkit-overflow-scrolling: touch;
+    }
+    .lb-stage img {
+      display: block; max-width: none; border-radius: 6px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+      background: #181a20;
+    }
+
+    /* ===== Upgrade 1: Mobile Top Header, Slide Drawer & Bottom Nav ===== */
+    #mobileHeader, #mobileNav, #drawerBackdrop { display: none; }
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      #mobileHeader {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        position: sticky; top: 0; z-index: 1000;
+        background: rgba(22, 25, 34, 0.96); backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        padding: 9px 12px;
+      }
+      #mobileHeader .brand-icon { width: 32px; height: 32px; font-size: 0.82rem; }
+      #drawerBackdrop {
+        position: fixed; inset: 0; z-index: 1150;
+        background: rgba(0,0,0,0.6);
+      }
+      #drawerBackdrop.show { display: block; }
+      aside {
+        position: fixed; left: -292px; top: 0; bottom: 0; width: 276px; height: 100vh;
+        z-index: 1200; transition: left 0.2s ease;
+        box-shadow: 8px 0 36px rgba(0,0,0,0.6);
+      }
+      aside.drawer-open { left: 0; }
+      main { padding: 12px 12px calc(82px + env(safe-area-inset-bottom)); }
+      #mobileNav {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 1050;
+        background: rgba(22, 25, 34, 0.97); backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+      }
+      .mob-nav-btn {
+        border: 0; background: transparent; color: var(--muted);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; padding: 6px 2px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+        border-radius: 8px;
+      }
+      .mob-nav-btn .ico { font-size: 1.08rem; line-height: 1; }
+      .mob-nav-btn.active { color: #5ef0b1; background: rgba(44, 182, 125, 0.12); }
+      .toast { bottom: calc(78px + env(safe-area-inset-bottom)); right: 14px; }
+      .line-dot-btn { width: 32px; height: 32px; font-size: 0.7rem; }
+      .nav-btn, .btn, select, input { min-height: 38px; }
+    }
   </style>
 </head>
 <body>
@@ -371,6 +517,15 @@
       <button id="lockCancelBtn" class="btn" type="button" style="width:100%;justify-content:center;margin-top:8px;">取消（繼續純瀏覽）</button>
     </div>
   </div>
+  <div id="drawerBackdrop"></div>
+  <header id="mobileHeader">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <button id="mobileMenuBtn" class="btn btn-sm" type="button" aria-label="選單">☰</button>
+      <div class="brand-icon">AR</div>
+      <strong style="font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">聯合鐵路 AR 看板</strong>
+    </div>
+    <button id="mobileAdminBtn" class="btn btn-sm" type="button" style="color:#fbbf24;">🔒 管理</button>
+  </header>
   <aside>
     <div class="brand">
       <div class="brand-icon">AR</div>
@@ -386,41 +541,45 @@
     <button class="nav-btn" data-tab="sync" data-i18n="navSync">資料庫檢查與編輯器</button>
     <button id="adminAuthBtn" class="nav-btn" type="button" style="color:#fbbf24;">🔒 管理員登入（編輯 / 同步）</button>
 
-    <div class="side-section">
-      <h3 data-i18n="quickSettings">快速設定</h3>
-      <div style="margin-bottom:8px;">
-        <label for="ghUser" data-i18n="lblGhUser">GitHub 使用者名稱</label>
-        <input id="ghUser" value="bread0727" />
+    <details class="side-details" id="advSettingsDetails">
+      <summary data-i18n="quickSettings">⚙️ 進階設定（Repo / 網址格式）</summary>
+      <div class="side-details-body">
+        <div style="margin-bottom:8px;">
+          <label for="ghUser" data-i18n="lblGhUser">GitHub 使用者名稱</label>
+          <input id="ghUser" value="bread0727" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="ghRepo" data-i18n="lblGhRepo">儲存庫名稱 (Repo)</label>
+          <input id="ghRepo" value="CHLAR" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="urlMode" data-i18n="lblUrlMode">圖片網址來源</label>
+          <select id="urlMode">
+            <option value="raw">raw.githubusercontent.com</option>
+            <option value="pages">GitHub Pages (github.io)</option>
+            <option value="local">本地相對路徑 (./signs)</option>
+          </select>
+        </div>
+        <div>
+          <label for="copyFmt" data-i18n="lblCopyFmt">複製格式</label>
+          <select id="copyFmt">
+            <option value="url" data-i18n="fmtUrl">純圖片網址 (.png)</option>
+            <option value="size" data-i18n="fmtSize">網址 + 尺寸標籤 (#WxH)</option>
+            <option value="setall" data-i18n="fmtSetall">/signpic setall 指令</option>
+          </select>
+        </div>
       </div>
-      <div style="margin-bottom:8px;">
-        <label for="ghRepo" data-i18n="lblGhRepo">儲存庫名稱 (Repo)</label>
-        <input id="ghRepo" value="CHLAR" />
-      </div>
-      <div style="margin-bottom:8px;">
-        <label for="urlMode" data-i18n="lblUrlMode">圖片網址來源</label>
-        <select id="urlMode">
-          <option value="raw">raw.githubusercontent.com</option>
-          <option value="pages">GitHub Pages (github.io)</option>
-          <option value="local">本地相對路徑 (./signs)</option>
-        </select>
-      </div>
-      <div>
-        <label for="copyFmt" data-i18n="lblCopyFmt">複製格式</label>
-        <select id="copyFmt">
-          <option value="url" data-i18n="fmtUrl">純圖片網址 (.png)</option>
-          <option value="size" data-i18n="fmtSize">網址 + 尺寸標籤 (#WxH)</option>
-          <option value="setall" data-i18n="fmtSetall">/signpic setall 指令</option>
-        </select>
-      </div>
-    </div>
+    </details>
 
-    <div class="side-section">
-      <h3 data-i18n="repoStats">儲存庫統計</h3>
-      <div class="stat-row"><span data-i18n="statLines">聯鐵路線數</span><strong id="stLines">—</strong></div>
-      <div class="stat-row"><span data-i18n="statPngs">指示牌圖片總數</span><strong id="stPngs">—</strong></div>
-      <div class="stat-row"><span data-i18n="statPins">已釘選連結</span><strong id="stPins">0</strong></div>
-      <div class="stat-row"><span data-i18n="statSync">最後同步日期</span><strong id="stDate">—</strong></div>
-    </div>
+    <details class="side-details" open>
+      <summary data-i18n="repoStats">儲存庫統計</summary>
+      <div class="side-details-body">
+        <div class="stat-row"><span data-i18n="statLines">聯鐵路線數</span><strong id="stLines">—</strong></div>
+        <div class="stat-row"><span data-i18n="statPngs">指示牌圖片總數</span><strong id="stPngs">—</strong></div>
+        <div class="stat-row"><span data-i18n="statPins">已釘選連結</span><strong id="stPins">0</strong></div>
+        <div class="stat-row"><span data-i18n="statSync">最後同步日期</span><strong id="stDate">—</strong></div>
+      </div>
+    </details>
   </aside>
 
   <main>
@@ -453,6 +612,21 @@
       <div id="modeBanner" class="callout"></div>
 
       <div class="card">
+        <div class="line-wall-wrap" id="lineBadgeWallWrap">
+          <div class="wall-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.9rem;">🚇 快速選線</strong>
+              <div class="wall-tabs" id="wallTabs">
+                <button type="button" class="wall-tab active" data-wall="all">全部 (49)</button>
+                <button type="button" class="wall-tab" data-wall="a1">A1–A19</button>
+                <button type="button" class="wall-tab" data-wall="a2">A20–A52</button>
+                <button type="button" class="wall-tab" data-wall="greek">α・β・δ</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="toggleWallBtn">收合</button>
+          </div>
+          <div class="line-wall" id="lineBadgeWall"></div>
+        </div>
         <h2 data-i18n="secSelect">選擇路線、車站與月台</h2>
         <div class="grid">
           <div>
@@ -494,6 +668,17 @@
             <select id="viaSel"></select>
           </div>
         </div>
+        <div class="quick-stepper">
+          <div class="stepper-group">
+            <button type="button" class="btn btn-sm" id="prevStationBtn" title="Alt + ←">◀ 上一站</button>
+            <span class="stepper-pill" id="stepperStatus">— / —</span>
+            <button type="button" class="btn btn-sm" id="nextStationBtn" title="Alt + →">下一站 ▶</button>
+          </div>
+          <div class="stepper-group">
+            <button type="button" class="btn btn-sm" id="flipTravelDirBtn">⇄ 反轉行駛方向</button>
+            <button type="button" class="btn btn-sm" id="flipArrowDirBtn">⇄ 反轉箭咀 (R/L)</button>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -505,6 +690,7 @@
               <button id="ovClassicBtn" class="seg-btn">單站轉乘版 (舊)</button>
             </div>
             <span id="modeBadge" class="badge badge-live">自動更新</span>
+            <button id="zoomRouteBtn" class="btn btn-sm" type="button">🔍 放大路線圖</button>
             <button id="copyAllOverheadBtn" class="btn btn-primary btn-sm" data-i18n="btnCopyAll">一鍵複製全部頂部連結</button>
           </div>
         </h2>
@@ -520,7 +706,7 @@
             <span data-i18n="secTrackWall">月台軌道牆下一站指示牌</span>
             <span class="badge">6×1</span>
           </h2>
-          <img id="twImg" class="preview-img" alt="Track-wall preview" />
+          <img id="twImg" class="preview-img zoomable" title="點擊全螢幕放大預覽" alt="Track-wall preview" />
           <div class="cmd-box">
             <span id="twUrl" class="code"></span>
             <div style="display:flex;gap:6px;">
@@ -534,7 +720,7 @@
             <span data-i18n="secPillar">車站直立站名牌</span>
             <span class="badge">1×2</span>
           </h2>
-          <img id="pillarImg" class="preview-img" style="max-height:270px;margin:0 auto;" alt="Pillar preview" />
+          <img id="pillarImg" class="preview-img zoomable" title="點擊全螢幕放大預覽" style="max-height:270px;margin:0 auto;" alt="Pillar preview" />
           <div id="pillarCustomizer" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);">
             <div id="pillarLockedNotice" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <span style="font-size:0.8rem;color:var(--muted);">🔒 自訂站名牌底色僅限管理員編輯</span>
@@ -733,6 +919,29 @@
       </div>
     </section>
   </main>
+
+  <nav id="mobileNav" aria-label="Bottom Navigation">
+    <button type="button" class="mob-nav-btn active" data-tab="builder"><span class="ico">🪧</span><span>指示牌</span></button>
+    <button type="button" class="mob-nav-btn" data-tab="explorer"><span class="ico">🗺️</span><span>路線搜尋</span></button>
+    <button type="button" class="mob-nav-btn" data-tab="signpic"><span class="ico">📋</span><span>批量工具</span></button>
+    <button type="button" class="mob-nav-btn" data-tab="sync"><span class="ico">⚙️</span><span>同步編輯</span></button>
+  </nav>
+
+  <div id="lightbox" class="hidden" aria-label="Image Lightbox">
+    <div class="lb-bar">
+      <div class="lb-title" id="lbTitle">放大預覽</div>
+      <div class="lb-actions">
+        <button type="button" class="btn btn-sm" id="lbZoomOutBtn">－</button>
+        <button type="button" class="btn btn-sm" id="lbZoomFitBtn">適應</button>
+        <button type="button" class="btn btn-sm" id="lbZoomInBtn">＋</button>
+        <button type="button" class="btn btn-primary btn-sm" id="lbCopyBtn">📋 複製連結</button>
+        <button type="button" class="btn btn-sm" id="lbCloseBtn">✕ 關閉</button>
+      </div>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <img id="lbImg" alt="Zoom preview" />
+    </div>
+  </div>
 
   <div id="toast" class="toast">已複製！</div>
 
@@ -1090,6 +1299,7 @@
       }
 
       populateStopSelectors(preserveSelection);
+      if (typeof syncLineBadgeActive === 'function') syncLineBadgeActive();
     }
 
     function populateStopSelectors(preserveSelection = false) {
@@ -1363,6 +1573,12 @@
       const allRows = [...tiles, { label: '空白填補 (Blank)', size: '1×1', mode: 'Static', rel: blankRel }];
       if (stops.length > 0) {
         const cur = stops[parseInt($('stationSel').value || '0', 10)];
+        const curIdxNum = parseInt($('stationSel').value || '0', 10);
+        if ($('stepperStatus')) {
+          $('stepperStatus').textContent = `${curIdxNum + 1} / ${stops.length} · ${cur.zh}`;
+        }
+        if ($('prevStationBtn')) $('prevStationBtn').disabled = !(l.circular && !currentBranch()) && curIdxNum <= 0;
+        if ($('nextStationBtn')) $('nextStationBtn').disabled = !(l.circular && !currentBranch()) && curIdxNum >= stops.length - 1;
         const twRel = $('twImg').getAttribute('src').replace(`${localBase}/`, '');
         allRows.push({ label: `${l.code} ${cur.zh} 軌道牆 (6×1)`, size: '6×1', mode: isLive ? 'Auto' : 'Fixed', rel: twRel });
         allRows.push({ label: `${l.code} ${cur.zh} 直立站名牌 (1×2)`, size: '1×2', mode: 'Auto', rel: `${lf}/pillar/${cur.slug}_${lf}.png` });
@@ -1630,9 +1846,105 @@
       a.click();
     }
 
+    let currentRouteTile = null;
+    let wallFilter = localStorage.getItem('ar_wallFilter') || 'all';
+    let wallCollapsed = localStorage.getItem('ar_wallCollapsed') === '1';
+    let lbZoom = 0; // 0 = fit width, >0 = zoom multiplier of natural width
+    let lbCopyValue = '';
+
+    function closeDrawer() {
+      const a = document.querySelector('aside');
+      if (a) a.classList.remove('drawer-open');
+      if ($('drawerBackdrop')) $('drawerBackdrop').classList.remove('show');
+    }
+
     function switchTab(name) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function lineWallGroup(l) {
+      if (l.code.startsWith('A')) {
+        const n = parseInt((l.code.match(/\d+/) || ['999'])[0], 10);
+        return n <= 19 ? 'a1' : 'a2';
+      }
+      return 'greek';
+    }
+
+    function renderLineBadgeWall() {
+      if (!manifest || !$('lineBadgeWall')) return;
+      const list = manifest.lines.filter(l => wallFilter === 'all' || lineWallGroup(l) === wallFilter);
+      $('lineBadgeWall').innerHTML = list.map(l => {
+        const fg = contrastText(l.color);
+        const fs = l.badge.length >= 3 ? '0.6rem' : (l.badge.length === 2 ? '0.7rem' : '0.78rem');
+        const active = l.code === $('lineSel').value ? ' active' : '';
+        return `<button type="button" class="line-dot-btn${active}" data-line-code="${l.code}" style="background:${l.color};color:${fg};font-size:${fs};" title="${l.code} ${l.name_zh} · ${l.name}">${l.badge}</button>`;
+      }).join('');
+      $('lineBadgeWall').classList.toggle('collapsed', wallCollapsed);
+      if ($('toggleWallBtn')) $('toggleWallBtn').textContent = wallCollapsed ? '展開' : '收合';
+      $('lineBadgeWall').querySelectorAll('[data-line-code]').forEach(b => {
+        b.addEventListener('click', () => {
+          $('lineSel').value = b.dataset.lineCode;
+          populateLineSelectors(false);
+        });
+      });
+    }
+
+    function syncLineBadgeActive() {
+      if (!$('lineBadgeWall')) return;
+      const cur = $('lineSel').value;
+      $('lineBadgeWall').querySelectorAll('[data-line-code]').forEach(b => {
+        b.classList.toggle('active', b.dataset.lineCode === cur);
+      });
+    }
+
+    function applyLightboxZoom() {
+      const img = $('lbImg');
+      if (!img) return;
+      if (lbZoom <= 0) {
+        img.style.width = '100%';
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = 'calc(100vh - 96px)';
+        img.style.objectFit = 'contain';
+        if ($('lbZoomFitBtn')) $('lbZoomFitBtn').textContent = '適應';
+      } else {
+        img.style.maxWidth = 'none';
+        img.style.maxHeight = 'none';
+        img.style.objectFit = 'initial';
+        img.style.width = Math.round(img.naturalWidth * lbZoom) + 'px';
+        if ($('lbZoomFitBtn')) $('lbZoomFitBtn').textContent = `${Math.round(lbZoom * 100)}%`;
+      }
+    }
+
+    function openLightbox(src, title, copyVal) {
+      if (!src) return;
+      lbCopyValue = copyVal || '';
+      lbZoom = 0;
+      $('lbTitle').textContent = title || '放大預覽';
+      $('lbImg').src = src;
+      $('lbCopyBtn').style.display = lbCopyValue ? 'inline-flex' : 'none';
+      $('lightbox').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      applyLightboxZoom();
+    }
+
+    function closeLightbox() {
+      $('lightbox').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function stepStation(delta) {
+      const stops = activeStops();
+      if (!stops.length) return;
+      const l = currentLine();
+      const isCirc = !!l.circular && !currentBranch();
+      let idx = parseInt($('stationSel').value || '0', 10) + delta;
+      if (isCirc) idx = (idx + stops.length) % stops.length;
+      else idx = Math.max(0, Math.min(stops.length - 1, idx));
+      $('stationSel').value = String(idx);
+      renderBuilder();
     }
 
     async function init() {
@@ -1647,6 +1959,7 @@
       manifest.lines = asArr(manifest.lines).map(l => ({
         ...l,
         platforms: asArr(l.platforms),
+        throughForks: asArr(l.throughForks),
         stops: asArr(l.stops).map(s => ({ ...s, interchanges: asArr(s.interchanges), connecting: asArr(s.connecting) })),
         branches: asArr(l.branches).map(b => ({
           ...b,
@@ -1673,7 +1986,79 @@
         $('spLineSel').value = 'A1';
       }
 
-      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      if ($('mobileMenuBtn')) $('mobileMenuBtn').addEventListener('click', () => {
+        document.querySelector('aside').classList.toggle('drawer-open');
+        $('drawerBackdrop').classList.toggle('show');
+      });
+      if ($('drawerBackdrop')) $('drawerBackdrop').addEventListener('click', closeDrawer);
+      if ($('mobileAdminBtn')) $('mobileAdminBtn').addEventListener('click', () => $('adminAuthBtn').click());
+
+      // Colored Line-Badge Wall
+      document.querySelectorAll('#wallTabs .wall-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.wall === wallFilter);
+        btn.addEventListener('click', () => {
+          wallFilter = btn.dataset.wall;
+          localStorage.setItem('ar_wallFilter', wallFilter);
+          document.querySelectorAll('#wallTabs .wall-tab').forEach(b => b.classList.toggle('active', b === btn));
+          renderLineBadgeWall();
+        });
+      });
+      if ($('toggleWallBtn')) $('toggleWallBtn').addEventListener('click', () => {
+        wallCollapsed = !wallCollapsed;
+        localStorage.setItem('ar_wallCollapsed', wallCollapsed ? '1' : '0');
+        $('lineBadgeWall').classList.toggle('collapsed', wallCollapsed);
+        $('toggleWallBtn').textContent = wallCollapsed ? '展開' : '收合';
+      });
+      renderLineBadgeWall();
+
+      // Quick Station Stepper
+      if ($('prevStationBtn')) $('prevStationBtn').addEventListener('click', () => stepStation(-1));
+      if ($('nextStationBtn')) $('nextStationBtn').addEventListener('click', () => stepStation(1));
+      if ($('flipTravelDirBtn')) $('flipTravelDirBtn').addEventListener('click', () => {
+        $('travelDirSel').value = $('travelDirSel').value === 'Forward' ? 'Backward' : 'Forward';
+        renderBuilder();
+      });
+      if ($('flipArrowDirBtn')) $('flipArrowDirBtn').addEventListener('click', () => {
+        $('arrowDirSel').value = $('arrowDirSel').value === 'R' ? 'L' : 'R';
+        renderBuilder();
+      });
+      document.addEventListener('keydown', e => {
+        if (!e.altKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepStation(-1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepStation(1); }
+      });
+
+      // Full-screen Lightbox
+      if ($('lbCloseBtn')) $('lbCloseBtn').addEventListener('click', closeLightbox);
+      if ($('lbStage')) $('lbStage').addEventListener('click', e => { if (e.target === $('lbStage')) closeLightbox(); });
+      if ($('lbZoomInBtn')) $('lbZoomInBtn').addEventListener('click', () => {
+        const cur = lbZoom <= 0 ? 0.5 : lbZoom;
+        lbZoom = Math.min(3.5, +(cur + 0.25).toFixed(2));
+        applyLightboxZoom();
+      });
+      if ($('lbZoomOutBtn')) $('lbZoomOutBtn').addEventListener('click', () => {
+        if (lbZoom <= 0) return;
+        lbZoom = lbZoom <= 0.35 ? 0 : +(lbZoom - 0.25).toFixed(2);
+        applyLightboxZoom();
+      });
+      if ($('lbZoomFitBtn')) $('lbZoomFitBtn').addEventListener('click', () => {
+        lbZoom = lbZoom === 0 ? 1.0 : 0;
+        applyLightboxZoom();
+      });
+      if ($('lbCopyBtn')) $('lbCopyBtn').addEventListener('click', () => { if (lbCopyValue) copyText(lbCopyValue); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && $('lightbox') && !$('lightbox').classList.contains('hidden')) closeLightbox();
+      });
+      if ($('zoomRouteBtn')) $('zoomRouteBtn').addEventListener('click', () => {
+        const imgs = Array.from(document.querySelectorAll('#overheadStrip img'));
+        if (!imgs.length) return;
+        const targetImg = imgs[imgs.length - 1];
+        const url = currentOverheadUrls[currentOverheadUrls.length - 1] || '';
+        openLightbox(targetImg.src, targetImg.alt || '路線圖放大預覽', url);
+      });
+      if ($('twImg')) $('twImg').addEventListener('click', () => openLightbox($('twImg').src, '月台軌道牆指示牌 (6×1)', $('twUrl').textContent));
+      if ($('pillarImg')) $('pillarImg').addEventListener('click', () => openLightbox($('pillarImg').src, '車站直立站名牌 (1×2)', $('pillarUrl').textContent));
       $('modeLiveBtn').addEventListener('click', () => { linkMode = 'live'; updateModeButtons(); renderBuilder(); });
       $('modeFixedBtn').addEventListener('click', () => { linkMode = 'fixed'; updateModeButtons(); renderBuilder(); });
       const syncOvBtns = () => {
@@ -1924,6 +2309,10 @@
       if (authBtn) {
         authBtn.textContent = isAdminUnlocked ? '🔓 管理員模式（點擊登出鎖定）' : '🔒 管理員登入（編輯 / 同步）';
         authBtn.style.color = isAdminUnlocked ? '#4ade80' : '#fbbf24';
+      }
+      if ($('mobileAdminBtn')) {
+        $('mobileAdminBtn').textContent = isAdminUnlocked ? '🔓 已解鎖' : '🔒 管理';
+        $('mobileAdminBtn').style.color = isAdminUnlocked ? '#4ade80' : '#fbbf24';
       }
       if ($('pillarLockedNotice')) $('pillarLockedNotice').style.display = isAdminUnlocked ? 'none' : 'flex';
       if ($('pillarEditControls')) $('pillarEditControls').style.display = isAdminUnlocked ? 'block' : 'none';

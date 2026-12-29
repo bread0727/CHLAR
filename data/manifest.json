@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2026-12-29T19:49:47.2601167+08:00",
+    "generatedAt":  "2026-12-29T20:30:58.8342973+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -2509,7 +2509,7 @@
                                         "zh":  "曲流域",
                                         "hira":  "きょくりゅういき",
                                         "slug":  "MeanderRegion",
-                                        "xchCount":  8,
+                                        "xchCount":  9,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -2536,6 +2536,15 @@
                                                                  "color":  "#00674F",
                                                                  "name":  "Emervæ Line",
                                                                  "zh":  "玉瀾線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O22A",
+                                                                 "badge":  "O22A",
+                                                                 "color":  "#428A9B",
+                                                                 "name":  "Leung Shan Branch",
+                                                                 "zh":  "涼山支線",
                                                                  "viaConn":  false
                                                              },
                                                              {
@@ -2608,7 +2617,7 @@
                                         "zh":  "白圍",
                                         "hira":  "しらかこ",
                                         "slug":  "Shirakako",
-                                        "xchCount":  1,
+                                        "xchCount":  2,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -2618,10 +2627,28 @@
                                                                  "name":  "Helioeuphoria Line",
                                                                  "zh":  "觀日線",
                                                                  "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O22A",
+                                                                 "badge":  "O22A",
+                                                                 "color":  "#428A9B",
+                                                                 "name":  "Leung Shan Branch",
+                                                                 "zh":  "涼山支線",
+                                                                 "viaConn":  true
                                                              }
                                                          ],
                                         "connecting":  [
-
+                                                           {
+                                                               "en":  "Shirakako",
+                                                               "zh":  "白囲",
+                                                               "passage":  false
+                                                           },
+                                                           {
+                                                               "en":  "Shirakako",
+                                                               "zh":  "白圍",
+                                                               "passage":  false
+                                                           }
                                                        ]
                                     },
                                     {
@@ -3167,12 +3194,14 @@
                                                              "zh":  "白圍",
                                                              "hira":  "しらかこ",
                                                              "slug":  "Shirakako",
-                                                             "xchCount":  1,
+                                                             "xchCount":  2,
                                                              "interchanges":  [
-                                                                                  "@{co=AR; code=A4; badge=4; color=#E06101; name=Helioeuphoria Line; zh=觀日線; viaConn=False}"
+                                                                                  "@{co=AR; code=A4; badge=4; color=#E06101; name=Helioeuphoria Line; zh=觀日線; viaConn=False}",
+                                                                                  "@{co=ISR; code=O22A; badge=O22A; color=#428A9B; name=Leung Shan Branch; zh=涼山支線; viaConn=True}"
                                                                               ],
                                                              "connecting":  [
-
+                                                                                "@{en=Shirakako; zh=白囲; passage=False}",
+                                                                                "@{en=Shirakako; zh=白圍; passage=False}"
                                                                             ]
                                                          },
                                                          {
@@ -5935,7 +5964,7 @@
                                         "zh":  "曲流域",
                                         "hira":  "きょくりゅういき",
                                         "slug":  "MeanderRegion",
-                                        "xchCount":  8,
+                                        "xchCount":  9,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -5962,6 +5991,15 @@
                                                                  "color":  "#00674F",
                                                                  "name":  "Emervæ Line",
                                                                  "zh":  "玉瀾線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O22A",
+                                                                 "badge":  "O22A",
+                                                                 "color":  "#428A9B",
+                                                                 "name":  "Leung Shan Branch",
+                                                                 "zh":  "涼山支線",
                                                                  "viaConn":  false
                                                              },
                                                              {
@@ -13701,7 +13739,7 @@
                                         "zh":  "白圍",
                                         "hira":  "しらかこ",
                                         "slug":  "Shirakako",
-                                        "xchCount":  1,
+                                        "xchCount":  2,
                                         "interchanges":  [
                                                              {
                                                                  "co":  "AR",
@@ -13711,10 +13749,28 @@
                                                                  "name":  "Mountroot Line",
                                                                  "zh":  "山源線",
                                                                  "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "ISR",
+                                                                 "code":  "O22A",
+                                                                 "badge":  "O22A",
+                                                                 "color":  "#428A9B",
+                                                                 "name":  "Leung Shan Branch",
+                                                                 "zh":  "涼山支線",
+                                                                 "viaConn":  true
                                                              }
                                                          ],
                                         "connecting":  [
-
+                                                           {
+                                                               "en":  "Shirakako",
+                                                               "zh":  "白囲",
+                                                               "passage":  false
+                                                           },
+                                                           {
+                                                               "en":  "Shirakako",
+                                                               "zh":  "白圍",
+                                                               "passage":  false
+                                                           }
                                                        ]
                                     },
                                     {
