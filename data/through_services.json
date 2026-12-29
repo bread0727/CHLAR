@@ -13,5 +13,15 @@
     "at_station": "Wang Tuen Ngai",
     "to_line": "O5",
     "to_direction": "Forward"
+  },
+  {
+    "from_line": "A16",
+    "from_branch": "",
+    "from_direction": "Forward",
+    "fork_at_station": "Archebay Peninsula",
+    "at_station": "Archebay Peninsula",
+    "to_line": "A24",
+    "to_branch": "A",
+    "to_direction": "Backward"
   }
 ]

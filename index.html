@@ -1206,6 +1206,12 @@
               : 'Platform Overhead Wayfinding — Modular 8×1 Strip (α/β/δ lines)';
           }
         }
+        const ovRouteBtnEl = $('ovRouteBtn');
+        if (ovRouteBtnEl) {
+          ovRouteBtnEl.textContent = lang === 'zh'
+            ? (aLine ? '6×1 路線圖版 (新)' : '4×1 路線圖版 (新)')
+            : (aLine ? '6×1 Route Map (New)' : '4×1 Route Map (New)');
+        }
 
         if (isCirc) {
           const fwdIsCw = (l.forwardDirection || 'clockwise') === 'clockwise';
@@ -1222,10 +1228,14 @@
             rel: circRel
           });
         } else {
-          // On Main line of a branched line: if current station is PAST a fork in tDir, use single-terminus _Main_To_<dir>.png!
+          // On Main line of a branched or through-fork line: if current station is PAST a fork in tDir, use single-terminus _Main_To_<dir>.png!
           let isPastFork = false;
-          if (!br && l.branches && l.branches.length > 0) {
-            for (const b of l.branches) {
+          const allForks = [
+            ...((l.branches && l.branches.length > 0) ? l.branches : []),
+            ...((l.throughForks && l.throughForks.length > 0) ? l.throughForks : [])
+          ];
+          if (!br && allForks.length > 0) {
+            for (const b of allForks) {
               const dIdx = (typeof b.divIdx === 'number') ? b.divIdx : stops.findIndex(st => st.en === b.divEn);
               if (dIdx >= 0) {
                 if (tDir === 'Forward' && b.dir === 'UP' && curIdx > dIdx) isPastFork = true;

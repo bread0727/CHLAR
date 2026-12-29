@@ -495,32 +495,43 @@ function Render-DualThroughToTile($line, $mainDest, $thDest, [string]$outFile, [
   }
 
   # Lower deck: Through-service terminus (cleanly matches upper deck: gray "To", Hiragana directly under Chinese!)
-  Draw-CenteredTextRuns $g $innerW $innerW (72.5 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $thDest.en $false 1.0)) 'Noto Sans' (11.4 * $S) (6.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
-  Draw-CenteredTextRuns $g $innerW $innerW (89.5 * $S) @((New-TextRun '往' $true 0.85), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (16.2 * $S) (9.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (69.0 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $thDest.en $false 1.0)) 'Noto Sans' (11.0 * $S) (6.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (84.0 * $S) @((New-TextRun '往' $true 0.85), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (15.5 * $S) (9.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   if ($thDest.hira) {
-    Draw-CenteredTextRuns $g $innerW $innerW (101.0 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (9.0 * $S) (5.8 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+    Draw-CenteredTextRuns $g $innerW $innerW (94.5 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (8.6 * $S) (5.6 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   }
 
-  # Footer: [經原灣半島直通 / via Archebay Peninsula] + (16) circle badge vertically centered between ZH & EN lines!
+  # 3-Language Footer: ZH / JP Hiragana / EN + circular badge vertically centered!
   $noteCol = [System.Drawing.Color]::FromArgb(255, [int]([Math]::Min(255, $thCol.R * 0.55 + 125)), [int]([Math]::Min(255, $thCol.G * 0.55 + 135)), [int]([Math]::Min(255, $thCol.B * 0.55 + 125)))
   $bNote = New-Object System.Drawing.SolidBrush $noteCol
   $zhNote = "經$($thDest.atZh)直通"
+  $jpNote = if ($thDest.atHi) { "$($thDest.atHi) 経由直通" } else { '' }
   $enNote = "via $($thDest.atEn)"
-  $bdF = 16.5 * $S
+  $bdF = 17.0 * $S
   $gapF = 3.5 * $S
   $maxTxtW = $innerW - $bdF - $gapF
-  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (8.8 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.6 * $S)
-  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (7.6 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.2 * $S)
+  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (8.0 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.4 * $S)
+  $fNJ = if ($jpNote) { New-FitFont $g $jpNote 'Noto Sans JP' (6.8 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (3.8 * $S) } else { $null }
+  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (6.9 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (3.8 * $S)
   $sfM = [System.Drawing.StringFormat]::GenericTypographic
   $wN1 = $g.MeasureString($zhNote, $fN1, 999, $sfM).Width
+  $wNJ = if ($fNJ) { $g.MeasureString($jpNote, $fNJ, 999, $sfM).Width } else { 0 }
   $wN2 = $g.MeasureString($enNote, $fN2, 999, $sfM).Width
-  $txtBlockW = [Math]::Max($wN1, $wN2)
+  $txtBlockW = [Math]::Max($wN1, [Math]::Max($wNJ, $wN2))
   $totFootW = $txtBlockW + $gapF + $bdF
   $fx0 = $innerCx - $totFootW / 2.0
   $txtRightX = $fx0 + $txtBlockW
-  Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (113.0 * $S) ([System.Drawing.StringAlignment]::Far)
-  Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (122.2 * $S) ([System.Drawing.StringAlignment]::Far)
-  Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (114.2 * $S) $bdF $thDest.toBadge $thCol
+  if ($fNJ) {
+    Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (105.0 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-BaselineText $g $jpNote $fNJ $bNote $txtRightX (113.5 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (121.8 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (112.0 * $S) $bdF $thDest.toBadge $thCol
+    $fNJ.Dispose()
+  } else {
+    Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (111.5 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (121.2 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (113.0 * $S) $bdF $thDest.toBadge $thCol
+  }
   $fN1.Dispose(); $fN2.Dispose(); $bNote.Dispose()
 
   $g.Dispose()
@@ -544,31 +555,42 @@ function Render-SingleThroughToTile($line, $thDest, [string]$outFile, [int]$S) {
   $bTh.Dispose()
 
   $innerW = 109.0 * $S; $innerOff = 12.0 * $S; $innerCx = $innerOff + $innerW / 2.0
-  Draw-CenteredTextRuns $g $innerW $innerW (36.5 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $thDest.en $false 1.0)) 'Noto Sans' (14.5 * $S) (7.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
-  Draw-CenteredTextRuns $g $innerW $innerW (66.5 * $S) @((New-TextRun '往' $true 0.86), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (23.5 * $S) (10.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (29.5 * $S) @((New-TextRun 'To' $true 0.90), (New-TextRun $thDest.en $false 1.0)) 'Noto Sans' (14.2 * $S) (7.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+  Draw-CenteredTextRuns $g $innerW $innerW (56.0 * $S) @((New-TextRun '往' $true 0.86), (New-TextRun $thDest.zh $false 1.0)) 'Noto Sans TC' (23.0 * $S) (10.0 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   if ($thDest.hira) {
-    Draw-CenteredTextRuns $g $innerW $innerW (86.0 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (13.0 * $S) (6.5 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
+    Draw-CenteredTextRuns $g $innerW $innerW (74.0 * $S) @((New-TextRun $thDest.hira $false 1.0), (New-TextRun '行' $true 0.90)) 'Noto Sans JP' (12.5 * $S) (6.5 * $S) $muted $wht ([System.Drawing.FontStyle]::Regular) $innerOff
   }
 
   $noteCol = [System.Drawing.Color]::FromArgb(255, [int]([Math]::Min(255, $thCol.R * 0.55 + 125)), [int]([Math]::Min(255, $thCol.G * 0.55 + 135)), [int]([Math]::Min(255, $thCol.B * 0.55 + 125)))
   $bNote = New-Object System.Drawing.SolidBrush $noteCol
   $zhNote = "經$($thDest.atZh)直通"
+  $jpNote = if ($thDest.atHi) { "$($thDest.atHi) 経由直通" } else { '' }
   $enNote = "via $($thDest.atEn)"
-  $bdF = 18.5 * $S
+  $bdF = 20.0 * $S
   $gapF = 4.0 * $S
   $maxTxtW = $innerW - $bdF - $gapF
-  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (10.0 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (5.0 * $S)
-  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (8.6 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.4 * $S)
+  $fN1 = New-FitFont $g $zhNote 'Noto Sans TC' (9.4 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.8 * $S)
+  $fNJ = if ($jpNote) { New-FitFont $g $jpNote 'Noto Sans JP' (7.8 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.0 * $S) } else { $null }
+  $fN2 = New-FitFont $g $enNote 'Noto Sans'    (8.0 * $S) $maxTxtW ([System.Drawing.FontStyle]::Regular) (4.2 * $S)
   $sfM = [System.Drawing.StringFormat]::GenericTypographic
   $wN1 = $g.MeasureString($zhNote, $fN1, 999, $sfM).Width
+  $wNJ = if ($fNJ) { $g.MeasureString($jpNote, $fNJ, 999, $sfM).Width } else { 0 }
   $wN2 = $g.MeasureString($enNote, $fN2, 999, $sfM).Width
-  $txtBlockW = [Math]::Max($wN1, $wN2)
+  $txtBlockW = [Math]::Max($wN1, [Math]::Max($wNJ, $wN2))
   $totFootW = $txtBlockW + $gapF + $bdF
   $fx0 = $innerCx - $totFootW / 2.0
   $txtRightX = $fx0 + $txtBlockW
-  Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (106.5 * $S) ([System.Drawing.StringAlignment]::Far)
-  Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (117.5 * $S) ([System.Drawing.StringAlignment]::Far)
-  Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (108.5 * $S) $bdF $thDest.toBadge $thCol
+  if ($fNJ) {
+    Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (94.5 * $S)  ([System.Drawing.StringAlignment]::Far)
+    Draw-BaselineText $g $jpNote $fNJ $bNote $txtRightX (106.0 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (117.5 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (104.0 * $S) $bdF $thDest.toBadge $thCol
+    $fNJ.Dispose()
+  } else {
+    Draw-BaselineText $g $zhNote $fN1 $bNote $txtRightX (105.5 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-BaselineText $g $enNote $fN2 $bNote $txtRightX (117.0 * $S) ([System.Drawing.StringAlignment]::Far)
+    Draw-LineBadge $g ($txtRightX + $gapF + $bdF / 2.0) (108.5 * $S) $bdF $thDest.toBadge $thCol
+  }
   $fN1.Dispose(); $fN2.Dispose(); $bNote.Dispose()
 
   $g.Dispose()
@@ -1414,16 +1436,45 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
     }
   }
 
-  # 5. Lower Branch Prong Horizontal Track — supports seamless Through-Service color switch!
+  # 5. Lower Branch Prong Horizontal Track — supports seamless Through-Service color switch (both mid-prong AND at-junction)!
+  $handoffAtJunc = ($throughInfo -and $nTr -gt 0 -and ([string]$tr[$nTr - 1].name_en -eq [string]$throughInfo.atStation))
   $handoffIdx = -1
-  if ($throughInfo -and $nB -gt 0) {
+  if ($throughInfo -and $nB -gt 0 -and -not $handoffAtJunc) {
     for ($i = 0; $i -lt $nB; $i++) {
       if ([string]$bp[$i].name_en -eq [string]$throughInfo.atStation) { $handoffIdx = $i; break }
     }
   }
   $bThBrush = if ($throughInfo) { New-Object System.Drawing.SolidBrush (Parse-HexColor $throughInfo.color) } else { $null }
+  if ($handoffAtJunc -and $nB -gt 0 -and $bThBrush) {
+    # Re-draw lower Bezier fork curve in through-service target color (e.g. A16 Archebay Peninsula -> A24 pink!)
+    $pForkTh = New-Object System.Drawing.Pen (Parse-HexColor $throughInfo.color), (6.4 * $S)
+    $pForkTh.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $pForkTh.EndCap   = [System.Drawing.Drawing2D.LineCap]::Round
+    $dxB = $bXs[0] - $xJunc
+    $pD2 = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $pD2.AddBezier(($xJunc * $S), ($yMid * $S), (($xJunc + $dxB * 0.48) * $S), ($yMid * $S), (($xJunc + $dxB * 0.44) * $S), ($yBot * $S), ($bXs[0] * $S), ($yBot * $S))
+    $g.DrawPath($pForkTh, $pD2); $pD2.Dispose(); $pForkTh.Dispose()
+  }
   if ($nB -gt 0) {
-    if ($handoffIdx -ge 0 -and $bThBrush) {
+    if ($handoffAtJunc -and $bThBrush) {
+      if ($dir -eq 'R') {
+        $bBarEnd = if ($brHasMore) { 491.0 } else { $bXs[$nB - 1] }
+        if ($bBarEnd -gt $bXs[0]) { $g.FillRectangle($bThBrush, ($bXs[0] * $S), (($yBot - 3.2) * $S), (($bBarEnd - $bXs[0]) * $S), (6.4 * $S)) }
+        if ($brHasMore) {
+          $ap = @((New-Object System.Drawing.PointF (488*$S),(($yBot-8.2)*$S)), (New-Object System.Drawing.PointF (503*$S),($yBot*$S)), (New-Object System.Drawing.PointF (488*$S),(($yBot+8.2)*$S)))
+          $g.FillPolygon($bThBrush, $ap)
+        }
+      } else {
+        $bBarEnd = if ($brHasMore) { 21.0 } else { $bXs[$nB - 1] }
+        if ($bXs[0] -gt $bBarEnd) { $g.FillRectangle($bThBrush, ($bBarEnd * $S), (($yBot - 3.2) * $S), (($bXs[0] - $bBarEnd) * $S), (6.4 * $S)) }
+        if ($brHasMore) {
+          $ap = @((New-Object System.Drawing.PointF (24*$S),(($yBot-8.2)*$S)), (New-Object System.Drawing.PointF (9*$S),($yBot*$S)), (New-Object System.Drawing.PointF (24*$S),(($yBot+8.2)*$S)))
+          $g.FillPolygon($bThBrush, $ap)
+        }
+      }
+      $nextThX = ($xJunc + $bXs[0]) / 2.0
+      Draw-ThroughTag $g $nextThX ($yBot + 28.0) $throughInfo.badge $throughInfo.color $S $true 26.0 486.0
+    } elseif ($handoffIdx -ge 0 -and $bThBrush) {
       $xHandoff = $bXs[$handoffIdx]
       # Branch color up to handoff station
       $xStartMin = [Math]::Min($bXs[0], $xHandoff); $w1 = [Math]::Abs($xHandoff - $bXs[0])
@@ -1521,8 +1572,8 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
     $bst = $bp[$i]; $bx = $bXs[$i]
     $bEn = [string]$bst.name_en; $bZh = [string]$bst.name_zh; $bHi = Get-Hira $bEn
     $isTerm = (-not $brHasMore -and $i -eq ($nB - 1))
-    $isHandoff = ($handoffIdx -ge 0 -and $i -eq $handoffIdx)
-    $isOnThrough = ($handoffIdx -ge 0 -and $i -gt $handoffIdx)
+    $isHandoff = (-not $handoffAtJunc -and $handoffIdx -ge 0 -and $i -eq $handoffIdx)
+    $isOnThrough = ($handoffAtJunc -or ($handoffIdx -ge 0 -and $i -gt $handoffIdx))
     Draw-Fork3LangStation $g $bx $yBot ($bColW - 4.0) $bHi $bZh $bEn $false $S
     if ($isHandoff -and $bThBrush) {
       $g.FillEllipse([System.Drawing.Brushes]::White, (($bx - 6.2) * $S), (($yBot - 6.2) * $S), (12.4 * $S), (12.4 * $S))
@@ -1715,7 +1766,7 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
 }
 
 # ---- Smart Auto-Via Station Scoring Algorithm (A-line 10x1 / 86-block loop) ----
-function Select-SmartVia($line, $stops, [int]$curIdx, [string]$travelDir, [bool]$isCirc = $false) {
+function Select-SmartVia($line, $stops, [int]$curIdx, [string]$travelDir, [bool]$isCirc = $false, $throughInfo = $null) {
   $ahead = @()
   $nS = $stops.Count
   if ($isCirc -and $nS -ge 3) {
@@ -1725,10 +1776,18 @@ function Select-SmartVia($line, $stops, [int]$curIdx, [string]$travelDir, [bool]
       $ahead += [PSCustomObject]@{ stop = $stops[$ti]; dist = $k }
     }
   } else {
-    if ($travelDir -eq 'Forward') {
-      for ($i = $curIdx + 1; $i -lt ($nS - 1); $i++) { $ahead += [PSCustomObject]@{ stop = $stops[$i]; dist = ($i - $curIdx) } }
-    } else {
-      for ($i = $curIdx - 1; $i -gt 0; $i--) { $ahead += [PSCustomObject]@{ stop = $stops[$i]; dist = ($curIdx - $i) } }
+    $eff = @($stops)
+    $effCur = $curIdx
+    if ($travelDir -ne 'Forward') { [array]::Reverse($eff); $effCur = $nS - 1 - $curIdx }
+    if ($throughInfo -and @($throughInfo.stops).Count -gt 0) {
+      $lastEn = [string]$eff[$eff.Count - 1].name_en
+      foreach ($ts in @($throughInfo.stops)) {
+        if ($ts -and [string]$ts.name_en -ne $lastEn) { $eff += $ts }
+      }
+    }
+    $nE = $eff.Count
+    for ($i = $effCur + 1; $i -lt ($nE - 1); $i++) {
+      $ahead += [PSCustomObject]@{ stop = $eff[$i]; dist = ($i - $effCur) }
     }
   }
   if ($ahead.Count -eq 0) { return [PSCustomObject]@{ isDirect = $true; stop = $null; score = 0 } }
@@ -1929,18 +1988,104 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     $xFocEnd = & $mapX 0.560
   }
 
-  # Balanced spacing:
-  # - When no far stops exist (e.g. A10 Kwun Wui Village), spread Focus + Terminus EVENLY across xCur..xTerm!
-  # - When 1..8 far stops exist, keep safe clearance from BOTH Focus end and Terminus!
-  if (-not $isCirc -and $hasTerm -and $far.Count -eq 0) {
-    $nAhead = $focus.Count + 1
-    $evenSpan = $xTerm - $xCur
-    $evenStep = $evenSpan / [double]$nAhead
-    $fStart = $xCur + $evenStep
-    $fStep  = $evenStep
-    $fEnd   = $xCur + $focus.Count * $evenStep
-    $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 8.0))
-    $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+  # Balanced & Compact Centered Spacing:
+  # - Fix 5: When no far stops exist and <=4 stops ahead (e.g. A7 Luminaris Harbour -> Aquatic Heights), center tightly around x=384!
+  # - Fix 4: When Auto Skeleton is active, compute unified weighted coordinates across ALL visible nodes (cur + focus + kept + term)!
+  $customPassPos = $false
+  $passGap = 108.0
+  $skelKept = @()
+  $skelAnchors = @()
+  $skelNodeXByOrd = @{}
+
+  if (-not $isCirc -and $far.Count -eq 0) {
+    $nAhead = if ($hasTerm) { $focus.Count + 1 } else { 0 }
+    $showPassCnt = [Math]::Min($passed.Count, 3)
+    $passGap = if ($showPassCnt -eq 0) { 0.0 } elseif ($showPassCnt -eq 1) { 58.0 } elseif ($showPassCnt -eq 2) { 86.0 } else { 108.0 }
+    if ($nAhead -eq 0) {
+      $customPassPos = $true
+      $xCur = if ($dir -eq 'R') { 384.0 + $passGap / 2.0 } else { 384.0 - $passGap / 2.0 }
+      $xTerm = $xCur
+      $fStart = $xCur; $fEnd = $xCur; $fStep = 0; $colW = 64.0; $xLastFoc = $xCur
+    } elseif ($nAhead -le 4) {
+      $customPassPos = $true
+      $maxStep = switch ($nAhead) { 1 { 132.0 } 2 { 116.0 } 3 { 106.0 } default { 98.0 } }
+      $actSpan = $nAhead * $maxStep
+      $totBlock = $passGap + $actSpan
+      if ($dir -eq 'R') {
+        $leftEdge = 384.0 - $totBlock / 2.0
+        $xCur = $leftEdge + $passGap
+        $xTerm = $xCur + $actSpan
+      } else {
+        $rightEdge = 384.0 + $totBlock / 2.0
+        $xCur = $rightEdge - $passGap
+        $xTerm = $xCur - $actSpan
+      }
+      $evenStep = ($xTerm - $xCur) / [double]$nAhead
+      $fStart = $xCur + $evenStep
+      $fStep  = $evenStep
+      $fEnd   = $xCur + $focus.Count * $evenStep
+      $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 8.0))
+      $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+    } else {
+      $nAhead = $focus.Count + 1
+      $evenSpan = $xTerm - $xCur
+      $evenStep = $evenSpan / [double]$nAhead
+      $fStart = $xCur + $evenStep
+      $fStep  = $evenStep
+      $fEnd   = $xCur + $focus.Count * $evenStep
+      $colW   = [Math]::Min(74.0, [Math]::Max(46.0, [Math]::Abs($evenStep) - 8.0))
+      $xLastFoc = if ($focus.Count -gt 0) { $fEnd } else { $xCur }
+    }
+  } elseif ($useSkeleton -and $far.Count -gt 0) {
+    # Pre-select kept hubs so ALL visible nodes (cur + focus + kept + term) share ONE unified weighted spacing!
+    $hubPat = 'Central|Citadelux|Origin|Plains|Harbour|Bay|Twilight|Peninsula|Port|Embervault|Inju|Etrior|Silverveil|Dreamspire|Ngan Tong|城心|中央|上野|港|灣|燼域|銀霧|搖夢|銀塘'
+    for ($i = 0; $i -lt $far.Count; $i++) {
+      $st = $far[$i]
+      $ordIdx = $oCur + 1 + $focus.Count + $i
+      $extraEx = if ($handoffOrdIdx -ge 0 -and $ordIdx -gt $handoffOrdIdx -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
+      $xD = Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations ([string]$st.name_en)) $extraEx
+      if ($xD.direct.Count -ge 2 -or $st.name_en -match $hubPat -or ($handoffOrdIdx -ge 0 -and $ordIdx -eq $handoffOrdIdx)) {
+        $skelKept += [PSCustomObject]@{ farIdx = $i; stop = $st; xch = $xD; ordIdx = $ordIdx }
+      }
+    }
+    if ($skelKept.Count -gt 3) {
+      $mustKeep = @($skelKept | Where-Object { $handoffOrdIdx -ge 0 -and $_.ordIdx -eq $handoffOrdIdx })
+      $others   = @($skelKept | Where-Object { -not ($handoffOrdIdx -ge 0 -and $_.ordIdx -eq $handoffOrdIdx) } | Sort-Object { $_.xch.direct.Count } -Descending)
+      $pick = @($mustKeep) + @($others | Select-Object -First ([Math]::Max(0, 3 - $mustKeep.Count)))
+      $skelKept = @($pick | Sort-Object farIdx)
+    }
+
+    $visList = @([PSCustomObject]@{ ordIdx = $oCur; kind = 'cur'; stop = $curStop; farIdx = -1; xch = $null })
+    for ($i = 0; $i -lt $focus.Count; $i++) {
+      $visList += [PSCustomObject]@{ ordIdx = ($oCur + 1 + $i); kind = 'focus'; stop = $focus[$i]; farIdx = -1; xch = $null }
+    }
+    foreach ($kn in $skelKept) {
+      $visList += [PSCustomObject]@{ ordIdx = $kn.ordIdx; kind = 'kept'; stop = $kn.stop; farIdx = $kn.farIdx; xch = $kn.xch }
+    }
+    $visList += [PSCustomObject]@{ ordIdx = ($N - 1); kind = 'term'; stop = $termStop; farIdx = $far.Count; xch = $null }
+
+    $segWeights = @()
+    $totW = 0.0
+    for ($vi = 0; $vi -lt ($visList.Count - 1); $vi++) {
+      $sk = $visList[$vi + 1].ordIdx - $visList[$vi].ordIdx - 1
+      $segW = if ($sk -gt 0) { 1.28 } else { 1.0 }
+      $segWeights += $segW
+      $totW += $segW
+    }
+    $unitW = ($xTerm - $xCur) / [Math]::Max($totW, 1.0)
+    $cumX = $xCur
+    for ($vi = 0; $vi -lt $visList.Count; $vi++) {
+      $skelNodeXByOrd[$visList[$vi].ordIdx] = $cumX
+      if ($visList[$vi].kind -in @('kept','term') -or $vi -eq $focus.Count) {
+        $skelAnchors += [PSCustomObject]@{ x = $cumX; ordIdx = $visList[$vi].ordIdx; kind = $visList[$vi].kind; farIdx = $visList[$vi].farIdx; stop = $visList[$vi].stop; xch = $visList[$vi].xch }
+      }
+      if ($vi -lt $segWeights.Count) { $cumX += $segWeights[$vi] * $unitW }
+    }
+    $fStart = if ($focus.Count -gt 0) { $skelNodeXByOrd[$oCur + 1] } else { $xCur }
+    $fEnd   = if ($focus.Count -gt 0) { $skelNodeXByOrd[$oCur + $focus.Count] } else { $xCur }
+    $fStep  = $unitW
+    $colW   = [Math]::Min(64.0, [Math]::Max(44.0, [Math]::Abs($unitW) - 5.0))
+    $xLastFoc = $fEnd
   } else {
     $fStart = if ($dir -eq 'R') { $xCur + 64.0 } else { $xCur - 64.0 }
     $fEnd   = if ($dir -eq 'R') { $xFocEnd - 24.0 } else { $xFocEnd + 24.0 }
@@ -1950,7 +2095,12 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
   }
 
   # Compute X position map for any ordered index so through-service handoff color switching is exact
-  $xOfFocus = { param([int]$fi) if ($focus.Count -eq 1) { $fStart } else { $fStart + $fi * $fStep } }
+  $xOfFocus = {
+    param([int]$fi)
+    if ($useSkeleton -and $skelNodeXByOrd.ContainsKey($oCur + 1 + $fi)) { return $skelNodeXByOrd[$oCur + 1 + $fi] }
+    if ($focus.Count -eq 1) { return $fStart }
+    return $fStart + $fi * $fStep
+  }
   if ($far.Count -gt 0 -and -not $useSkeleton -and -not $isCirc) {
     if ($far.Count -le 4) {
       # Perfectly balanced spacing between last focus stop and Terminus!
@@ -1972,9 +2122,15 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
   # 1. Passed Section (0%-14%) — always wrap @(...) so 1-element arrays are never unwrapped!
   if ($passed.Count -gt 0) {
     $showPass = @(if ($passed.Count -gt 3) { @($passed[($passed.Count - 3)..($passed.Count - 1)]) } else { @($passed) })
-    $p0 = if ($dir -eq 'R') { & $mapX 0.028 } else { & $mapX 0.052 }
-    $p1 = if ($dir -eq 'R') { & $mapX 0.095 } else { & $mapX 0.106 }
-    $firstPassX = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 }
+    if ($customPassPos) {
+      if ($dir -eq 'R') { $p0 = $xCur - $passGap; $p1 = $xCur - 50.0 }
+      else              { $p0 = $xCur + $passGap; $p1 = $xCur + 50.0 }
+      $firstPassX = if ($showPass.Count -eq 1) { $xCur + $(if ($dir -eq 'R') { -54.0 } else { 54.0 }) } else { $p0 }
+    } else {
+      $p0 = if ($dir -eq 'R') { & $mapX 0.028 } else { & $mapX 0.052 }
+      $p1 = if ($dir -eq 'R') { & $mapX 0.095 } else { & $mapX 0.106 }
+      $firstPassX = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 }
+    }
     # Only extend gray bar to canvas edge when more than 3 passed stops exist (or Circular); otherwise stop cleanly at the terminus dot!
     $passStart = if ($isCirc -or $passed.Count -gt 3) { if ($dir -eq 'R') { 0.0 } else { $W } } else { $firstPassX }
 
@@ -1985,7 +2141,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
     $bGray.Dispose()
 
     for ($i = 0; $i -lt $showPass.Count; $i++) {
-      $px = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 + ($p1 - $p0) * ($i / [double]($showPass.Count - 1)) }
+      $px = if ($showPass.Count -eq 1) { $firstPassX } else { $p0 + ($p1 - $p0) * ($i / [double]($showPass.Count - 1)) }
       $g.FillEllipse([System.Drawing.Brushes]::White, (($px - 4.0) * $S), (($yLine - 4.0) * $S), (8.0 * $S), (8.0 * $S))
       $pC = New-Object System.Drawing.Pen $cPassLine, (2.0 * $S)
       $g.DrawEllipse($pC, (($px - 4.0) * $S), (($yLine - 4.0) * $S), (8.0 * $S), (8.0 * $S)); $pC.Dispose()
@@ -2137,39 +2293,14 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         }
       }
     } else {
-      $kept = @()
-      $hubPat = 'Central|Citadelux|Origin|Plains|Harbour|Bay|Twilight|Peninsula|Port|Embervault|Inju|Etrior|Silverveil|Dreamspire|Ngan Tong|城心|中央|上野|港|灣|燼域|銀霧|搖夢|銀塘'
-      for ($i = 0; $i -lt $far.Count; $i++) {
-        $st = $far[$i]
-        $ordIdx = $oCur + 1 + $focus.Count + $i
-        $extraEx = if ($handoffOrdIdx -ge 0 -and $ordIdx -gt $handoffOrdIdx -and $throughInfo) { @($throughInfo.toLineCode) } else { @() }
-        $xD = Get-StationInterchangeData $line $st.interchanges (Get-ConnectingStations ([string]$st.name_en)) $extraEx
-        if ($xD.direct.Count -ge 2 -or $st.name_en -match $hubPat -or ($handoffOrdIdx -ge 0 -and $ordIdx -eq $handoffOrdIdx)) {
-          $kept += [PSCustomObject]@{ farIdx = $i; stop = $st; xch = $xD; ordIdx = $ordIdx }
-        }
-      }
-      if ($kept.Count -gt 3) {
-        # Always preserve through-service handoff station (e.g. Wang Tuen Ngai) in skeleton hubs!
-        $mustKeep = @($kept | Where-Object { $handoffOrdIdx -ge 0 -and $_.ordIdx -eq $handoffOrdIdx })
-        $others   = @($kept | Where-Object { -not ($handoffOrdIdx -ge 0 -and $_.ordIdx -eq $handoffOrdIdx) } | Sort-Object { $_.xch.direct.Count } -Descending)
-        $pick = @($mustKeep) + @($others | Select-Object -First ([Math]::Max(0, 3 - $mustKeep.Count)))
-        $kept = @($pick | Sort-Object farIdx)
-      }
-
-      $anchors = @([PSCustomObject]@{ x = $xLastFoc; farIdx = -1; stop = $null; xch = $null; ordIdx = ($oCur + $focus.Count) })
-      $nK = $kept.Count
-      for ($k = 0; $k -lt $nK; $k++) {
-        $kx = $xLastFoc + ($xTerm - $xLastFoc) * (($k + 1.0) / ($nK + 1.0))
-        $anchors += [PSCustomObject]@{ x = $kx; farIdx = $kept[$k].farIdx; stop = $kept[$k].stop; xch = $kept[$k].xch; ordIdx = $kept[$k].ordIdx }
-      }
-      $anchors += [PSCustomObject]@{ x = $xTerm; farIdx = $far.Count; stop = $null; xch = $null; ordIdx = ($N - 1) }
+      $anchors = $skelAnchors
 
       $pDashAcc = New-Object System.Drawing.Pen $acc, (4.8 * $S)
       $pDashAcc.DashPattern = [float[]]@(1.4, 0.9)
       $pDashTh = if ($bThBrush) { $pT = New-Object System.Drawing.Pen (Parse-HexColor $throughInfo.color), (4.8 * $S); $pT.DashPattern = [float[]]@(1.4, 0.9); $pT } else { $null }
       for ($a = 0; $a -lt ($anchors.Count - 1); $a++) {
         $xA = $anchors[$a].x; $xB = $anchors[$a + 1].x
-        $skipped = $anchors[$a + 1].farIdx - $anchors[$a].farIdx - 1
+        $skipped = $anchors[$a + 1].ordIdx - $anchors[$a].ordIdx - 1
         $segIsTh = ($handoffOrdIdx -ge 0 -and $pDashTh -and $anchors[$a].ordIdx -ge $handoffOrdIdx)
         if ($skipped -gt 0) {
           $g.DrawLine($(if ($segIsTh) { $pDashTh } else { $pDashAcc }), ($xA * $S), ($yLine * $S), ($xB * $S), ($yLine * $S))
@@ -2182,11 +2313,11 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
 
       for ($a = 0; $a -lt ($anchors.Count - 1); $a++) {
         $xA = $anchors[$a].x; $xB = $anchors[$a + 1].x
-        $skipped = $anchors[$a + 1].farIdx - $anchors[$a].farIdx - 1
+        $skipped = $anchors[$a + 1].ordIdx - $anchors[$a].ordIdx - 1
         if ($skipped -gt 0) {
           $midX = ($xA + $xB) / 2.0
-          $clearGap = [Math]::Abs($xB - $xA) - 44.0
-          if ($clearGap -ge 16.0) {
+          $clearGap = [Math]::Abs($xB - $xA) - 36.0
+          if ($clearGap -ge 14.0) {
             $lbl1 = "$skipped 站"
             $lbl2 = if ($skipped -eq 1) { "1 Stop" } else { "$skipped Stops" }
             $lbl3 = "$skipped 駅"
@@ -2205,17 +2336,17 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         $g.FillEllipse([System.Drawing.Brushes]::White, (($xLastFoc - 6.0) * $S), (($yLine - 6.0) * $S), (12 * $S), (12 * $S))
       }
 
-      foreach ($nd in ($anchors | Where-Object { $_.stop -ne $null })) {
+      foreach ($nd in ($anchors | Where-Object { $_.kind -eq 'kept' })) {
         $kx = $nd.x; $st = $nd.stop
         $uEn = [string]$st.name_en; $uZh = [string]$st.name_zh; $uHi = Get-Hira $uEn
-        Draw-Route3LangStation $g $kx 50.0 $uHi $uZh $uEn $false $S
+        Draw-Route3LangStation $g $kx ($colW - 2.0) $uHi $uZh $uEn $false $S
         if ($handoffOrdIdx -ge 0 -and $nd.ordIdx -eq $handoffOrdIdx -and $bThBrush) {
           $g.FillEllipse([System.Drawing.Brushes]::White, (($kx - 6.2) * $S), (($yLine - 6.2) * $S), (12.4 * $S), (12.4 * $S))
           $g.FillEllipse($bThBrush, (($kx - 3.0) * $S), (($yLine - 3.0) * $S), (6.0 * $S), (6.0 * $S))
         } else {
           $g.FillEllipse([System.Drawing.Brushes]::White, (($kx - 5.5) * $S), (($yLine - 5.5) * $S), (11 * $S), (11 * $S))
         }
-        [void](Draw-SmartDirectBadges $g $nd.xch.direct $kx 66.0 46.0 58.0 $S)
+        [void](Draw-SmartDirectBadges $g $nd.xch.direct $kx 66.0 ($colW - 2.0) 58.0 $S)
       }
     }
   }
@@ -2356,17 +2487,37 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
     }
   }
 
-  # 5. Lower Branch Prong Horizontal Track (+ Through-Service Color Switch!)
+  # 5. Lower Branch Prong Horizontal Track (+ Through-Service Color Switch: mid-prong AND at-junction!)
+  $handoffAtJunc = ($throughInfo -and $nTr -gt 0 -and ([string]$tr[$nTr - 1].name_en -eq [string]$throughInfo.atStation))
   $handoffIdx = -1
-  if ($throughInfo -and $nB -gt 0) {
+  if ($throughInfo -and $nB -gt 0 -and -not $handoffAtJunc) {
     for ($i = 0; $i -lt $nB; $i++) {
       if ([string]$bp[$i].name_en -eq [string]$throughInfo.atStation) { $handoffIdx = $i; break }
     }
   }
   $bThBrush = if ($throughInfo) { New-Object System.Drawing.SolidBrush (Parse-HexColor $throughInfo.color) } else { $null }
+  if ($handoffAtJunc -and $nB -gt 0 -and $bThBrush) {
+    $pForkTh = New-Object System.Drawing.Pen (Parse-HexColor $throughInfo.color), (6.4 * $S)
+    $pForkTh.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $pForkTh.EndCap   = [System.Drawing.Drawing2D.LineCap]::Round
+    $dxB = $bXs[0] - $xJunc
+    $pD2 = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $pD2.AddBezier(($xJunc * $S), ($yMid * $S), (($xJunc + $dxB * 0.48) * $S), ($yMid * $S), (($xJunc + $dxB * 0.44) * $S), ($yBot * $S), ($bXs[0] * $S), ($yBot * $S))
+    $g.DrawPath($pForkTh, $pD2); $pD2.Dispose(); $pForkTh.Dispose()
+  }
   if ($nB -gt 0) {
     $bTip = & $mapX 742.0; $bArr = & $mapX 756.0; $bBase = & $mapX 739.0
-    if ($handoffIdx -ge 0 -and $bThBrush) {
+    if ($handoffAtJunc -and $bThBrush) {
+      $bBarEnd = if ($brHasMore) { $bTip } else { $bXs[$nB - 1] }
+      $tx1 = [Math]::Min($bXs[0], $bBarEnd); $tx2 = [Math]::Max($bXs[0], $bBarEnd)
+      if ($tx2 -gt $tx1) { $g.FillRectangle($bThBrush, ($tx1 * $S), (($yBot - 3.2) * $S), (($tx2 - $tx1) * $S), (6.4 * $S)) }
+      if ($brHasMore) {
+        $ap = @((New-Object System.Drawing.PointF ($bBase*$S),(($yBot-8.2)*$S)), (New-Object System.Drawing.PointF ($bArr*$S),($yBot*$S)), (New-Object System.Drawing.PointF ($bBase*$S),(($yBot+8.2)*$S)))
+        $g.FillPolygon($bThBrush, $ap)
+      }
+      $nextThX = ($xJunc + $bXs[0]) / 2.0
+      Draw-ThroughTag $g $nextThX ($yBot + 24.0) $throughInfo.badge $throughInfo.color $S $true 26.0 736.0
+    } elseif ($handoffIdx -ge 0 -and $bThBrush) {
       $xHandoff = $bXs[$handoffIdx]
       $xStartMin = [Math]::Min($bXs[0], $xHandoff); $w1 = [Math]::Abs($xHandoff - $bXs[0])
       if ($w1 -gt 0) { $g.FillRectangle($bAcc, ($xStartMin * $S), (($yBot - 3.2) * $S), ($w1 * $S), (6.4 * $S)) }
@@ -2443,8 +2594,8 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
     $bst = $bp[$i]; $bx = $bXs[$i]
     $bEn = [string]$bst.name_en; $bZh = [string]$bst.name_zh; $bHi = Get-Hira $bEn
     $isTerm = (-not $brHasMore -and $i -eq ($nB - 1))
-    $isHandoff = ($handoffIdx -ge 0 -and $i -eq $handoffIdx)
-    $isOnThrough = ($handoffIdx -ge 0 -and $i -gt $handoffIdx)
+    $isHandoff = (-not $handoffAtJunc -and $handoffIdx -ge 0 -and $i -eq $handoffIdx)
+    $isOnThrough = ($handoffAtJunc -or ($handoffIdx -ge 0 -and $i -gt $handoffIdx))
     Draw-Fork3LangStation $g $bx $yBot ($pColW - 4.0) $bHi $bZh $bEn $false $S
     if ($isHandoff -and $bThBrush) {
       $g.FillEllipse([System.Drawing.Brushes]::White, (($bx - 6.2) * $S), (($yBot - 6.2) * $S), (12.4 * $S), (12.4 * $S))
@@ -2724,8 +2875,16 @@ if (Test-Path $nonArPath) {
   }
 }
 
+function Get-ForkThroughRule([string]$fromLineCode, [string]$travelDir) {
+  return $throughRules | Where-Object {
+    $_.from_line -eq $fromLineCode -and
+    $_.PSObject.Properties['fork_at_station'] -and -not [string]::IsNullOrWhiteSpace([string]$_.fork_at_station) -and
+    ([string]$_.from_direction -eq $travelDir)
+  } | Select-Object -First 1
+}
+
 function Get-ThroughServiceInfo([string]$fromLineCode, [string]$fromBranchCode, [string]$atStationEn, [int]$maxExtra = 3) {
-  # Support BOTH direct at_station rules (e.g. A24->A16) AND after_station bridge rules (e.g. A7 Origin -> Wang Tuen Ngai -> O5)!
+  # Support direct at_station rules (A24->A16), after_station bridge rules (A7->O5), AND fork_at_station rules (A16->A24)!
   $rule = $throughRules | Where-Object {
     $_.from_line -eq $fromLineCode -and ([string]$_.from_branch -eq [string]$fromBranchCode) -and (
       ($_.PSObject.Properties['after_station'] -and [string]$_.after_station -eq $atStationEn) -or
@@ -2739,6 +2898,10 @@ function Get-ThroughServiceInfo([string]$fromLineCode, [string]$fromBranchCode, 
   if (-not $tLn) { return $null }
   $tCo = if ($tLn.PSObject.Properties['company'] -and $tLn.company) { [string]$tLn.company } else { 'AR' }
   $tStops = @($tLn.stops)
+  if ($rule.PSObject.Properties['to_branch'] -and -not [string]::IsNullOrWhiteSpace([string]$rule.to_branch)) {
+    $tBr = @($tLn.branches) | Where-Object { $_ -ne $null -and [string]$_.branch_code -eq [string]$rule.to_branch } | Select-Object -First 1
+    if ($tBr -and @($tBr.stops).Count -gt 0) { $tStops = @($tBr.stops) }
+  }
   $tIdx = -1
   for ($i = 0; $i -lt $tStops.Count; $i++) {
     if ([string]$tStops[$i].name_en -eq $targetAtEn) { $tIdx = $i; break }
@@ -2754,10 +2917,12 @@ function Get-ThroughServiceInfo([string]$fromLineCode, [string]$fromBranchCode, 
     for ($k = 1; $k -le [Math]::Min($maxExtra, $avail); $k++) { $extra += $tStops[$tIdx - $k] }
     $hasMore = ($avail -gt $maxExtra)
   }
-  $allThStops = if ($isBridge) { @($tStops[$tIdx]) + @($extra) } else { @($extra) }
+  # ALWAYS wrap @(...) so 1-element arrays (e.g. Sinnam on A24->A16) are never unwrapped to a scalar in PS5.1!
+  $allThStops = @(if ($isBridge) { @($tStops[$tIdx]) + @($extra) } else { @($extra) })
   return [PSCustomObject]@{
     atStation   = $targetAtEn
     atStationZh = [string]$tStops[$tIdx].name_zh
+    atStationHi = (Get-Hira $targetAtEn)
     bridgeStop  = $(if ($isBridge) { $tStops[$tIdx] } else { $null })
     toLineCode  = [string]$tLn.line_code
     toLineName  = [string]$tLn.name
@@ -2922,7 +3087,7 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
 
 function Get-LineFingerprint($ln, [int]$S) {
   $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append("v11-aline86-fixes-a7o5-scale$S|")
+  [void]$sb.Append("v13-aline86-polish-a16a24-scale$S|")
   [void]$sb.Append("|LH:" + (Get-LineHira $ln.line_code))
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
@@ -2997,6 +3162,24 @@ function Build-ManifestBranchList($ln) {
   return ,($out.ToArray())
 }
 
+function Build-ManifestThroughForkList($ln) {
+  $out = New-Object System.Collections.Generic.List[object]
+  $mainStops = @($ln.stops | Where-Object { $_ -ne $null })
+  foreach ($dPair in @(@('Forward','UP'), @('Backward','DOWN'))) {
+    $r = Get-ForkThroughRule $ln.line_code $dPair[0]
+    if (-not $r) { continue }
+    $divEn = [string]$r.fork_at_station
+    $divIdx = -1
+    for ($mi = 0; $mi -lt $mainStops.Count; $mi++) {
+      if ([string]$mainStops[$mi].name_en -eq $divEn) { $divIdx = $mi; break }
+    }
+    if ($divIdx -ge 0) {
+      $out.Add([PSCustomObject]@{ dir = $dPair[1]; divIdx = $divIdx; divEn = $divEn })
+    }
+  }
+  return ,($out.ToArray())
+}
+
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $hashPath = Join-Path $DataDir 'line_hashes.json'
 $prevHashes = @{}
@@ -3044,12 +3227,13 @@ foreach ($ln in $targetLines) {
     $skippedLineCount++
     $sArr = Build-ManifestStopList $ln $ln.stops
     $bArr = Build-ManifestBranchList $ln
+    $tfArr = Build-ManifestThroughForkList $ln
     $manifestLines += [PSCustomObject]@{
       code = $ln.line_code; folder = $lineFolder; badge = (Get-BadgeText 'AR' $ln.line_code)
       name = $ln.name; name_zh = $ln.name_zh; color = $ln.colour_hex; status = $ln.status
       circular = [bool]($circInfo -ne $null); forwardDirection = $fwdDirName
       overheadWidth = $(if ($isALine) { 10 } else { 8 })
-      platforms = @($platNums); stops = @($sArr); branches = @($bArr)
+      platforms = @($platNums); stops = @($sArr); branches = @($bArr); throughForks = @($tfArr)
     }
     continue
   }
@@ -3082,6 +3266,8 @@ foreach ($ln in $targetLines) {
 
   $mainFwdTh = if ($stops.Count -ge 1) { Get-ThroughServiceInfo $ln.line_code '' ([string]$stops[$stops.Count - 1].name_en) 25 } else { $null }
   $mainBwdTh = if ($stops.Count -ge 1) { Get-ThroughServiceInfo $ln.line_code '' ([string]$stops[0].name_en) 25 } else { $null }
+  $fwdThForkRule = Get-ForkThroughRule $ln.line_code 'Forward'
+  $bwdThForkRule = Get-ForkThroughRule $ln.line_code 'Backward'
 
   if (-not $RouteOnly -and $stops.Count -ge 1) {
     $firstSt = $stops[0]
@@ -3092,28 +3278,37 @@ foreach ($ln in $targetLines) {
     # Always emit single-terminus Main-prong To tiles (used for stations AFTER a fork on the main prong!)
     if ($mainFwdTh -and $mainFwdTh.finalStop) {
       $fs = $mainFwdTh.finalStop
-      $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mainFwdTh.atStation; atZh=$mainFwdTh.atStationZh; toBadge=$mainFwdTh.badge; toColor=$mainFwdTh.color; toLineZh=$mainFwdTh.toLineZh }
+      $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mainFwdTh.atStation; atZh=$mainFwdTh.atStationZh; atHi=$mainFwdTh.atStationHi; toBadge=$mainFwdTh.badge; toColor=$mainFwdTh.color; toLineZh=$mainFwdTh.toLineZh }
       Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${lineFolder}_Main_To_Forward.png") $Scale; $totalFiles++
     } else {
       Render-ToTile $ln $mainFwd.en $mainFwd.zh $mainFwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Forward.png") $Scale; $totalFiles++
     }
     if ($mainBwdTh -and $mainBwdTh.finalStop) {
       $fs = $mainBwdTh.finalStop
-      $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mainBwdTh.atStation; atZh=$mainBwdTh.atStationZh; toBadge=$mainBwdTh.badge; toColor=$mainBwdTh.color; toLineZh=$mainBwdTh.toLineZh }
+      $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mainBwdTh.atStation; atZh=$mainBwdTh.atStationZh; atHi=$mainBwdTh.atStationHi; toBadge=$mainBwdTh.badge; toColor=$mainBwdTh.color; toLineZh=$mainBwdTh.toLineZh }
       Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${lineFolder}_Main_To_Backward.png") $Scale; $totalFiles++
     } else {
       Render-ToTile $ln $mainBwd.en $mainBwd.zh $mainBwd.hira (Join-Path $lvDir "${lineFolder}_Main_To_Backward.png") $Scale; $totalFiles++
     }
 
-    # Helper to render Trunk To tile (auto Dual-Terminus Style A, S3b Through-Service Dual-Terminus, or Main-Line Through-Service like A7->O5!)
-    foreach ($dirPair in @(@('Forward','UP',$mainFwd,$mainFwdTh), @('Backward','DOWN',$mainBwd,$mainBwdTh))) {
-      $dName = $dirPair[0]; $dCode = $dirPair[1]; $mDest = $dirPair[2]; $mTh = $dirPair[3]
+    # Helper to render Trunk To tile (Dual-Terminus Style A, S3b Through-Service Dual-Terminus, A16->A24 Fork-Through Dual-Terminus, or Main-Line Through-Service like A7->O5!)
+    foreach ($dirPair in @(@('Forward','UP',$mainFwd,$mainFwdTh,$fwdThForkRule), @('Backward','DOWN',$mainBwd,$mainBwdTh,$bwdThForkRule))) {
+      $dName = $dirPair[0]; $dCode = $dirPair[1]; $mDest = $dirPair[2]; $mTh = $dirPair[3]; $fkRule = $dirPair[4]
       $outTo = Join-Path $lvDir "${lineFolder}_To_${dName}.png"
       $dirBrs = @($ln.branches | Where-Object { $_ -ne $null -and [string]$_.divergence_direction -eq $dCode -and @($_.branch_stops).Count -gt 0 })
-      if ($dirBrs.Count -eq 0) {
+      if ($dirBrs.Count -eq 0 -and $fkRule) {
+        $fkTh = Get-ThroughServiceInfo $ln.line_code '' ([string]$fkRule.fork_at_station) 10
+        if ($fkTh -and $fkTh.finalStop) {
+          $fs = $fkTh.finalStop
+          $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$fkTh.atStation; atZh=$fkTh.atStationZh; atHi=$fkTh.atStationHi; toBadge=$fkTh.badge; toColor=$fkTh.color; toLineZh=$fkTh.toLineZh }
+          Render-DualThroughToTile $ln $mDest $thObj $outTo $Scale; $totalFiles++
+        } else {
+          Render-ToTile $ln $mDest.en $mDest.zh $mDest.hira $outTo $Scale; $totalFiles++
+        }
+      } elseif ($dirBrs.Count -eq 0) {
         if ($mTh -and $mTh.finalStop) {
           $fs = $mTh.finalStop
-          $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mTh.atStation; atZh=$mTh.atStationZh; toBadge=$mTh.badge; toColor=$mTh.color; toLineZh=$mTh.toLineZh }
+          $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$mTh.atStation; atZh=$mTh.atStationZh; atHi=$mTh.atStationHi; toBadge=$mTh.badge; toColor=$mTh.color; toLineZh=$mTh.toLineZh }
           Render-SingleThroughToTile $ln $thObj $outTo $Scale; $totalFiles++
         } else {
           Render-ToTile $ln $mDest.en $mDest.zh $mDest.hira $outTo $Scale; $totalFiles++
@@ -3132,6 +3327,7 @@ foreach ($ln in $targetLines) {
             hira     = (Get-Hira ([string]$fs.name_en))
             atEn     = $thChk.atStation
             atZh     = $thChk.atStationZh
+            atHi     = $thChk.atStationHi
             toBadge  = $thChk.badge
             toColor  = $thChk.color
             toLineZh = $thChk.toLineZh
@@ -3184,7 +3380,7 @@ foreach ($ln in $targetLines) {
       } else {
         # New 4x1 Variant 1A / Design F2 Y-Fork Route Strips (Forward & Backward, Right & Left) in live/!
         # Helper: check if this station is AT or 1-4 stops BEFORE a branch divergence heading in this direction (ALL visible forks!)
-        $fwdForkBr = $null; $fwdDivIdx = -1
+        $fwdForkBr = $null; $fwdDivIdx = -1; $fwdThFork = $null
         foreach ($candBr in @($ln.branches)) {
           if ([string]$candBr.divergence_direction -eq 'UP' -and @($candBr.branch_stops).Count -gt 0) {
             for ($di = $idx; $di -le [Math]::Min($stops.Count - 1, $idx + 4); $di++) {
@@ -3192,6 +3388,14 @@ foreach ($ln in $targetLines) {
             }
           }
           if ($fwdForkBr) { break }
+        }
+        if (-not $fwdForkBr -and $fwdThForkRule) {
+          for ($di = $idx; $di -le [Math]::Min($stops.Count - 1, $idx + 4); $di++) {
+            if ([string]$stops[$di].name_en -eq [string]$fwdThForkRule.fork_at_station) {
+              $fwdThFork = Get-ThroughServiceInfo $ln.line_code '' ([string]$fwdThForkRule.fork_at_station) 8
+              $fwdDivIdx = $di; break
+            }
+          }
         }
         if ($fwdForkBr) {
           $trSts = @($stops[$idx..$fwdDivIdx])
@@ -3208,7 +3412,7 @@ foreach ($ln in $targetLines) {
             $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
             $extraSlots = $maxProng - $bProng.Count
             $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$fwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
-            if ($thCheck -and $thCheck.stops.Count -gt 0) {
+            if ($thCheck -and @($thCheck.stops).Count -gt 0) {
               $thInfo = $thCheck
               if ($extraSlots -gt 0) {
                 $bProng += @($thCheck.stops | Select-Object -First $extraSlots)
@@ -3230,7 +3434,7 @@ foreach ($ln in $targetLines) {
               $lastBrEn6 = [string]$bPr6[$bPr6.Count - 1].name_en
               $extraSlots6 = $maxPr6 - $bPr6.Count
               $thCheck6 = Get-ThroughServiceInfo $ln.line_code ([string]$fwdForkBr.branch_code) $lastBrEn6 ([Math]::Max(1, $extraSlots6))
-              if ($thCheck6 -and $thCheck6.stops.Count -gt 0) {
+              if ($thCheck6 -and @($thCheck6.stops).Count -gt 0) {
                 $thInfo6 = $thCheck6
                 if ($extraSlots6 -gt 0) { $bPr6 += @($thCheck6.stops | Select-Object -First $extraSlots6) }
                 $bMore6 = $true
@@ -3238,6 +3442,28 @@ foreach ($ln in $targetLines) {
             }
             Render-RouteFork6x1 $ln $passF $trSts $mPr6 $mMore6 $bPr6 $bMore6 $thInfo6 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_R.png") $Scale; $totalFiles++
             Render-RouteFork6x1 $ln $passF $trSts $mPr6 $mMore6 $bPr6 $bMore6 $thInfo6 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_L.png") $Scale; $totalFiles++
+          }
+        } elseif ($fwdThFork -and @($fwdThFork.stops).Count -gt 0) {
+          # Reverse Y-fork through-service (e.g. A16 Sinnam / Archebay Peninsula -> A24 Wang Tuen Ngai / Preoxbow Lake!)
+          $trSts = @($stops[$idx..$fwdDivIdx])
+          $dist = $fwdDivIdx - $idx
+          $maxProng = [Math]::Min(3, [Math]::Max(1, 5 - $dist))
+          $mRem = $stops.Count - 1 - $fwdDivIdx
+          $mProng = @(); for ($k = 1; $k -le [Math]::Min($maxProng, $mRem); $k++) { $mProng += $stops[$fwdDivIdx + $k] }
+          $mMore = ($mRem -gt $maxProng)
+          $bProng = @($fwdThFork.stops | Select-Object -First $maxProng)
+          $bMore = (@($fwdThFork.stops).Count -gt $maxProng) -or [bool]$fwdThFork.hasMore
+          Render-RouteFork4x1 $ln $trSts ($idx -gt 0) $mProng $mMore $bProng $bMore $fwdThFork 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale; $totalFiles++
+          Render-RouteFork4x1 $ln $trSts ($idx -gt 0) $mProng $mMore $bProng $bMore $fwdThFork 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale; $totalFiles++
+          if ($isALine) {
+            $passF = @(); for ($pi = [Math]::Max(0, $idx - 2); $pi -lt $idx; $pi++) { $passF += $stops[$pi] }
+            $maxPr6 = 4
+            $mPr6 = @(); for ($k = 1; $k -le [Math]::Min($maxPr6, $mRem); $k++) { $mPr6 += $stops[$fwdDivIdx + $k] }
+            $mMore6 = ($mRem -gt $maxPr6)
+            $bPr6 = @($fwdThFork.stops | Select-Object -First $maxPr6)
+            $bMore6 = (@($fwdThFork.stops).Count -gt $maxPr6) -or [bool]$fwdThFork.hasMore
+            Render-RouteFork6x1 $ln $passF $trSts $mPr6 $mMore6 $bPr6 $bMore6 $fwdThFork 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_R.png") $Scale; $totalFiles++
+            Render-RouteFork6x1 $ln $passF $trSts $mPr6 $mMore6 $bPr6 $bMore6 $fwdThFork 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route6x1_Forward_L.png") $Scale; $totalFiles++
           }
         } else {
           $fwdCount = $stops.Count - 1 - $idx
@@ -3247,8 +3473,9 @@ foreach ($ln in $targetLines) {
           $fwdTh4 = $null
           if ($mainFwdTh -and $fwdRem -eq 0 -and $fwdUp.Count -lt 5) {
             $fwdTh4 = $mainFwdTh
-            $fwdUp += @($mainFwdTh.stops | Select-Object -First (5 - $fwdUp.Count))
-            $fwdRem = [Math]::Max(0, $mainFwdTh.stops.Count - (5 - ($fwdUp.Count - @($mainFwdTh.stops | Select-Object -First (5 - ($fwdCount))).Count)))
+            $takeEx = 5 - $fwdUp.Count
+            $fwdUp += @($mainFwdTh.stops | Select-Object -First $takeEx)
+            $fwdRem = [Math]::Max(0, @($mainFwdTh.stops).Count - $takeEx)
           }
           Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'R' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_R.png") $Scale $fwdTh4; $totalFiles++
           Render-RouteStrip4x1 $ln $st ($idx -gt 0) $fwdUp $fwdRem 'L' (Join-Path $lvDir "${lineFolder}_${stSlug}_Route_Forward_L.png") $Scale $fwdTh4; $totalFiles++
@@ -3259,7 +3486,7 @@ foreach ($ln in $targetLines) {
         }
 
         if ($isALine) {
-          $svF = Select-SmartVia $ln $stops $idx 'Forward' $false
+          $svF = Select-SmartVia $ln $stops $idx 'Forward' $false $mainFwdTh
           $vfEn = if ($svF.stop) { [string]$svF.stop.name_en } else { '' }; $vfZh = if ($svF.stop) { [string]$svF.stop.name_zh } else { '' }; $vfHi = if ($vfEn) { Get-Hira $vfEn } else { '' }
           Render-ViaTile $ln 'R' $vfEn $vfZh $vfHi (Join-Path $lvDir "${lineFolder}_${stSlug}_Via_Auto_Forward_R.png") $Scale; $totalFiles++
           Render-ViaTile $ln 'L' $vfEn $vfZh $vfHi (Join-Path $lvDir "${lineFolder}_${stSlug}_Via_Auto_Forward_L.png") $Scale; $totalFiles++
@@ -3289,7 +3516,7 @@ foreach ($ln in $targetLines) {
             $lastBrEn = [string]$bProng[$bProng.Count - 1].name_en
             $extraSlots = $maxProng - $bProng.Count
             $thCheck = Get-ThroughServiceInfo $ln.line_code ([string]$bwdForkBr.branch_code) $lastBrEn ([Math]::Max(1, $extraSlots))
-            if ($thCheck -and $thCheck.stops.Count -gt 0) {
+            if ($thCheck -and @($thCheck.stops).Count -gt 0) {
               $thInfo = $thCheck
               if ($extraSlots -gt 0) { $bProng += @($thCheck.stops | Select-Object -First $extraSlots) }
               $bMore = $true
@@ -3309,7 +3536,7 @@ foreach ($ln in $targetLines) {
               $lastBrEn6 = [string]$bPr6[$bPr6.Count - 1].name_en
               $extraSlots6 = $maxPr6 - $bPr6.Count
               $thCheck6 = Get-ThroughServiceInfo $ln.line_code ([string]$bwdForkBr.branch_code) $lastBrEn6 ([Math]::Max(1, $extraSlots6))
-              if ($thCheck6 -and $thCheck6.stops.Count -gt 0) {
+              if ($thCheck6 -and @($thCheck6.stops).Count -gt 0) {
                 $thInfo6 = $thCheck6
                 if ($extraSlots6 -gt 0) { $bPr6 += @($thCheck6.stops | Select-Object -First $extraSlots6) }
                 $bMore6 = $true
@@ -3338,7 +3565,7 @@ foreach ($ln in $targetLines) {
         }
 
         if ($isALine) {
-          $svB = Select-SmartVia $ln $stops $idx 'Backward' $false
+          $svB = Select-SmartVia $ln $stops $idx 'Backward' $false $mainBwdTh
           $vbEn = if ($svB.stop) { [string]$svB.stop.name_en } else { '' }; $vbZh = if ($svB.stop) { [string]$svB.stop.name_zh } else { '' }; $vbHi = if ($vbEn) { Get-Hira $vbEn } else { '' }
           Render-ViaTile $ln 'R' $vbEn $vbZh $vbHi (Join-Path $lvDir "${lineFolder}_${stSlug}_Via_Auto_Backward_R.png") $Scale; $totalFiles++
           Render-ViaTile $ln 'L' $vbEn $vbZh $vbHi (Join-Path $lvDir "${lineFolder}_${stSlug}_Via_Auto_Backward_L.png") $Scale; $totalFiles++
@@ -3454,7 +3681,7 @@ foreach ($ln in $targetLines) {
       $thFwd = Get-ThroughServiceInfo $ln.line_code ([string]$br.branch_code) ([string]$bLast.name_en) 1
       if ($thFwd -and $thFwd.finalStop) {
         $fs = $thFwd.finalStop
-        $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$thFwd.atStation; atZh=$thFwd.atStationZh; toBadge=$thFwd.badge; toColor=$thFwd.color; toLineZh=$thFwd.toLineZh }
+        $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$thFwd.atStation; atZh=$thFwd.atStationZh; atHi=$thFwd.atStationHi; toBadge=$thFwd.badge; toColor=$thFwd.color; toLineZh=$thFwd.toLineZh }
         Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${bPrefix}_To_Forward.png") $Scale; $totalFiles++
       } else {
         Render-ToTile $ln ([string]$bLast.name_en) ([string]$bLast.name_zh) (Get-Hira ([string]$bLast.name_en)) (Join-Path $lvDir "${bPrefix}_To_Forward.png") $Scale; $totalFiles++
@@ -3462,7 +3689,7 @@ foreach ($ln in $targetLines) {
       $thBwd = Get-ThroughServiceInfo $ln.line_code ([string]$br.branch_code) ([string]$bFirst.name_en) 1
       if ($thBwd -and $thBwd.finalStop) {
         $fs = $thBwd.finalStop
-        $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$thBwd.atStation; atZh=$thBwd.atStationZh; toBadge=$thBwd.badge; toColor=$thBwd.color; toLineZh=$thBwd.toLineZh }
+        $thObj = @{ en=[string]$fs.name_en; zh=[string]$fs.name_zh; hira=(Get-Hira ([string]$fs.name_en)); atEn=$thBwd.atStation; atZh=$thBwd.atStationZh; atHi=$thBwd.atStationHi; toBadge=$thBwd.badge; toColor=$thBwd.color; toLineZh=$thBwd.toLineZh }
         Render-SingleThroughToTile $ln $thObj (Join-Path $lvDir "${bPrefix}_To_Backward.png") $Scale; $totalFiles++
       } else {
         Render-ToTile $ln ([string]$bFirst.name_en) ([string]$bFirst.name_zh) (Get-Hira ([string]$bFirst.name_en)) (Join-Path $lvDir "${bPrefix}_To_Backward.png") $Scale; $totalFiles++
@@ -3499,7 +3726,7 @@ foreach ($ln in $targetLines) {
         if ($bfRem -eq 0 -and $bfUp.Count -lt 5) {
           $chkEn = if ($bfUp.Count -gt 0) { [string]$bfUp[$bfUp.Count - 1].name_en } else { $ben }
           $bfTh = Get-ThroughServiceInfo $ln.line_code ([string]$br.branch_code) $chkEn (5 - $bfUp.Count)
-          if ($bfTh -and $bfTh.stops.Count -gt 0) { $bfUp += $bfTh.stops; $bfRem = 1 }
+          if ($bfTh -and @($bfTh.stops).Count -gt 0) { $bfUp += @($bfTh.stops); $bfRem = 1 }
         }
         Render-RouteStrip4x1 $ln $bst ($bi -gt 0) $bfUp $bfRem 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Forward_R.png") $Scale $bfTh; $totalFiles++
         Render-RouteStrip4x1 $ln $bst ($bi -gt 0) $bfUp $bfRem 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Forward_L.png") $Scale $bfTh; $totalFiles++
@@ -3511,7 +3738,7 @@ foreach ($ln in $targetLines) {
         if ($bbRem -eq 0 -and $bbUp.Count -lt 5) {
           $chkEn = if ($bbUp.Count -gt 0) { [string]$bbUp[$bbUp.Count - 1].name_en } else { $ben }
           $bbTh = Get-ThroughServiceInfo $ln.line_code ([string]$br.branch_code) $chkEn (5 - $bbUp.Count)
-          if ($bbTh -and $bbTh.stops.Count -gt 0) { $bbUp += $bbTh.stops; $bbRem = 1 }
+          if ($bbTh -and @($bbTh.stops).Count -gt 0) { $bbUp += @($bbTh.stops); $bbRem = 1 }
         }
         Render-RouteStrip4x1 $ln $bst ($bi -lt ($bStops.Count - 1)) $bbUp $bbRem 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Backward_R.png") $Scale $bbTh; $totalFiles++
         Render-RouteStrip4x1 $ln $bst ($bi -lt ($bStops.Count - 1)) $bbUp $bbRem 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route_Backward_L.png") $Scale $bbTh; $totalFiles++
@@ -3525,8 +3752,8 @@ foreach ($ln in $targetLines) {
           Render-ARRouteMap6x1 $ln $bStops $bi 'Forward'  'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route6x1_Forward_L.png")  $Scale $false $bThFwd6; $totalFiles++
           Render-ARRouteMap6x1 $ln $bStops $bi 'Backward' 'R' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route6x1_Backward_R.png") $Scale $false $bThBwd6; $totalFiles++
           Render-ARRouteMap6x1 $ln $bStops $bi 'Backward' 'L' (Join-Path $lvDir "${bPrefix}_${bSlug}_Route6x1_Backward_L.png") $Scale $false $bThBwd6; $totalFiles++
-          $bsvF = Select-SmartVia $ln $bStops $bi 'Forward'  $false
-          $bsvB = Select-SmartVia $ln $bStops $bi 'Backward' $false
+          $bsvF = Select-SmartVia $ln $bStops $bi 'Forward'  $false $bThFwd6
+          $bsvB = Select-SmartVia $ln $bStops $bi 'Backward' $false $bThBwd6
           $bvfEn = if ($bsvF.stop) { [string]$bsvF.stop.name_en } else { '' }; $bvfZh = if ($bsvF.stop) { [string]$bsvF.stop.name_zh } else { '' }; $bvfHi = if ($bvfEn) { Get-Hira $bvfEn } else { '' }
           $bvbEn = if ($bsvB.stop) { [string]$bsvB.stop.name_en } else { '' }; $bvbZh = if ($bsvB.stop) { [string]$bsvB.stop.name_zh } else { '' }; $bvbHi = if ($bvbEn) { Get-Hira $bvbEn } else { '' }
           Render-ViaTile $ln 'R' $bvfEn $bvfZh $bvfHi (Join-Path $lvDir "${bPrefix}_${bSlug}_Via_Auto_Forward_R.png")  $Scale; $totalFiles++
@@ -3579,6 +3806,7 @@ foreach ($ln in $targetLines) {
   }
 
   $bArr2 = Build-ManifestBranchList $ln
+  $tfArr2 = Build-ManifestThroughForkList $ln
   $manifestLines += [PSCustomObject]@{
     code = $ln.line_code
     folder = $lineFolder
@@ -3593,6 +3821,7 @@ foreach ($ln in $targetLines) {
     platforms = @($platNums)
     stops = @($stopList)
     branches = @($bArr2)
+    throughForks = @($tfArr2)
   }
   $brNote = if (@($ln.branches).Count -gt 0) { " + $(@($ln.branches).Count) branch(es)" } else { "" }
   Write-Output ("Rendered [{0,-4}] {1,-26} ({2} stops{3})" -f $ln.line_code, $ln.name, $stops.Count, $brNote)
