@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.3.1 使用指南</title>
-  <meta name="description" content="CHLBus v2.3.1 巴士插件超清晰互動教學網站（繁體中文 / English）" />
+  <title>CHLBus v2.3.2 使用指南</title>
+  <meta name="description" content="CHLBus v2.3.2 巴士插件超清晰互動教學網站（繁體中文 / English）" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.3.1</span>
+        <span class="ver-pill">v2.3.2</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">🌙 深色</button>
@@ -51,11 +51,11 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="✨ v2.3.1 最新修正" data-en="✨ What's New in v2.3.1">✨ v2.3.1 最新修正</h3>
+        <h3 data-zh="✨ v2.3.2 最新修復" data-en="✨ What's New in v2.3.2">✨ v2.3.2 最新修復</h3>
         <ul class="clean-bullets">
-          <li data-zh="巴士站改為「逐個方向獨立綁定」：每個站牌只顯示該站實際綁定嘅方向（唔再自動同時出現去程 + 回程！），如真係需要共用牌先手動加多一個方向。" data-en="Per-direction stop binding: each stop sign now shows ONLY the bound direction (never auto-adds both Outbound & Inbound!). Add a second direction only when needed.">巴士站改為「逐個方向獨立綁定」：每個站牌只顯示該站實際綁定嘅方向（唔再自動同時出現去程 + 回程！），如真係需要共用牌先手動加多一個方向。</li>
-          <li data-zh="舊版站點資料自動沿路徑偵測經過嗰個站嘅方向，並保持木告示牌與全息牌顯示簡潔路線號。" data-en="Legacy bare route bindings automatically match the path passing through each stop; wooden signs & holograms stay clean.">舊版站點資料自動沿路徑偵測經過嗰個站嘅方向，並保持木告示牌與全息牌顯示簡潔路線號。</li>
-          <li data-zh="包含 v2.3.0 全部升級：Creative 中鍵防食工具、紫水晶 12 款木頭自動生成站牌、Shift+F 秒轉去回程、三大一體化 Studio 工作台。" data-en="Includes all v2.3.0 upgrades: Creative pick-block hotbar lock, Crystal 12-wood sign generator, Shift+F direction toggle, unified Studio UI.">包含 v2.3.0 全部升級：Creative 中鍵防食工具、紫水晶 12 款木頭自動生成站牌、Shift+F 秒轉去回程、三大一體化 Studio 工作台。</li>
+          <li data-zh="修復綁定新方向時唔小心自動塞入舊預設方向嘅 bug：而家喺舊站綁定回程只會保留回程，絕唔會自動變雙向！" data-en="Fixed legacy stop migration accidentally adding both default & new directions: binding inbound now keeps ONLY inbound!">修復綁定新方向時唔小心自動塞入舊預設方向嘅 bug：而家喺舊站綁定回程只會保留回程，絕唔會自動變雙向！</li>
+          <li data-zh="即使關閉 Express Mode，巴士都會尊重「逐方向綁站」：如果某站只綁回程，去程巴士經過會自動飛站唔會停！" data-en="Buses now respect explicit per-direction stop bindings even when Express Mode is OFF—skipping stops bound only to the opposite direction!">即使關閉 Express Mode，巴士都會尊重「逐方向綁站」：如果某站只綁回程，去程巴士經過會自動飛站唔會停！</li>
+          <li data-zh="包含 v2.3.0–2.3.1 全部升級：Creative 中鍵防食工具、紫水晶 12 款木頭自動生成站牌、Shift+F 秒轉去回程、三大一體化 Studio 工作台。" data-en="Includes all v2.3.0–2.3.1 upgrades: Creative pick-block hotbar lock, Crystal 12-wood sign generator, Shift+F direction toggle, unified Studio UI.">包含 v2.3.0–2.3.1 全部升級：Creative 中鍵防食工具、紫水晶 12 款木頭自動生成站牌、Shift+F 秒轉去回程、三大一體化 Studio 工作台。</li>
         </ul>
       </div>
     </section>
@@ -308,7 +308,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.3.1 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v2.3.2 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
