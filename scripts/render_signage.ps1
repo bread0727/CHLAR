@@ -1437,12 +1437,10 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
   $mXs = @(); for ($i = 0; $i -lt $nM; $i++) { $mXs += $colXs[$i] }
   $bXs = @(); for ($i = 0; $i -lt $nB; $i++) { $bXs += $colXs[$i] }
 
-  # 1. Gray PASSED-SECTION line behind Current Station (extends seamlessly to tile edge!)
+  # 1. Gray PASSED-SECTION line behind Current Station (smooth gradient fade-out tail)
   if ($hasPrev) {
-    $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#8C929C')
-    if ($dir -eq 'R') { $g.FillRectangle($bGray, 0, (($yMid - 3.2) * $S), ($xCur * $S), (6.4 * $S)) }
-    else              { $g.FillRectangle($bGray, ($xCur * $S), (($yMid - 3.2) * $S), ((512 - $xCur) * $S), (6.4 * $S)) }
-    $bGray.Dispose()
+    $cG4 = Parse-HexColor '#8C929C'
+    Draw-PassedFadeTail $g $xCur 42.0 $yMid 6.4 $dir $cG4 512.0 $S
   }
 
   # 2. Active Trunk Line from xCur to xJunc
@@ -1649,6 +1647,38 @@ function Render-RouteFork4x1($line, $trunkStops, [bool]$hasPrev, $mainProng, [bo
 }
 
 
+function Draw-PassedFadeTail($g, [double]$fromX, [double]$tailLen, [double]$yCenter, [double]$barH, [string]$dir, [System.Drawing.Color]$lineColor, [double]$canvasW, [int]$S) {
+  $xEnd = if ($dir -eq 'R') { [Math]::Max(0.0, $fromX - $tailLen) } else { [Math]::Min($canvasW, $fromX + $tailLen) }
+  $effLen = [Math]::Abs($fromX - $xEnd)
+  if ($effLen -lt 1.5) { return }
+  $cZero = [System.Drawing.Color]::FromArgb(0, $lineColor.R, $lineColor.G, $lineColor.B)
+  $cMid1 = [System.Drawing.Color]::FromArgb(65, $lineColor.R, $lineColor.G, $lineColor.B)
+  $cMid2 = [System.Drawing.Color]::FromArgb(185, $lineColor.R, $lineColor.G, $lineColor.B)
+  $yTop  = [float](($yCenter - $barH / 2.0) * $S)
+  $hPx   = [float]($barH * $S)
+  if ($dir -eq 'R') {
+    $p0 = New-Object System.Drawing.PointF ([float](($xEnd - 1.0) * $S)), $yTop
+    $p1 = New-Object System.Drawing.PointF ([float](($fromX + 1.0) * $S)), $yTop
+    $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush $p0, $p1, $cZero, $lineColor
+    $cb = New-Object System.Drawing.Drawing2D.ColorBlend
+    $cb.Positions = [single[]]@(0.0, 0.35, 0.72, 1.0)
+    $cb.Colors    = [System.Drawing.Color[]]@($cZero, $cMid1, $cMid2, $lineColor)
+    $br.InterpolationColors = $cb
+    $g.FillRectangle($br, [float]($xEnd * $S), $yTop, [float]($effLen * $S), $hPx)
+    $br.Dispose()
+  } else {
+    $p0 = New-Object System.Drawing.PointF ([float](($fromX - 1.0) * $S)), $yTop
+    $p1 = New-Object System.Drawing.PointF ([float](($xEnd + 1.0) * $S)), $yTop
+    $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush $p0, $p1, $lineColor, $cZero
+    $cb = New-Object System.Drawing.Drawing2D.ColorBlend
+    $cb.Positions = [single[]]@(0.0, 0.28, 0.65, 1.0)
+    $cb.Colors    = [System.Drawing.Color[]]@($lineColor, $cMid2, $cMid1, $cZero)
+    $br.InterpolationColors = $cb
+    $g.FillRectangle($br, [float]($fromX * $S), $yTop, [float]($effLen * $S), $hPx)
+    $br.Dispose()
+  }
+}
+
 function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [int]$remainAfter5, [string]$dir, [string]$outFile, [int]$S, $throughInfo = $null) {
   $cv = New-Canvas 4 1 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
@@ -1668,10 +1698,8 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
     # Terminus state (no further stops in this direction)
     $xCur = 256.0
     if ($hasPrev) {
-      $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#8C929C')
-      if ($dir -eq 'R') { $g.FillRectangle($bGray, 0, (($yLine - 3.5) * $S), ($xCur * $S), (7 * $S)) }
-      else              { $g.FillRectangle($bGray, ($xCur * $S), (($yLine - 3.5) * $S), ((512 - $xCur) * $S), (7 * $S)) }
-      $bGray.Dispose()
+      $cG4 = Parse-HexColor '#8C929C'
+      Draw-PassedFadeTail $g $xCur 42.0 $yLine 7.0 $dir $cG4 512.0 $S
     }
     Draw-Route3LangStation $g $xCur 140 $curHi $curZh $curEn $true $S
     $g.FillEllipse([System.Drawing.Brushes]::White, (($xCur - 8.0) * $S), (($yLine - 8.0) * $S), (16 * $S), (16 * $S))
@@ -1710,10 +1738,8 @@ function Render-RouteStrip4x1($line, $curStop, [bool]$hasPrev, $upcomingStops, [
 
     # 1. Gray PASSED-SECTION line behind Current Station (extends seamlessly to tile edge!)
     if ($hasPrev) {
-      $bGray = New-Object System.Drawing.SolidBrush (Parse-HexColor '#8C929C')
-      if ($dir -eq 'R') { $g.FillRectangle($bGray, 0, (($yLine - 3.5) * $S), ($xCur * $S), (7 * $S)) }
-      else              { $g.FillRectangle($bGray, ($xCur * $S), (($yLine - 3.5) * $S), ((512 - $xCur) * $S), (7 * $S)) }
-      $bGray.Dispose()
+      $cG4 = Parse-HexColor '#8C929C'
+      Draw-PassedFadeTail $g $xCur 42.0 $yLine 7.0 $dir $cG4 512.0 $S
     }
 
     # 2. Active colored track line (with seamless Through-Service color switch if configured!) + clean directional arrow
@@ -2080,7 +2106,7 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
         $fStart = $xCur; $fEnd = $xCur; $fStep = 0; $colW = 64.0; $xLastFoc = $xCur
       } elseif ($nAhead -le 4) {
         $customPassPos = $true
-        $maxStep = switch ($nAhead) { 1 { 132.0 } 2 { 116.0 } 3 { 106.0 } default { 98.0 } }
+        $maxStep = switch ($nAhead) { 1 { 148.0 } 2 { 132.0 } 3 { 120.0 } default { 110.0 } }
         $actSpan = $nAhead * $maxStep
         $totBlock = $passGap + $actSpan
         if ($dir -eq 'R') {
@@ -2227,14 +2253,17 @@ function Render-ARRouteMap6x1($line, $stops, [int]$curIdx, [string]$travelDir, [
       $p1 = if ($dir -eq 'R') { & $mapX 0.095 } else { & $mapX 0.106 }
       $firstPassX = $p0
     }
-    # Only extend gray bar to canvas edge when more than 3 passed stops exist (or Circular); otherwise stop cleanly at the terminus dot!
-    $passStart = if ($isCirc -or $passed.Count -gt 3) { if ($dir -eq 'R') { 0.0 } else { $W } } else { $firstPassX }
-
+    # Solid gray bar ONLY between outermost visible passed stop and current stop; smooth 58px fade tail if more passed stops exist (Option B)!
     $bGray = New-Object System.Drawing.SolidBrush $cPassLine
-    $xMinP = [Math]::Min($xCur, $passStart)
-    $xMaxP = [Math]::Max($xCur, $passStart)
-    $g.FillRectangle($bGray, ($xMinP * $S), (($yLine - 3.5) * $S), (($xMaxP - $xMinP) * $S), (7.0 * $S))
+    $xMinP = [Math]::Min($xCur, $firstPassX)
+    $xMaxP = [Math]::Max($xCur, $firstPassX)
+    if ($xMaxP -gt $xMinP) {
+      $g.FillRectangle($bGray, ($xMinP * $S), (($yLine - 3.5) * $S), (($xMaxP - $xMinP) * $S), (7.0 * $S))
+    }
     $bGray.Dispose()
+    if ($isCirc -or $passed.Count -gt 3) {
+      Draw-PassedFadeTail $g $firstPassX 58.0 $yLine 7.0 $dir $cPassLine $W $S
+    }
 
     for ($i = 0; $i -lt $showPass.Count; $i++) {
       $px = if ($showPass.Count -eq 1) { $firstPassX } else { $p0 + ($p1 - $p0) * ($i / [double]($showPass.Count - 1)) }
@@ -2556,13 +2585,17 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
     $p0 = if ($dir -eq 'R') { 26.0 } else { $W - 30.0 }
     $p1 = if ($dir -eq 'R') { 72.0 } else { $W - 76.0 }
     $firstPassX = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 }
-    $passStart = if ($pass.Count -gt 2) { if ($dir -eq 'R') { 0.0 } else { $W } } else { $firstPassX }
 
     $bGray = New-Object System.Drawing.SolidBrush $cPassLine
-    $xMinP = [Math]::Min($xCur, $passStart)
-    $xMaxP = [Math]::Max($xCur, $passStart)
-    $g.FillRectangle($bGray, ($xMinP * $S), (($yMid - 3.2) * $S), (($xMaxP - $xMinP) * $S), (6.4 * $S))
+    $xMinP = [Math]::Min($xCur, $firstPassX)
+    $xMaxP = [Math]::Max($xCur, $firstPassX)
+    if ($xMaxP -gt $xMinP) {
+      $g.FillRectangle($bGray, ($xMinP * $S), (($yMid - 3.2) * $S), (($xMaxP - $xMinP) * $S), (6.4 * $S))
+    }
     $bGray.Dispose()
+    if ($pass.Count -gt 2) {
+      Draw-PassedFadeTail $g $firstPassX 58.0 $yMid 6.4 $dir $cPassLine $W $S
+    }
 
     for ($i = 0; $i -lt $showPass.Count; $i++) {
       $px = if ($showPass.Count -eq 1) { ($p0 + $p1) / 2.0 } else { $p0 + ($p1 - $p0) * ($i / [double]($showPass.Count - 1)) }
@@ -3223,7 +3256,7 @@ if ($Lines.Count -gt 0 -and -not $AllLines) {
 
 function Get-LineFingerprint($ln, [int]$S) {
   $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append("v14-aline86-zerovert-scale$S|")
+  [void]$sb.Append("v15-fade58-optB-all6x1-scale$S|")
   [void]$sb.Append("|LH:" + (Get-LineHira $ln.line_code))
   [void]$sb.Append(($ln | ConvertTo-Json -Depth 7 -Compress))
   $lnTh = @($throughRules | Where-Object { $_.from_line -eq $ln.line_code })
@@ -3357,7 +3390,8 @@ foreach ($ln in $targetLines) {
   $acwHex   = if ($circInfo -and $circInfo.anticlockwise_color) { [string]$circInfo.anticlockwise_color } else { '#FF4A47' }
   $fwdDirName = if ($circInfo -and $circInfo.forward_direction) { [string]$circInfo.forward_direction }   else { 'clockwise' }
 
-  $isALine = ($ln.line_code -match '^A\d+$')
+  # All AR lines (A, α, β, δ) use 10×1 overhead (2+1+1+6 Route6x1 + Smart Via)
+  $isALine = $true
   $canSkip = $WriteHashesOnly -or ($ChangedOnly -and $prevHashes.ContainsKey($ln.line_code) -and ($prevHashes[$ln.line_code] -eq $fp) -and (Test-Path (Join-Path $ovDir "Blank_$lineFolder.png")))
   if ($canSkip) {
     $skippedLineCount++
