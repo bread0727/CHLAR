@@ -683,10 +683,10 @@
 
       <div class="card">
         <h2>
-          <span data-i18n="secOverhead">月台頂部導向指示牌 — 模組化 8×1 拼接</span>
+          <span data-i18n="secOverhead">月台頂部導向指示牌 — 模組化 10×1 拼接</span>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <div class="seg-group">
-              <button id="ovRouteBtn" class="seg-btn active">4×1 路線圖版 (新)</button>
+              <button id="ovRouteBtn" class="seg-btn active">6×1 路線圖版 (新)</button>
               <button id="ovClassicBtn" class="seg-btn">單站轉乘版 (舊)</button>
             </div>
             <span id="modeBadge" class="badge badge-live">自動更新</span>
@@ -980,7 +980,7 @@
         optLeft: '向左 (<<< / 指向左方)',
         lblDest: '終點站 (往 / To)',
         lblVia: '途經車站 (可選)',
-        secOverhead: '月台頂部導向指示牌 — 模組化 8×1 拼接',
+        secOverhead: '月台頂部導向指示牌 — 模組化 10×1 拼接',
         btnCopyAll: '一鍵複製全部頂部連結',
         secTrackWall: '月台軌道牆下一站指示牌',
         secPillar: '車站直立站名牌',
@@ -1066,7 +1066,7 @@
         optLeft: 'Pointing Left (<<<)',
         lblDest: 'Destination (To / 往)',
         lblVia: 'Via Station (Optional)',
-        secOverhead: 'Platform Overhead Wayfinding — Modular 8×1 Strip',
+        secOverhead: 'Platform Overhead Wayfinding — Modular 10×1 Strip',
         btnCopyAll: 'Copy All Overhead Links',
         secTrackWall: 'Platform Track-Wall Next Station Board',
         secPillar: 'Station Nameboard',
@@ -1137,7 +1137,10 @@
     const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
 
     function isALine(l) {
-      return !!(l && ((l.overheadWidth && l.overheadWidth >= 10) || /^A\d+$/.test(l.code)));
+      return !!(l && ((l.overheadWidth && l.overheadWidth >= 10) || /^(A\d+|α\d+|β\d+|δ\d+)$/.test(l.code)));
+    }
+    function is86BlockLine(l) {
+      return !!(l && /^A\d+$/.test(l.code));
     }
 
     function contrastText(hex) {
@@ -1423,12 +1426,16 @@
         if (ovTitleEl) {
           if (lang === 'zh') {
             ovTitleEl.textContent = aLine
-              ? '月台頂部導向指示牌 — 模組化 10×1 拼接（A 線 86 格月台：頭尾 3 空 + 8×10 格）'
-              : '月台頂部導向指示牌 — 模組化 8×1 拼接（α/β/δ 線）';
+              ? (is86BlockLine(l)
+                  ? '月台頂部導向指示牌 — 模組化 10×1 拼接（A 線 86 格月台：頭尾 3 空 + 8×10 格）'
+                  : '月台頂部導向指示牌 — 模組化 10×1 拼接（6×1 路線圖）')
+              : '月台頂部導向指示牌 — 模組化 8×1 拼接';
           } else {
             ovTitleEl.textContent = aLine
-              ? 'Platform Overhead Wayfinding — Modular 10×1 Strip (A-line 86-block loop: 3 + 8×10 + 3)'
-              : 'Platform Overhead Wayfinding — Modular 8×1 Strip (α/β/δ lines)';
+              ? (is86BlockLine(l)
+                  ? 'Platform Overhead Wayfinding — Modular 10×1 Strip (A-line 86-block loop: 3 + 8×10 + 3)'
+                  : 'Platform Overhead Wayfinding — Modular 10×1 Strip (6×1 Route Map)')
+              : 'Platform Overhead Wayfinding — Modular 8×1 Strip';
           }
         }
         const ovRouteBtnEl = $('ovRouteBtn');
