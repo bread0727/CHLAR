@@ -6,6 +6,16 @@
 
 $ErrorActionPreference = 'Stop'
 
+# Ensure UTF-8 BOM on PS scripts invoked by Windows PowerShell 5.1 so CJK literals never corrupt!
+function Ensure-Utf8Bom([string]$path) {
+  if (-not (Test-Path $path)) { return }
+  $bytes = [System.IO.File]::ReadAllBytes($path)
+  if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { return }
+  $txt = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+  [System.IO.File]::WriteAllText($path, $txt, (New-Object System.Text.UTF8Encoding($true)))
+  Write-Output "Restored UTF-8 BOM on $path"
+}
+
 # Load local-only .env.local if present (NEVER committed to Git!)
 $envFile = Join-Path $ProjectDir '.env.local'
 if (Test-Path $envFile) {
@@ -26,27 +36,20 @@ if ([string]::IsNullOrWhiteSpace($env:AR_SUPABASE_URL) -or [string]::IsNullOrWhi
 }
 
 Write-Output "[1/4] Reading live railway database (Supabase)..."
-& (Join-Path $PSScriptRoot 'sync_database.ps1') -OutFile (Join-Path $ProjectDir 'data\ar_network.json')
+$syncDbScript = Join-Path $PSScriptRoot 'sync_database.ps1'
+Ensure-Utf8Bom $syncDbScript
+& $syncDbScript -OutFile (Join-Path $ProjectDir 'data\ar_network.json')
 
 Write-Output "[2/4] Rendering updated Allied Railways HD signage..."
+$renderScript = Join-Path $PSScriptRoot 'render_signage.ps1'
+Ensure-Utf8Bom $renderScript
 $renderParams = @{ AllLines = $true }
 if (-not $ForceAll) { $renderParams['ChangedOnly'] = $true }
-& (Join-Path $PSScriptRoot 'render_signage.ps1') @renderParams
+& $renderScript @renderParams
 
 if (-not (Test-Path $GitRepoDir)) {
   Write-Error "Local GitHub clone not found at $GitRepoDir"
 }
-
-Write-Output "[3/4] Syncing files into local GitHub repo ($GitRepoDir)..."
-$ErrorActionPreference = 'Continue'
-& robocopy (Join-Path $ProjectDir 'data')  (Join-Path $GitRepoDir 'data')  /MIR /NFL /NDL /NJH /NJS | Out-Null
-if ($LASTEXITCODE -gt 7) { Write-Output "ERROR: robocopy data failed ($LASTEXITCODE)"; exit 1 }
-& robocopy (Join-Path $ProjectDir 'signs') (Join-Path $GitRepoDir 'signs') /MIR /NFL /NDL /NJH /NJS | Out-Null
-if ($LASTEXITCODE -gt 7) { Write-Output "ERROR: robocopy signs failed ($LASTEXITCODE)"; exit 1 }
-Copy-Item (Join-Path $ProjectDir 'index.html') (Join-Path $GitRepoDir 'index.html') -Force
-Copy-Item (Join-Path $ProjectDir 'README.md')  (Join-Path $GitRepoDir 'README.md')  -Force
-Copy-Item (Join-Path $PSScriptRoot 'render_signage.ps1') (Join-Path $GitRepoDir 'scripts\render_signage.ps1') -Force
-Copy-Item (Join-Path $PSScriptRoot 'sync_database.ps1')  (Join-Path $GitRepoDir 'scripts\sync_database.ps1')  -Force
 
 # Locate git (system PATH or GitHub Desktop bundled git)
 $gitExe = (Get-Command git -ErrorAction SilentlyContinue | Select-Object -First 1).Source
@@ -55,6 +58,19 @@ if (-not $gitExe) {
   if ($ghdGit) { $gitExe = $ghdGit.FullName }
 }
 if (-not $gitExe) { Write-Output "ERROR: Git executable not found."; exit 1 }
+
+Write-Output "[3/4] Syncing files into local GitHub repo ($GitRepoDir)..."
+$ErrorActionPreference = 'Continue'
+& $gitExe -C $GitRepoDir pull --rebase --autostash origin main 2>&1 | ForEach-Object { Write-Output "$_" }
+if ($LASTEXITCODE -ne 0) { Write-Output "ERROR: pre-sync git pull --rebase failed ($LASTEXITCODE)"; exit 1 }
+& robocopy (Join-Path $ProjectDir 'data')  (Join-Path $GitRepoDir 'data')  /MIR /NFL /NDL /NJH /NJS | Out-Null
+if ($LASTEXITCODE -gt 7) { Write-Output "ERROR: robocopy data failed ($LASTEXITCODE)"; exit 1 }
+& robocopy (Join-Path $ProjectDir 'signs') (Join-Path $GitRepoDir 'signs') /MIR /NFL /NDL /NJH /NJS | Out-Null
+if ($LASTEXITCODE -gt 7) { Write-Output "ERROR: robocopy signs failed ($LASTEXITCODE)"; exit 1 }
+Copy-Item (Join-Path $ProjectDir 'index.html') (Join-Path $GitRepoDir 'index.html') -Force
+Copy-Item (Join-Path $ProjectDir 'README.md')  (Join-Path $GitRepoDir 'README.md')  -Force
+Copy-Item (Join-Path $PSScriptRoot 'render_signage.ps1') (Join-Path $GitRepoDir 'scripts\render_signage.ps1') -Force
+Copy-Item (Join-Path $PSScriptRoot 'sync_database.ps1')  (Join-Path $GitRepoDir 'scripts\sync_database.ps1')  -Force
 
 Write-Output "[4/4] Checking Git changes & pushing to GitHub..."
 $status = & $gitExe -C $GitRepoDir status --porcelain 2>&1
