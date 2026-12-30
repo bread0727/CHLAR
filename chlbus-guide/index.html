@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.5.1 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v2.5.1 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v2.6.0 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v2.6.0 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.5.1</span>
+        <span class="ver-pill">v2.6.0</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v2.5.1 變更紀錄" data-en="v2.5.1 Changelog">v2.5.1 變更紀錄</h3>
+        <h3 data-zh="v2.6.0 變更紀錄" data-en="v2.6.0 Changelog">v2.6.0 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="編輯模式動態標籤載入：在 /chlbus edit 模式下（包含使用旁觀者模式長距離飛行），系統每 15 tick 同步檢查水平 224 格範圍內已載入區塊的節點與路段限速標籤，並提高 TextDisplay 可視距離（節點 3.5、路段中點 3.0）。退出編輯模式後標籤會隱藏並清除。" data-en="Dynamic Edit Mode marker streaming: while in /chlbus edit (including flying in Spectator mode), a periodic task (every 15 ticks) spawns and maintains TextDisplay labels for nodes and speed-limited segments inside loaded chunks within 224 blocks horizontally, with extended view ranges (3.5 for nodes, 3.0 for segments). Labels are removed when exiting Edit Mode.">編輯模式動態標籤載入：在 /chlbus edit 模式下（包含使用旁觀者模式長距離飛行），系統每 15 tick 同步檢查水平 224 格範圍內已載入區塊的節點與路段限速標籤，並提高 TextDisplay 可視距離（節點 3.5、路段中點 3.0）。退出編輯模式後標籤會隱藏並清除。</li>
-          <li data-zh="長距離路徑粒子顯示：編輯模式粒子軌跡的可視範圍由 96 格擴展至 128 格，並啟用 force 繪製選項，確保高空或遠距離檢視公路區段時仍可看見限速著色路徑（超過 48 格會自動降低採樣密度以減少封包負擔）。" data-en="Extended route curve visibility: Edit Mode particle range is widened from 96 to 128 blocks using forced rendering so highway curves remain visible from a distance (density scales down beyond 48 blocks to reduce packet traffic).">長距離路徑粒子顯示：編輯模式粒子軌跡的可視範圍由 96 格擴展至 128 格，並啟用 force 繪製選項，確保高空或遠距離檢視公路區段時仍可看見限速著色路徑（超過 48 格會自動降低採樣密度以減少封包負擔）。</li>
-          <li data-zh="兩點路段限速刷子（v2.5.0）：Slot 7 動力鐵軌預設為兩點路徑填滿模式。右鍵起點節點後再右鍵終點節點，系統會將兩點之間所有已連線節點設為同一限速，並支援 Slot 8 復原。如需修改單一節點，可在 Speed Editor Slot 31 切換。" data-en="2-Point Speed Brush (v2.5.0): Slot 7 Powered Rail defaults to 2-Point Range Fill. Right-click a start node then an end node to update all linked nodes between them (undoable via Slot 8). Toggle Single Node mode at Speed Editor Slot 31.">兩點路段限速刷子（v2.5.0）：Slot 7 動力鐵軌預設為兩點路徑填滿模式。右鍵起點節點後再右鍵終點節點，系統會將兩點之間所有已連線節點設為同一限速，並支援 Slot 8 復原。如需修改單一節點，可在 Speed Editor Slot 31 切換。</li>
-          <li data-zh="共用路段限速與前車偵測（v2.5.0）：所有經過同一路段的路線預設共用該路段限速（未設定時為 50.0 km/h）；巴士沿前方 120 格實際彎道軌跡偵測同向車輛，保持約 2 至 3 公尺車距，偵測到前車時頂部 BossBar 轉為黃色 Traffic。" data-en="Shared road speeds and car-following (v2.5.0): all routes sharing a segment follow its road speed limit (default 50.0 km/h when unset). Buses sample 120 blocks along the curved path ahead to maintain a 2-3 meter gap; the BossBar turns yellow with 'Traffic' while following.">共用路段限速與前車偵測（v2.5.0）：所有經過同一路段的路線預設共用該路段限速（未設定時為 50.0 km/h）；巴士沿前方 120 格實際彎道軌跡偵測同向車輛，保持約 2 至 3 公尺車距，偵測到前車時頂部 BossBar 轉為黃色 Traffic。</li>
+          <li data-zh="未綁定站點一律飛站（v2.6.0）：除起點（START）與終點（TERMINAL）外，任何中途巴士站必須已綁定該路線（routeId:variantId 或舊版 routeId）才會停靠。即使 Express Mode 為關閉狀態，未綁定的路線也會直接通過，同時修正 /transit info 僅列出實際停靠站。" data-en="Skip unbound stops by default (v2.6.0): aside from START and TERMINAL, intermediate stops are served only if bound to the route (routeId:variantId or legacy routeId). Unbound routes skip the stop even when Express Mode is off, and /transit info matches actual stopping behavior.">未綁定站點一律飛站（v2.6.0）：除起點（START）與終點（TERMINAL）外，任何中途巴士站必須已綁定該路線（routeId:variantId 或舊版 routeId）才會停靠。即使 Express Mode 為關閉狀態，未綁定的路線也會直接通過，同時修正 /transit info 僅列出實際停靠站。</li>
+          <li data-zh="加減速率與自訂數學方程曲線（v2.6.0）：新增各路線獨立設定加速度、煞車率（km/h/s）以及加速與煞車曲線（支援預設曲線或任意數學方程式，例如 t^3、0.5*(1-cos(pi*t))、bezier(0.42,0,0.58,1)）。可於 Route Workstation Slot 16 開啟圖形編輯器，或透過 /chlbus route setaccel / setbrake / setcurve / setbrakecurve 與 /chlbus config 指令調整。" data-en="Configurable acceleration, braking, and custom math equation curves (v2.6.0): routes can now override acceleration/braking rates (km/h/s) and specify mathematical formulas for both acceleration and braking curves (such as t^3, 0.5*(1-cos(pi*t)), or bezier(0.42,0,0.58,1)) via Route Workstation Slot 16 or /chlbus route and /chlbus config commands.">加減速率與自訂數學方程曲線（v2.6.0）：新增各路線獨立設定加速度、煞車率（km/h/s）以及加速與煞車曲線（支援預設曲線或任意數學方程式，例如 t^3、0.5*(1-cos(pi*t))、bezier(0.42,0,0.58,1)）。可於 Route Workstation Slot 16 開啟圖形編輯器，或透過 /chlbus route setaccel / setbrake / setcurve / setbrakecurve 與 /chlbus config 指令調整。</li>
+          <li data-zh="編輯模式動態標籤載入（v2.5.1）：在 /chlbus edit 模式下（包含旁觀者模式長距離飛行），系統每 15 tick 同步檢查水平 224 格範圍內已載入區塊的節點與路段限速標籤，並將粒子軌跡可視範圍擴展至 128 格（啟用 force 繪製）。退出編輯模式後標籤會隱藏並清除。" data-en="Dynamic Edit Mode marker streaming (v2.5.1): while in /chlbus edit (including flying in Spectator mode), TextDisplay labels stream every 15 ticks within 224 blocks horizontally inside loaded chunks, and forced curve particles render up to 128 blocks. Labels clear on exit.">編輯模式動態標籤載入（v2.5.1）：在 /chlbus edit 模式下（包含旁觀者模式長距離飛行），系統每 15 tick 同步檢查水平 224 格範圍內已載入區塊的節點與路段限速標籤，並將粒子軌跡可視範圍擴展至 128 格（啟用 force 繪製）。退出編輯模式後標籤會隱藏並清除。</li>
+          <li data-zh="共用路段限速、兩點速度刷子與前車偵測（v2.5.0）：未設限速路段預設 50.0 km/h；Slot 7 動力鐵軌支援兩點路徑填滿與顏色標示；巴士沿前方 120 格彎道軌跡維持約 2 至 3 公尺車距並顯示黃色 Traffic BossBar。" data-en="Shared road speeds, 2-point brush, and car-following (v2.5.0): unset roads default to 50.0 km/h; Slot 7 fills linked ranges with color-coded curves; buses sample 120 blocks ahead to maintain a 2-3m gap with a yellow Traffic BossBar.">共用路段限速、兩點速度刷子與前車偵測（v2.5.0）：未設限速路段預設 50.0 km/h；Slot 7 動力鐵軌支援兩點路徑填滿與顏色標示；巴士沿前方 120 格彎道軌跡維持約 2 至 3 公尺車距並顯示黃色 Traffic BossBar。</li>
         </ul>
       </div>
     </section>
@@ -481,20 +481,39 @@
       </div>
 
       <!-- Collapsible Curve Simulator -->
-      <details class="accordion">
-        <summary data-zh="進階：加減速曲線模擬器" data-en="Advanced: Acceleration Curve Simulator">進階：加減速曲線模擬器</summary>
+      <details class="accordion" open>
+        <summary data-zh="進階：加減速率與自訂數學方程曲線模擬器" data-en="Advanced: Acceleration Rate and Math Equation Curve Simulator">進階：加減速率與自訂數學方程曲線模擬器</summary>
         <div class="acc-body">
           <div class="curve-top">
             <div id="curveBtns" class="pill-row"></div>
+          </div>
+          <div class="eq-row">
+            <label for="customEqInput" class="slider-lbl" data-zh="自訂方程式（變數 t）：" data-en="Custom Equation (var t):">自訂方程式（變數 t）：</label>
+            <input id="customEqInput" class="eq-input" type="text" placeholder="例如 t^3、0.5*(1-cos(pi*t))、bezier(0.42,0,0.58,1)" />
+            <button id="clearEqBtn" class="chip-btn" type="button" data-zh="清除" data-en="Clear">清除</button>
+          </div>
+          <div id="eqError" class="eq-error"></div>
+          <div class="slider-grid">
             <label class="slider-lbl">
-              <span data-zh="最高車速：" data-en="Max Speed: ">最高車速：</span><strong id="speedVal">80 km/h</strong>
+              <span data-zh="最高車速：" data-en="Max Speed:">最高車速：</span><strong id="speedVal">80 km/h</strong>
               <input id="speedSlider" type="range" min="30" max="140" step="5" value="80" />
+            </label>
+            <label class="slider-lbl">
+              <span data-zh="加速度：" data-en="Accel:">加速度：</span><strong id="accelVal">14 km/h/s</strong>
+              <input id="accelSlider" type="range" min="4" max="50" step="1" value="14" />
+            </label>
+            <label class="slider-lbl">
+              <span data-zh="煞車率：" data-en="Brake:">煞車率：</span><strong id="brakeVal">18 km/h/s</strong>
+              <input id="brakeSlider" type="range" min="4" max="60" step="1" value="18" />
             </label>
           </div>
           <canvas id="curveCanvas" width="800" height="240"></canvas>
           <div class="curve-foot">
             <span id="curveDesc" class="muted"></span>
-            <button id="copyCurveBtn" class="copy-pill" type="button">/chlbus route setcurve 104 smooth2</button>
+            <div class="curve-cmds">
+              <button id="copyCurveBtn" class="copy-pill" type="button">/chlbus route setcurve isb106 smooth2</button>
+              <button id="copyAccelBtn" class="copy-pill" type="button">/chlbus route setaccel isb106 14</button>
+            </div>
           </div>
         </div>
       </details>
@@ -520,7 +539,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.5.1 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v2.6.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 

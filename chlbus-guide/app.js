@@ -182,9 +182,27 @@
       { p: "follow|override", zh: "follow 跟隨路段限速；override 忽略路段限速", en: "follow uses road limits; override ignores them" },
       { p: "[kmh]", zh: "選填。override 模式下的目標速度（10 至 200）", en: "Optional override speed in km/h (10-200)" }
     ]},
-    { cat: "route", perm: "admin", cmd: "/chlbus route setcurve <internalId> <curve>", ex: "/chlbus route setcurve isb106 smooth2", zh: "設定路線使用的加減速曲線。", en: "Set the acceleration curve profile for a route.", args: [
+    { cat: "route", perm: "admin", cmd: "/chlbus route setaccel <internalId> <kmhPerSec|default>", ex: "/chlbus route setaccel isb213x 10", zh: "設定該路線獨立的加速度（km/h/s）；輸入 default 改回套用 config.yml 全域預設值。", en: "Set per-route acceleration rate (km/h/s), or 'default' to inherit config.yml.", args: [
       { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
-      { p: "<curve>", zh: "default / smooth2 / smooth / halfsine / easein / easeout / expdecay / linear", en: "Curve profile name" }
+      { p: "<kmhPerSec|default>", zh: "加速度（1 至 100）或 default", en: "Rate (1-100) or 'default'" }
+    ]},
+    { cat: "route", perm: "admin", cmd: "/chlbus route setbrake <internalId> <kmhPerSec|default>", ex: "/chlbus route setbrake isb213x 16", zh: "設定該路線獨立的煞車減速率（km/h/s）；輸入 default 改回套用 config.yml 全域預設值。", en: "Set per-route braking rate (km/h/s), or 'default' to inherit config.yml.", args: [
+      { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
+      { p: "<kmhPerSec|default>", zh: "煞車率（1 至 120）或 default", en: "Rate (1-120) or 'default'" }
+    ]},
+    { cat: "route", perm: "admin", cmd: "/chlbus route setcurve <internalId> <default|preset|mathEquation...>", ex: "/chlbus route setcurve isb213x bezier(0.42,0,0.58,1)", zh: "設定該路線的加速曲線。支援內建預設名稱或數學方程式（變數 t、p、x；常數 pi、e；函數 sin、cos、sqrt、exp、ln、pow、clamp、smoothstep、smootherstep、power、bezier）。", en: "Set acceleration curve using a preset name or math equation over t in [0,1].", args: [
+      { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
+      { p: "<preset|mathEquation>", zh: "預設名稱或方程式（例如 t^3、0.5*(1-cos(pi*t))、bezier(0.42,0,0.58,1)）", en: "Preset name or equation (for example, t^3 or bezier(0.42,0,0.58,1))" }
+    ]},
+    { cat: "route", perm: "admin", cmd: "/chlbus route setbrakecurve <internalId> <default|preset|mathEquation...>", ex: "/chlbus route setbrakecurve isb213x 1-(1-t)^3", zh: "設定該路線的煞車曲線，語法與加速曲線相同。", en: "Set braking curve using a preset name or math equation.", args: [
+      { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
+      { p: "<preset|mathEquation>", zh: "預設名稱或方程式（例如 1-(1-t)^3、sin(pi*t/2)）", en: "Preset name or equation" }
+    ]},
+    { cat: "edit", perm: "admin", cmd: "/chlbus config <info|setaccel|setbrake|setcurve> ...", ex: "/chlbus config setcurve accel 0.5*(1-cos(pi*t))", zh: "檢視或直接修改 config.yml 中的全域加速度、煞車率與加減速曲線方程式。", en: "View or update global acceleration, braking, and curve equations in config.yml.", args: [
+      { p: "info", zh: "顯示目前全域加速度、煞車率與曲線設定", en: "Show current global motion settings" },
+      { p: "setaccel <kmhPerSec>", zh: "修改全域加速度（1 至 100）", en: "Set global acceleration (1-100)" },
+      { p: "setbrake <kmhPerSec>", zh: "修改全域煞車率（1 至 120）", en: "Set global braking (1-120)" },
+      { p: "setcurve <accel|brake> <expr>", zh: "修改全域加速或煞車曲線預設／方程式", en: "Set global accel or brake curve preset or equation" }
     ]},
     { cat: "route", perm: "admin", cmd: "/chlbus route setexpress <internalId> <true|false>", ex: "/chlbus route setexpress isb106 true", zh: "開關特快模式。開啟後僅停靠明確綁定該方向的巴士站。", en: "Toggle Express Mode (stops only at bound stops for that variant).", args: [
       { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
@@ -301,7 +319,9 @@
   };
 
   const FAQS = [
-    { q: { zh: "在編輯模式下用旁觀者模式飛遠時，節點文字是否會消失？", en: "Do node labels disappear when flying far away in Spectator mode?" }, a: { zh: "v2.5.1 已修正此問題。編輯模式會每 15 tick 動態為水平 224 格範圍內已載入區塊的節點與路段限速中點建立 TextDisplay，並提高可視距離（節點 3.5、路段 3.0）。粒子軌跡範圍亦擴展至 128 格並啟用 force 繪製。僅在執行 /chlbus edit off 或點擊第 9 格退出編輯模式後，標籤才會隱藏並清除。", en: "Fixed in v2.5.1. Edit Mode dynamically maintains TextDisplay labels every 15 ticks for nodes and speed-limited segments inside loaded chunks within 224 blocks horizontally, using extended view ranges (3.5 for nodes, 3.0 for segments). Curve particles render up to 128 blocks with force enabled. Labels disappear only when you exit Edit Mode." } },
+    { q: { zh: "為何先前 ISB 213X 未綁定鹿穗北（#640）仍會停站？", en: "Why did ISB 213X previously stop at Luk Shui North (#640) when unbound?" }, a: { zh: "在 v2.5.1 及更早版本中，當路線的 express-mode 為 false 且站點未寫入該路線的明確變體標籤時，程式預設回傳停靠。v2.6.0 已修正此邏輯：除起點與終點外，所有中途站必須已綁定該路線（routeId:variantId 或舊版 routeId）才會停靠，否則自動飛站通過。", en: "Prior to v2.6.0, routes with express-mode set to false fell back to stopping at unbound stops. Starting in v2.6.0, intermediate stops are served only when bound to the route (routeId:variantId or legacy routeId); unbound routes skip them automatically." } },
+    { q: { zh: "如何自訂加速度、煞車率與數學方程曲線？", en: "How do I customize acceleration, braking, and math equation curves?" }, a: { zh: "開啟 Route Workstation（/chlbus route edit <internalId>）點擊 Slot 16「Accel & Curve」即可調整加速度、煞車率，或輸入數學方程式（例如 t^3、0.5*(1-cos(pi*t))、bezier(0.42,0,0.58,1)）。亦可直接使用 /chlbus route setaccel、setbrake、setcurve、setbrakecurve 或 /chlbus config 指令。", en: "Open Route Workstation (/chlbus route edit <internalId>) and click Slot 16 (Accel and Curve) to adjust rates or enter math formulas such as t^3, 0.5*(1-cos(pi*t)), or bezier(0.42,0,0.58,1). You can also use /chlbus route setaccel, setbrake, setcurve, setbrakecurve, and /chlbus config." } },
+    { q: { zh: "在編輯模式下用旁觀者模式飛遠時，節點文字是否會消失？", en: "Do node labels disappear when flying far away in Spectator mode?" }, a: { zh: "v2.5.1 起已修正此問題。編輯模式會每 15 tick 動態為水平 224 格範圍內已載入區塊的節點與路段限速中點建立 TextDisplay，並提高可視距離（節點 3.5、路段 3.0）。粒子軌跡範圍亦擴展至 128 格並啟用 force 繪製。僅在執行 /chlbus edit off 或點擊第 9 格退出編輯模式後，標籤才會隱藏並清除。", en: "Fixed since v2.5.1. Edit Mode dynamically maintains TextDisplay labels every 15 ticks for nodes and speed-limited segments inside loaded chunks within 224 blocks horizontally, using extended view ranges (3.5 for nodes, 3.0 for segments). Curve particles render up to 128 blocks with force enabled. Labels disappear only when you exit Edit Mode." } },
     { q: { zh: "為何建立路線時需輸入兩個編號（例如 isb106 與 106）？", en: "Why does route create require two IDs (for example, isb106 and 106)?" }, a: { zh: "第一個參數為內部唯一 ID（存檔於 routes/isb106.yml，避免不同公司使用相同號碼時衝突）；第二個為對外顯示於站牌與名牌的編號（106）。兩者皆可於 Route Workstation Slot 10 分別修改。", en: "The first is the unique internal ID (saved as routes/isb106.yml) so multiple companies can share route numbers. The second is the public display number shown on signs and nametags. Both can be changed at Route Workstation Slot 10." } },
     { q: { zh: "為何站牌只顯示 106，未顯示公司名稱？", en: "Why does a stop sign show only 106 without the company name?" }, a: { zh: "該路線尚未綁定 company-id。請執行 /chlbus route setcompany isb106 isb，或於 Route Workstation Slot 11 切換綁定公司，站牌會隨即刷新顯示「ISB 106」。", en: "The route has no company-id bound yet. Run /chlbus route setcompany isb106 isb or assign one at Route Workstation Slot 11." } },
     { q: { zh: "如何配合預設 50 km/h 與公路限速？", en: "How should default 50 km/h and highway limits be combined?" }, a: { zh: "一般市區道路可保留未設定狀態，系統會套用 50.0 km/h。公路區段請使用 /chlbus node setspeedrange <起> <終> 100 或第 7 格 Speed Brush 刷設 80、100 或 120 km/h，急彎設為 30 km/h。巴士由高速進入未設定路段時會提前減速回 50 km/h。", en: "Leave standard urban nodes unset to use 50.0 km/h. Apply 80, 100, or 120 km/h to highway segments using Slot 7 Speed Brush or /chlbus node setspeedrange, and 30 km/h on sharp curves. Buses decelerate back to 50 km/h automatically upon exiting a fast zone." } },
@@ -309,7 +329,7 @@
     { q: { zh: "如何使用紫水晶放置木頭告示牌？", en: "How do I place a wooden stop sign with the Amethyst Shard?" }, a: { zh: "在 Node Inspector 點擊頂部的 Place Bus Stop Sign，然後持有第 4 格紫水晶右鍵牆面、地面或天花板底部，選擇 12 款木材樣式之一即可生成並自動綁定。", en: "Click Place Bus Stop Sign in Node Inspector, then right-click a wall, floor, or ceiling with Slot 4 (Amethyst Shard) and choose one of the 12 wood textures to generate and bind the sign." } },
     { q: { zh: "回程終點與去程起點為同一節點時如何處理？", en: "What happens when the inbound terminus and outbound start share a node?" }, a: { zh: "站牌介面會自動隱藏僅供下客的終點方向，只列出可發車的方向按鈕，並阻止在非循環線終點發車。", en: "Stop signs hide the alighting-only terminating direction and prevent reverse spawning at non-circular terminals." } },
     { q: { zh: "一般乘客是否能進入編輯介面？", en: "Can regular passengers open edit menus?" }, a: { zh: "不能。巴士站告示牌對一般玩家僅提供發車與乘車功能。", en: "No. Stop signs are passenger-only for regular players." } },
-    { q: { zh: "升級至 v2.5.1 後原有路線資料是否保留？", en: "Are existing route files compatible with v2.5.1?" }, a: { zh: "保留。所有 YAML 資料格式維持向下相容，無需重建路線。", en: "Yes. All YAML formats remain backward-compatible with no route migration required." } }
+    { q: { zh: "升級至 v2.6.0 後原有路線資料是否保留？", en: "Are existing route files compatible with v2.6.0?" }, a: { zh: "保留。所有 YAML 資料格式維持向下相容，無需重建路線。", en: "Yes. All YAML formats remain backward-compatible with no route migration required." } }
   ];
 
   const CFG = [
@@ -511,12 +531,171 @@
     bindCopy();
   }
 
+  function evalCubicBezier1D(u, p1, p2) {
+    const inv = 1 - u;
+    return 3 * inv * inv * u * p1 + 3 * inv * u * u * p2 + u * u * u;
+  }
+
+  function evalCubicBezierDeriv1D(u, p1, p2) {
+    const inv = 1 - u;
+    return 3 * inv * inv * p1 + 6 * inv * u * (p2 - p1) + 3 * u * u * (1 - p2);
+  }
+
+  function solveCubicBezier(t, x1, y1, x2, y2) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    const cx1 = Math.max(0, Math.min(1, x1));
+    const cx2 = Math.max(0, Math.min(1, x2));
+    let u = t;
+    for (let i = 0; i < 8; i++) {
+      const err = evalCubicBezier1D(u, cx1, cx2) - t;
+      if (Math.abs(err) < 1e-6) return evalCubicBezier1D(u, y1, y2);
+      const dx = evalCubicBezierDeriv1D(u, cx1, cx2);
+      if (Math.abs(dx) < 1e-6) break;
+      u -= err / dx;
+      if (u < 0 || u > 1) break;
+    }
+    let lo = 0, hi = 1;
+    u = t;
+    for (let i = 0; i < 24; i++) {
+      const x = evalCubicBezier1D(u, cx1, cx2);
+      if (Math.abs(x - t) < 1e-6) break;
+      if (x < t) lo = u; else hi = u;
+      u = 0.5 * (lo + hi);
+    }
+    return evalCubicBezier1D(u, y1, y2);
+  }
+
+  function compileMathCurve(raw) {
+    let src = (raw || "").trim();
+    const low = src.toLowerCase();
+    if (low.startsWith("expr:") || low.startsWith("math:")) src = src.slice(5).trim();
+    if (src.length === 0) throw new Error(lang === "zh" ? "方程式不可為空白。" : "Equation cannot be empty.");
+    let pos = 0;
+    let depth = 0;
+    const skip = () => { while (pos < src.length && /\s/.test(src[pos])) pos++; };
+    const peek = () => { skip(); return pos < src.length ? src[pos] : ""; };
+    const match = ch => { if (peek() === ch) { pos++; return true; } return false; };
+    const canImpMul = () => { const c = peek(); return c === "(" || /[a-zA-Z_]/.test(c); };
+
+    function parseAddSub() {
+      let left = parseMulDiv();
+      while (true) {
+        const c = peek();
+        if (c === "+") { pos++; const r = parseMulDiv(), l = left; left = t => l(t) + r(t); }
+        else if (c === "-") { pos++; const r = parseMulDiv(), l = left; left = t => l(t) - r(t); }
+        else return left;
+      }
+    }
+    function parseMulDiv() {
+      let left = parseUnary();
+      while (true) {
+        const c = peek();
+        if (c === "*") { pos++; const r = parseUnary(), l = left; left = t => l(t) * r(t); }
+        else if (c === "/") { pos++; const r = parseUnary(), l = left; left = t => l(t) / r(t); }
+        else if (canImpMul()) { const r = parseUnary(), l = left; left = t => l(t) * r(t); }
+        else return left;
+      }
+    }
+    function parseUnary() {
+      const c = peek();
+      if (c === "+") { pos++; return parseUnary(); }
+      if (c === "-") { pos++; const inner = parseUnary(); return t => -inner(t); }
+      return parsePower();
+    }
+    function parsePower() {
+      const base = parsePrimary();
+      if (peek() === "^") { pos++; const exp = parseUnary(); return t => Math.pow(base(t), exp(t)); }
+      return base;
+    }
+    function parsePrimary() {
+      if (++depth > 32) throw new Error("Max nesting depth exceeded.");
+      try {
+        const c = peek();
+        if (c === "") throw new Error("Unexpected end of equation.");
+        if (c === "(") {
+          pos++;
+          const inner = parseAddSub();
+          if (match(")") === false) throw new Error("Missing closing ')'.");
+          return inner;
+        }
+        if (/[0-9.]/.test(c)) {
+          const st = pos;
+          while (pos < src.length && /[0-9.]/.test(src[pos])) pos++;
+          const num = Number(src.slice(st, pos));
+          if (Number.isNaN(num)) throw new Error("Invalid number.");
+          return () => num;
+        }
+        if (/[a-zA-Z_]/.test(c)) {
+          const st = pos;
+          while (pos < src.length && /[a-zA-Z0-9_]/.test(src[pos])) pos++;
+          const name = src.slice(st, pos).toLowerCase();
+          if (peek() === "(") {
+            pos++;
+            const args = [];
+            if (peek() !== ")") {
+              args.push(parseAddSub());
+              while (match(",")) args.push(parseAddSub());
+            }
+            if (match(")") === false) throw new Error("Missing ')' after " + name + ".");
+            const req = n => { if (args.length !== n) throw new Error(name + "() expects " + n + " arg(s)."); };
+            switch (name) {
+              case "sin": req(1); return t => Math.sin(args[0](t));
+              case "cos": req(1); return t => Math.cos(args[0](t));
+              case "tan": req(1); return t => Math.tan(args[0](t));
+              case "asin": req(1); return t => Math.asin(args[0](t));
+              case "acos": req(1); return t => Math.acos(args[0](t));
+              case "atan": req(1); return t => Math.atan(args[0](t));
+              case "sqrt": req(1); return t => Math.sqrt(args[0](t));
+              case "abs": req(1); return t => Math.abs(args[0](t));
+              case "exp": req(1); return t => Math.exp(args[0](t));
+              case "ln": case "log": req(1); return t => Math.log(args[0](t));
+              case "log10": req(1); return t => Math.log10(args[0](t));
+              case "smoothstep": req(1); return t => { const v = Math.max(0, Math.min(1, args[0](t))); return v * v * (3 - 2 * v); };
+              case "smootherstep": req(1); return t => { const v = Math.max(0, Math.min(1, args[0](t))); return v * v * v * (v * (v * 6 - 15) + 10); };
+              case "power": req(1); return t => Math.pow(t, args[0](t));
+              case "pow": req(2); return t => Math.pow(args[0](t), args[1](t));
+              case "min": req(2); return t => Math.min(args[0](t), args[1](t));
+              case "max": req(2); return t => Math.max(args[0](t), args[1](t));
+              case "clamp": req(3); return t => Math.max(args[1](t), Math.min(args[2](t), args[0](t)));
+              case "bezier":
+                if (args.length === 2) return t => solveCubicBezier(t, 0.33, args[0](t), 0.67, args[1](t));
+                if (args.length === 4) return t => solveCubicBezier(t, args[0](t), args[1](t), args[2](t), args[3](t));
+                throw new Error("bezier() expects 2 or 4 args.");
+              default: throw new Error("Unknown function: " + name);
+            }
+          }
+          if (name === "t" || name === "p" || name === "x") return t => t;
+          if (name === "pi") return () => Math.PI;
+          if (name === "e") return () => Math.E;
+          throw new Error("Unknown symbol: " + name);
+        }
+        throw new Error("Unexpected character: " + c);
+      } finally {
+        depth--;
+      }
+    }
+
+    const root = parseAddSub();
+    if (peek() !== "") throw new Error("Unexpected character: " + src[pos]);
+    return t => {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      const v = root(t);
+      if (Number.isFinite(v) === false) return NaN;
+      return Math.max(0, Math.min(1, v));
+    };
+  }
+
   function renderCurves() {
     document.getElementById("curveBtns").innerHTML = Object.keys(CURVES).map(k =>
-      `<button type="button" class="chip-btn ${k === selectedCurve ? "active" : ""}" data-c="${k}">${k}</button>`
+      `<button type="button" class="chip-btn ${k === selectedCurve && (document.getElementById("customEqInput").value.trim() === "") ? "active" : ""}" data-c="${k}">${k}</button>`
     ).join("");
     document.querySelectorAll("#curveBtns .chip-btn").forEach(b => b.addEventListener("click", () => {
-      selectedCurve = b.dataset.c; renderCurves(); drawCurve();
+      document.getElementById("customEqInput").value = "";
+      selectedCurve = b.dataset.c;
+      renderCurves();
+      drawCurve();
     }));
     drawCurve();
   }
@@ -525,35 +704,88 @@
     const canvas = document.getElementById("curveCanvas");
     const ctx = canvas.getContext("2d");
     const maxKmh = Number(document.getElementById("speedSlider").value);
+    const accelRate = Number(document.getElementById("accelSlider").value);
+    const brakeRate = Number(document.getElementById("brakeSlider").value);
     document.getElementById("speedVal").textContent = `${maxKmh} km/h`;
-    const c = CURVES[selectedCurve];
-    document.getElementById("curveDesc").textContent = `${selectedCurve} · ${c[lang]}`;
-    const btn = document.getElementById("copyCurveBtn");
-    const cmd = `/chlbus route setcurve 104 ${selectedCurve.toLowerCase()}`;
-    btn.textContent = cmd;
-    btn.onclick = () => copyText(cmd);
+    document.getElementById("accelVal").textContent = `${accelRate} km/h/s`;
+    document.getElementById("brakeVal").textContent = `${brakeRate} km/h/s`;
+
+    const eqRaw = document.getElementById("customEqInput").value.trim();
+    const errEl = document.getElementById("eqError");
+    let evalFn = CURVES[selectedCurve].fn;
+    let specLabel = selectedCurve.toLowerCase();
+    let descText = `${selectedCurve} · ${CURVES[selectedCurve][lang]}`;
+    errEl.textContent = "";
+
+    if (eqRaw.length > 0) {
+      try {
+        const compiled = compileMathCurve(eqRaw);
+        const testVals = [0.25, 0.5, 0.75].map(t => compiled(t));
+        if (testVals.some(v => Number.isFinite(v) === false)) {
+          throw new Error(lang === "zh" ? "方程式在區間內產生 NaN 或無限大。" : "Equation yields NaN or Infinity.");
+        }
+        evalFn = compiled;
+        specLabel = eqRaw;
+        descText = `f(0.25)=${testVals[0].toFixed(2)}, f(0.5)=${testVals[1].toFixed(2)}, f(0.75)=${testVals[2].toFixed(2)}`;
+      } catch (e) {
+        errEl.textContent = e.message;
+      }
+    } else {
+      const s = [0.25, 0.5, 0.75].map(t => evalFn(t).toFixed(2));
+      descText += ` | f(0.25)=${s[0]}, f(0.5)=${s[1]}, f(0.75)=${s[2]}`;
+    }
+
+    document.getElementById("curveDesc").textContent = descText;
+    const cmdCurve = `/chlbus route setcurve isb106 ${specLabel}`;
+    const btnCurve = document.getElementById("copyCurveBtn");
+    btnCurve.textContent = cmdCurve;
+    btnCurve.onclick = () => copyText(cmdCurve);
+
+    const cmdAccel = `/chlbus route setaccel isb106 ${accelRate}`;
+    const btnAccel = document.getElementById("copyAccelBtn");
+    btnAccel.textContent = cmdAccel;
+    btnAccel.onclick = () => copyText(cmdAccel);
+
+    const tAccel = Math.max(0.6, maxKmh / accelRate);
+    const tCruise = Math.max(2.0, (tAccel + maxKmh / brakeRate) * 0.35);
+    const tBrake = Math.max(0.6, maxKmh / brakeRate);
+    const tTotal = tAccel + tCruise + tBrake;
 
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    const padL = 48, padR = 20, padT = 20, padB = 30;
+    const padL = 52, padR = 20, padT = 20, padB = 34;
     const pw = w - padL - padR, ph = h - padT - padB;
     const dark = document.documentElement.dataset.theme === "dark";
 
     ctx.strokeStyle = dark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.1)";
+    ctx.fillStyle = dark ? "#a1b0c7" : "#526074";
+    ctx.font = "12px ui-monospace, monospace";
     for (let i = 0; i <= 4; i++) {
       const y = padT + (ph * i) / 4;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
-      ctx.fillStyle = dark ? "#a1b0c7" : "#526074";
-      ctx.font = "12px ui-monospace, monospace";
       ctx.textAlign = "right";
       ctx.fillText(String(Math.round(maxKmh * (1 - i / 4))), padL - 8, y + 4);
     }
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 4; i++) {
+      const x = padL + (pw * i) / 4;
+      ctx.fillText(((tTotal * i) / 4).toFixed(1) + "s", x, h - 10);
+    }
 
     ctx.beginPath();
-    for (let i = 0; i <= 120; i++) {
-      const t = i / 120;
-      const r = t < 0.4 ? c.fn(t / 0.4) : t < 0.65 ? 1 : 1 - c.fn((t - 0.65) / 0.35);
-      const x = padL + t * pw, y = padT + (1 - r) * ph;
+    const samples = 180;
+    for (let i = 0; i <= samples; i++) {
+      const sec = (tTotal * i) / samples;
+      let r = 1;
+      if (sec < tAccel) {
+        r = evalFn(sec / tAccel);
+      } else if (sec > tAccel + tCruise) {
+        r = 1 - evalFn((sec - tAccel - tCruise) / tBrake);
+      }
+      if (Number.isFinite(r) === false) r = 0;
+      r = Math.max(0, Math.min(1, r));
+      const x = padL + (i / samples) * pw;
+      const y = padT + (1 - r) * ph;
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.strokeStyle = dark ? "#38bdf8" : "#0284c7";
@@ -762,6 +994,13 @@
   });
   document.getElementById("cmdSearch").addEventListener("input", renderCmds);
   document.getElementById("speedSlider").addEventListener("input", drawCurve);
+  document.getElementById("accelSlider").addEventListener("input", drawCurve);
+  document.getElementById("brakeSlider").addEventListener("input", drawCurve);
+  document.getElementById("customEqInput").addEventListener("input", drawCurve);
+  document.getElementById("clearEqBtn").addEventListener("click", () => {
+    document.getElementById("customEqInput").value = "";
+    renderCurves();
+  });
 
   document.getElementById("btnDirect").addEventListener("click", () => {
     linkMode = "direct";

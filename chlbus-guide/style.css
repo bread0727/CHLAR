@@ -552,6 +552,11 @@ html[data-theme="dark"] .mock-wool.magenta { background: rgba(192, 132, 252, 0.1
 
 .curve-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
 .slider-lbl { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.slider-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; align-items: center; }
+.eq-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.eq-input { flex: 1; min-width: 240px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.eq-error { font-size: 13px; color: #dc2626; margin: 4px 0 8px; min-height: 18px; }
+.curve-cmds { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #curveCanvas { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--border); }
 .curve-foot { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 
