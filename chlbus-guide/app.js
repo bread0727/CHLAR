@@ -128,6 +128,8 @@
 
   const COMMANDS = [
     { cat: "player", perm: "use", cmd: "/chlbus bell", ex: "/chlbus bell", zh: "乘車時觸發落車鐘，頂部 BossBar 轉為紅色並播放提示音。", en: "Ring the stop request bell while riding (BossBar turns red with a chime).", args: [] },
+    { cat: "player", perm: "use", cmd: "/chlbus continue", ex: "/chlbus continue", zh: "巴士抵達總站等待換向或循環下一圈時，立即出發前往下一程。", en: "Immediately depart on the next leg while waiting at a terminal (Outbound/Inbound or Circular).", args: [] },
+    { cat: "player", perm: "use", cmd: "/chlbus alight", ex: "/chlbus alight", zh: "從目前搭乘的巴士下車並隱藏頂部 BossBar。", en: "Exit the current bus and clear the passenger BossBar.", args: [] },
     { cat: "player", perm: "use", cmd: "/transit info [internalId] [variantId] [direction]", ex: "/transit info isb106 inbound inbound", zh: "查詢路線公司、編號、方向、目的地與沿途巴士站清單。", en: "Display route company, number, direction, destination, and stop list.", args: [
       { p: "[internalId]", zh: "路線內部 ID（例如 isb106）", en: "Route internal ID" },
       { p: "[variantId]", zh: "變體 ID（例如 main、inbound）", en: "Variant ID" },
@@ -182,6 +184,10 @@
       { p: "follow|override", zh: "follow 跟隨路段限速；override 忽略路段限速", en: "follow uses road limits; override ignores them" },
       { p: "[kmh]", zh: "選填。override 模式下的目標速度（10 至 200）", en: "Optional override speed in km/h (10-200)" }
     ]},
+    { cat: "route", perm: "admin", cmd: "/chlbus route setlength <internalId> <2-20|default>", ex: "/chlbus route setlength isb106 12", zh: "設定該路線每層車卡數（2 至 20 卡；單層 2 至 20 座，雙層 4 至 40 座）。輸入 default 恢復套用 config.yml 預設長度。", en: "Set per-route bus length in cars per deck (2-20), or 'default' to inherit config.yml.", args: [
+      { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
+      { p: "<2-20|default>", zh: "每層車卡數（2 至 20）或 default", en: "Cars per deck (2-20) or 'default'" }
+    ]},
     { cat: "route", perm: "admin", cmd: "/chlbus route setaccel <internalId> <kmhPerSec|default>", ex: "/chlbus route setaccel isb213x 10", zh: "設定該路線獨立的加速度（km/h/s）；輸入 default 改回套用 config.yml 全域預設值。", en: "Set per-route acceleration rate (km/h/s), or 'default' to inherit config.yml.", args: [
       { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
       { p: "<kmhPerSec|default>", zh: "加速度（1 至 100）或 default", en: "Rate (1-100) or 'default'" }
@@ -198,11 +204,13 @@
       { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
       { p: "<preset|mathEquation>", zh: "預設名稱或方程式（例如 1-(1-t)^3、sin(pi*t/2)）", en: "Preset name or equation" }
     ]},
-    { cat: "edit", perm: "admin", cmd: "/chlbus config <info|setaccel|setbrake|setcurve> ...", ex: "/chlbus config setcurve accel 0.5*(1-cos(pi*t))", zh: "檢視或直接修改 config.yml 中的全域加速度、煞車率與加減速曲線方程式。", en: "View or update global acceleration, braking, and curve equations in config.yml.", args: [
-      { p: "info", zh: "顯示目前全域加速度、煞車率與曲線設定", en: "Show current global motion settings" },
+    { cat: "edit", perm: "admin", cmd: "/chlbus config <info|setaccel|setbrake|setcurve|setlength|setcontinue> ...", ex: "/chlbus config setlength 12", zh: "檢視或修改 config.yml 中的全域加速度、煞車率、曲線方程式、預設車長與總站續程開關。", en: "View or update global motion, curve, bus length, and terminal continuation settings in config.yml.", args: [
+      { p: "info", zh: "顯示目前全域設定值", en: "Show current global settings" },
       { p: "setaccel <kmhPerSec>", zh: "修改全域加速度（1 至 100）", en: "Set global acceleration (1-100)" },
       { p: "setbrake <kmhPerSec>", zh: "修改全域煞車率（1 至 120）", en: "Set global braking (1-120)" },
-      { p: "setcurve <accel|brake> <expr>", zh: "修改全域加速或煞車曲線預設／方程式", en: "Set global accel or brake curve preset or equation" }
+      { p: "setcurve <accel|brake> <expr>", zh: "修改全域加速或煞車曲線預設／方程式", en: "Set global accel or brake curve preset or equation" },
+      { p: "setlength <2-20>", zh: "修改全域預設巴士長度（每層 2 至 20 卡）", en: "Set global default bus length (2-20 cars/deck)" },
+      { p: "setcontinue <true|false>", zh: "啟用或停用總站免下車續程功能", en: "Enable or disable terminal continuation globally" }
     ]},
     { cat: "route", perm: "admin", cmd: "/chlbus route setexpress <internalId> <true|false>", ex: "/chlbus route setexpress isb106 true", zh: "開關特快模式。開啟後僅停靠明確綁定該方向的巴士站。", en: "Toggle Express Mode (stops only at bound stops for that variant).", args: [
       { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
@@ -253,13 +261,14 @@
       { p: "<routeId>", zh: "路線內部 ID", en: "Route internal ID" },
       { p: "<variantId>", zh: "要刪除的變體 ID", en: "Variant ID to delete" }
     ]},
-    { cat: "route", perm: "admin", cmd: "/chlbus spawn <routeId> [variant|here] [single|double] [auto|driver] [B|C] [here|nodeId]", ex: "/chlbus spawn isb106 inbound double auto B here", zh: "手動發出一輛指定參數的巴士。", en: "Manually spawn a bus with explicit parameters.", args: [
+    { cat: "route", perm: "admin", cmd: "/chlbus spawn <routeId> [variant|here] [single|double] [auto|driver] [B|C] [here|nodeId] [lengthCars]", ex: "/chlbus spawn isb106 inbound double auto B here 12", zh: "手動發出一輛指定參數與長度的巴士。", en: "Manually spawn a bus with explicit parameters and car count.", args: [
       { p: "<routeId>", zh: "路線內部 ID", en: "Route internal ID" },
       { p: "[variant|here]", zh: "變體 ID 或 here", en: "Variant ID or 'here'" },
-      { p: "[single|double]", zh: "single（10 座）或 double（20 座）", en: "single or double decker" },
+      { p: "[single|double]", zh: "single 或 double（雙層）", en: "single or double decker" },
       { p: "[auto|driver]", zh: "auto 自動駕駛或 driver 手動駕駛", en: "auto or driver mode" },
       { p: "[B|C]", zh: "名牌格式 B 或 C", en: "Nametag format B or C" },
-      { p: "[here|nodeId]", zh: "here 或指定節點 ID", en: "'here' or node ID" }
+      { p: "[here|nodeId]", zh: "here 或指定節點 ID", en: "'here' or node ID" },
+      { p: "[lengthCars]", zh: "選填。單次發車每層車卡數（2 至 20）", en: "Optional per-deck car count (2-20)" }
     ]},
     { cat: "switch", perm: "admin", cmd: "/chlbus node speed [nodeId]", ex: "/chlbus node speed 200", zh: "開啟速度編輯器／速度畫筆 GUI。", en: "Open the Speed Editor / Speed Brush GUI.", args: [
       { p: "[nodeId]", zh: "選填節點編號，省略則使用準心指向節點", en: "Optional node ID (defaults to aimed node)" }
@@ -319,6 +328,8 @@
   };
 
   const FAQS = [
+    { q: { zh: "乘客如何從去程直接續搭回程，或在循環線續搭下一圈？", en: "How can passengers continue from Outbound to Inbound or the next Circular lap without respawning?" }, a: { zh: "v2.7.0 起，巴士抵達總站時若偵測到反方向變體（共用總站或 160 格內鄰近回程站）或循環線下一圈，會在聊天欄顯示「立即續程發車（/chlbus continue）」與「下車（/chlbus alight）」按鈕。乘客只需留在座位上，倒數結束後系統會保留座位切換方向並繼續行駛；點擊「立即續程發車」則可提早出發。", en: "Starting in v2.7.0, when a bus arrives at a terminal with a valid return variant (shared node or within 160 blocks) or circular loop, chat shows clickable Continue Now (/chlbus continue) and Alight (/chlbus alight) buttons. Stay seated to auto-continue when the countdown ends, or click Continue Now to depart immediately." } },
+    { q: { zh: "如何自訂巴士的長度（車卡數量）？", en: "How do I customize bus length (number of cars)?" }, a: { zh: "開啟 Route Workstation（/chlbus route edit <internalId>）於 Slot 14 使用 Shift + 左／右鍵增減 1 卡（或按 Q 輸入 2 至 20），亦可執行 /chlbus route setlength <internalId> <2-20|default>、/chlbus config setlength <2-20>，或在 /chlbus spawn 第 8 參數指定單次長度。雙層巴士總座位數為每層車卡數的 2 倍。", en: "Use Route Workstation Slot 14 (Shift+click or Q), /chlbus route setlength <internalId> <2-20|default>, /chlbus config setlength <2-20>, or the 8th argument of /chlbus spawn. Double-deckers carry twice as many total seats as cars per deck." } },
     { q: { zh: "為何先前 ISB 213X 未綁定鹿穗北（#640）仍會停站？", en: "Why did ISB 213X previously stop at Luk Shui North (#640) when unbound?" }, a: { zh: "在 v2.5.1 及更早版本中，當路線的 express-mode 為 false 且站點未寫入該路線的明確變體標籤時，程式預設回傳停靠。v2.6.0 已修正此邏輯：除起點與終點外，所有中途站必須已綁定該路線（routeId:variantId 或舊版 routeId）才會停靠，否則自動飛站通過。", en: "Prior to v2.6.0, routes with express-mode set to false fell back to stopping at unbound stops. Starting in v2.6.0, intermediate stops are served only when bound to the route (routeId:variantId or legacy routeId); unbound routes skip them automatically." } },
     { q: { zh: "如何自訂加速度、煞車率與數學方程曲線？", en: "How do I customize acceleration, braking, and math equation curves?" }, a: { zh: "開啟 Route Workstation（/chlbus route edit <internalId>）點擊 Slot 16「Accel & Curve」即可調整加速度、煞車率，或輸入數學方程式（例如 t^3、0.5*(1-cos(pi*t))、bezier(0.42,0,0.58,1)）。亦可直接使用 /chlbus route setaccel、setbrake、setcurve、setbrakecurve 或 /chlbus config 指令。", en: "Open Route Workstation (/chlbus route edit <internalId>) and click Slot 16 (Accel and Curve) to adjust rates or enter math formulas such as t^3, 0.5*(1-cos(pi*t)), or bezier(0.42,0,0.58,1). You can also use /chlbus route setaccel, setbrake, setcurve, setbrakecurve, and /chlbus config." } },
     { q: { zh: "在編輯模式下用旁觀者模式飛遠時，節點文字是否會消失？", en: "Do node labels disappear when flying far away in Spectator mode?" }, a: { zh: "v2.5.1 起已修正此問題。編輯模式會每 15 tick 動態為水平 224 格範圍內已載入區塊的節點與路段限速中點建立 TextDisplay，並提高可視距離（節點 3.5、路段 3.0）。粒子軌跡範圍亦擴展至 128 格並啟用 force 繪製。僅在執行 /chlbus edit off 或點擊第 9 格退出編輯模式後，標籤才會隱藏並清除。", en: "Fixed since v2.5.1. Edit Mode dynamically maintains TextDisplay labels every 15 ticks for nodes and speed-limited segments inside loaded chunks within 224 blocks horizontally, using extended view ranges (3.5 for nodes, 3.0 for segments). Curve particles render up to 128 blocks with force enabled. Labels disappear only when you exit Edit Mode." } },
@@ -329,11 +340,13 @@
     { q: { zh: "如何使用紫水晶放置木頭告示牌？", en: "How do I place a wooden stop sign with the Amethyst Shard?" }, a: { zh: "在 Node Inspector 點擊頂部的 Place Bus Stop Sign，然後持有第 4 格紫水晶右鍵牆面、地面或天花板底部，選擇 12 款木材樣式之一即可生成並自動綁定。", en: "Click Place Bus Stop Sign in Node Inspector, then right-click a wall, floor, or ceiling with Slot 4 (Amethyst Shard) and choose one of the 12 wood textures to generate and bind the sign." } },
     { q: { zh: "回程終點與去程起點為同一節點時如何處理？", en: "What happens when the inbound terminus and outbound start share a node?" }, a: { zh: "站牌介面會自動隱藏僅供下客的終點方向，只列出可發車的方向按鈕，並阻止在非循環線終點發車。", en: "Stop signs hide the alighting-only terminating direction and prevent reverse spawning at non-circular terminals." } },
     { q: { zh: "一般乘客是否能進入編輯介面？", en: "Can regular passengers open edit menus?" }, a: { zh: "不能。巴士站告示牌對一般玩家僅提供發車與乘車功能。", en: "No. Stop signs are passenger-only for regular players." } },
-    { q: { zh: "升級至 v2.6.0 後原有路線資料是否保留？", en: "Are existing route files compatible with v2.6.0?" }, a: { zh: "保留。所有 YAML 資料格式維持向下相容，無需重建路線。", en: "Yes. All YAML formats remain backward-compatible with no route migration required." } }
+    { q: { zh: "升級至 v2.7.0 後原有路線資料是否保留？", en: "Are existing route files compatible with v2.7.0?" }, a: { zh: "保留。所有 YAML 資料格式維持向下相容，無需重建路線。", en: "Yes. All YAML formats remain backward-compatible with no route migration required." } }
   ];
 
   const CFG = [
     ["default-road-speed-kmh", "50.0", { zh: "未設限速節點的共用路段預設速度（km/h）", en: "Default speed for unset shared road nodes (km/h)" }],
+    ["default-bus-length-cars", "10", { zh: "預設每層車卡數量（2 至 20；雙層總座位為兩倍）", en: "Default cars per deck (2-20; doubled for double-deckers)" }],
+    ["allow-terminal-continue", "true", { zh: "允許乘客於總站免下車續搭回程或循環下一圈", en: "Allow seamless terminal continuation for seated passengers" }],
     ["default-driver-max-speed-kmh", "65.0", { zh: "司機模式獨立覆寫未指定時的預設上限（km/h）", en: "Default Driver Mode max speed when overriding (km/h)" }],
     ["traffic-lookahead-blocks", "120.0", { zh: "前車偵測路徑採樣距離（格）", en: "Traffic look-ahead path distance (blocks)" }],
     ["following-gap-meters", "2.5", { zh: "跟車目標車距（公尺，硬停車門檻 2.1 至 2.3m）", en: "Target car-following gap (meters)" }],
