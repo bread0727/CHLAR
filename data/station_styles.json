@@ -1,23 +1,26 @@
 {
-    "_default":  {
-                     "pillarBg":  "#545454"
-                 },
-    "Origin":  {
-                   "pillarBg":  "#FFEC9E"
-               },
-    "Tokiwagawa":  {
-                       "pillarBg":  "#50C8C4"
-                   },
-    "Upper Plains":  {
-                         "pillarBg":  "#545454"
-                     },
-    "Citadelux":  {
-                      "pillarBg":  "#C8102E"
-                  },
-    "Lunebend":  {
-                     "pillarBg":  "#FFF942"
-                 },
-    "Vermilion Bridge":  {
-                             "pillarBg":  "#E34234"
-                         }
+  "_default": {
+    "pillarBg": "#545454"
+  },
+  "Origin": {
+    "pillarBg": "#FFEC9E"
+  },
+  "Tokiwagawa": {
+    "pillarBg": "#50C8C4"
+  },
+  "Upper Plains": {
+    "pillarBg": "#545454"
+  },
+  "Citadelux": {
+    "pillarBg": "#C8102E"
+  },
+  "Lunebend": {
+    "pillarBg": "#FFF942"
+  },
+  "Vermilion Bridge": {
+    "pillarBg": "#E34234"
+  },
+  "Kwun Wui Village": {
+    "pillarBg": "#6F4E2F"
+  }
 }
