@@ -282,6 +282,7 @@ html[data-theme="dark"] .chip-btn.active { color: #06131f; }
 .boss-fill { height: 100%; transition: width 0.3s ease; }
 .boss-fill.blue { background: #38bdf8; }
 .boss-fill.green { background: #34d399; }
+.boss-fill.yellow { background: #facc15; }
 .boss-fill.red { background: #f87171; }
 
 /* Hotbar */
