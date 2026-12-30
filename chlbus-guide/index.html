@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.4.0 使用指南</title>
-  <meta name="description" content="CHLBus v2.4.0 巴士插件超清晰互動教學網站（繁體中文 / English）" />
+  <title>CHLBus v2.5.0 操作與技術文件</title>
+  <meta name="description" content="CHLBus v2.5.0 巴士插件操作手冊與指令參考文件（繁體中文 / English）" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.4.0</span>
+        <span class="ver-pill">v2.5.0</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">🌙 深色</button>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="✨ v2.4.0 重大更新" data-en="✨ What's New in v2.4.0">✨ v2.4.0 重大更新</h3>
+        <h3 data-zh="v2.5.0 變更紀錄" data-en="v2.5.0 Changelog">v2.5.0 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="市區 Default 50 km/h + 公路高速限速區：未 set 路段自動行 50，公路 set 80/100/120 直接飛馳唔會被鎖死，返回未 set 市區自動前瞻平滑降返 50！" data-en="Urban Default 50 km/h + Highway Speed Zones: unset roads run 50 km/h; highways set to 80/100/120 accelerate freely and smoothly pre-brake back to 50 when re-entering urban nodes!">市區 Default 50 km/h + 公路高速限速區：未 set 路段自動行 50，公路 set 80/100/120 直接飛馳唔會被鎖死，返回未 set 市區自動前瞻平滑降返 50！</li>
-          <li data-zh="全新 ⚡ 速度設定介面 + 速度畫筆 + 整段刷速度：用 [格 7] Shift+右鍵節點或右鍵空氣打開 UI，一鍵揀 20–120 km/h、直接打數字、或沿整條公路一鍵刷好！" data-en="New ⚡ Speed Editor GUI, Speed Brush & Segment Painting: Shift+Right-Click node (or Right-Click air) with Slot 7 to pick 20–120 km/h, type exact numbers in chat, or paint whole road segments!">全新 ⚡ 速度設定介面 + 速度畫筆 + 整段刷速度：用 [格 7] Shift+右鍵節點或右鍵空氣打開 UI，一鍵揀 20–120 km/h、直接打數字、或沿整條公路一鍵刷好！</li>
-          <li data-zh="路線工作台新增獨立「🏷️ 改顯示編號 / 安全重命名內部 ID」（自動搬遷站點同 Switch！）同獨立「🏢 公司綁定」按鈕。" data-en="Added dedicated 'Route Codes' (edit Display Number & safely rename Internal ID migrating stops/switches!) and standalone 'Company' button in Route Workstation.">路線工作台新增獨立「🏷️ 改顯示編號 / 安全重命名內部 ID」（自動搬遷站點同 Switch！）同獨立「🏢 公司綁定」按鈕。</li>
-          <li data-zh="修復 4 個 bug：刪路線徹底清殘餘、支援 LIGHT_BLUE 等顏色別名及 #Hex、站牌 ETA 精準分方向、刪公司清殘餘！" data-en="4 bug fixes: clean route deletion, LIGHT_BLUE/alias/#Hex color support, direction-aware ETA, and company deletion cleanup!">修復 4 個 bug：刪路線徹底清殘餘、支援 LIGHT_BLUE 等顏色別名及 #Hex、站牌 ETA 精準分方向、刪公司清殘餘！</li>
+          <li data-zh="速度刷子改為「兩點路徑填滿模式」（預設）：右鍵起點節點後再右鍵終點節點，會將中間整段連線路徑的全部節點套用相同限速（支援 Slot 8 復原；若要單點修改可於 Speed Editor Slot 31 切換）。" data-en="Speed Brush now defaults to 2-Point Range Fill: right-click a start node then an end node to update every linked node in between (single-step Undo supported; toggle Single Node mode at Speed Editor Slot 31).">速度刷子改為「兩點路徑填滿模式」（預設）：右鍵起點節點後再右鍵終點節點，會將中間整段連線路徑的全部節點套用相同限速（支援 Slot 8 復原；若要單點修改可於 Speed Editor Slot 31 切換）。</li>
+          <li data-zh="編輯模式視覺化限速：預設路徑粒子會依限速區間著色（紅橙 ≤35 / 青綠 36–55 / 金黃 56–85 / 亮藍 >85 km/h），已設限速的路段中點上方會顯示速度標籤。" data-en="Visual segment speeds in Edit Mode: default curve particles are color-coded by speed tier (red-orange <=35, cyan 36-55, gold 56-85, blue >85 km/h) with midpoint TextDisplay speed labels.">編輯模式視覺化限速：預設路徑粒子會依限速區間著色（紅橙 ≤35 / 青綠 36–55 / 金黃 56–85 / 亮藍 >85 km/h），已設限速的路段中點上方會顯示速度標籤。</li>
+          <li data-zh="共用路段限速原則：所有經過同一路段的巴士路線預設共用該路段的限速設定；僅在需要個別例外時，透過 Route Workstation Slot 12 或 /chlbus route setroadspeed 開啟獨立覆寫。" data-en="Shared road speed limits by default: every route traversing a road segment shares its speed limit unless explicitly overridden via Route Workstation Slot 12 or /chlbus route setroadspeed.">共用路段限速原則：所有經過同一路段的巴士路線預設共用該路段的限速設定；僅在需要個別例外時，透過 Route Workstation Slot 12 或 /chlbus route setroadspeed 開啟獨立覆寫。</li>
+          <li data-zh="前車偵測與跟車距離：沿前方 120 格實際彎道軌跡偵測同向巴士或停止的障礙車，提前減速並保持約 2–3 公尺車距（自動與司機模式均生效，BossBar 顯示黃色 Traffic）。" data-en="Predictive car-following: samples 120m along the curved path ahead, decelerating smoothly for same-lane buses or stopped vehicles and maintaining a 2-3m gap (Auto and Driver modes; BossBar turns yellow 'Traffic').">前車偵測與跟車距離：沿前方 120 格實際彎道軌跡偵測同向巴士或停止的障礙車，提前減速並保持約 2–3 公尺車距（自動與司機模式均生效，BossBar 顯示黃色 Traffic）。</li>
         </ul>
       </div>
     </section>
@@ -65,8 +65,8 @@
     <!-- TAB 2: CREATE LINE (FULL WALKTHROUGH) -->
     <section id="tab-create" class="tab-panel">
       <div class="hero compact">
-        <h1 data-zh="🆕 從零開始開一條巴士線（超詳細教學）" data-en="🆕 Create a Bus Line from Scratch (Detailed Guide)">🆕 從零開始開一條巴士線（超詳細教學）</h1>
-        <p class="lead" data-zh="每一步都附有完整指令格式、實際例子同每個參數意思，照抄跟住做就一定開得通！" data-en="Every step includes exact command syntax, realistic examples, and a full breakdown of every parameter.">每一步都附有完整指令格式、實際例子同每個參數意思，照抄跟住做就一定開得通！</p>
+        <h1 data-zh="開線步驟說明" data-en="Create a Bus Line">開線步驟說明</h1>
+        <p class="lead" data-zh="依序完成以下 10 個步驟即可建立雙向或循環巴士線。每個步驟均列出指令語法、範例與參數定義。" data-en="Complete these 10 steps to build a two-way or circular bus line. Each step lists exact syntax, examples, and parameter definitions.">依序完成以下 10 個步驟即可建立雙向或循環巴士線。每個步驟均列出指令語法、範例與參數定義。</p>
       </div>
 
       <div class="legend-bar">
@@ -206,22 +206,24 @@
 
       <!-- PART 5 (DEDICATED SPEED ZONES) -->
       <div class="box">
-        <h2 data-zh="Part 5 · 設定市區 50 / 公路高速限速區（Step 9 · v2.4.0 新功能）" data-en="Part 5 · Urban 50 & Highway Speed Zones (Step 9 · New in v2.4.0)">Part 5 · 設定市區 50 / 公路高速限速區（Step 9 · v2.4.0 新功能）</h2>
+        <h2 data-zh="Part 5 · 共用路段限速與兩點速度刷子（Step 9）" data-en="Part 5 · Shared Road Speed Limits & 2-Point Speed Brush (Step 9)">Part 5 · 共用路段限速與兩點速度刷子（Step 9）</h2>
         <div class="step-list">
           <div class="step-item">
             <div class="step-badge">9</div>
             <div>
-              <h3 data-zh="市區唔使逐個 set，淨係幫公路／彎位設速度！" data-en="Unset Roads Default to 50 km/h — Only Set Highways & Turns!">市區唔使逐個 set，淨係幫公路／彎位設速度！</h3>
-              <p data-zh="未設限速嘅節點會自動行 Default 50 km/h；公路設 80/100/120 km/h 巴士會直接加速上去，離開公路進入未 set 市區節點時，前瞻式煞車會自動平滑收返 50 km/h！" data-en="Unset nodes automatically run 50 km/h! Set 80/100/120 km/h on highways and buses accelerate freely—then smoothly pre-brake back to 50 km/h entering unset urban nodes.">未設限速嘅節點會自動行 Default 50 km/h；公路設 80/100/120 km/h 巴士會直接加速上去，離開公路進入未 set 市區節點時，前瞻式煞車會自動平滑收返 50 km/h！</p>
-              <p data-zh="• GUI 方法：拎 [格 7] 動力鐵軌對節點 Shift + 右鍵（或對空氣右鍵開速度畫筆）→ 揀 20–120 km/h、按「✏️ Custom」打數字，或沿路右鍵一下直接刷！亦可以撳「📏 Apply Along Segment」一鍵刷到下一個站/路口。" data-en="• GUI: Shift+Right-Click any node with Slot 7 Powered Rail (or Right-Click air for Speed Brush) → pick 20–120 km/h, type custom km/h, or paint forward to next stop/junction!">• GUI 方法：拎 [格 7] 動力鐵軌對節點 Shift + 右鍵（或對空氣右鍵開速度畫筆）→ 揀 20–120 km/h、按「✏️ Custom」打數字，或沿路右鍵一下直接刷！亦可以撳「📏 Apply Along Segment」一鍵刷到下一個站/路口。</p>
+              <h3 data-zh="所有路線共用路段限速；需要例外才開啟單線覆寫" data-en="Shared Road Speeds by Default; Optional Per-Route Override">所有路線共用路段限速；需要例外才開啟單線覆寫</h3>
+              <p data-zh="未設定限速的節點採用 default-road-speed-kmh（預設 50.0 km/h）。所有行經同一路段的路線共用該節點限速；由高速節點進入未設定節點時，系統於 250 格距離內提前減速回 50 km/h。若特定路線需無視路段限速，於 Route Workstation Slot 12 切換或執行 /chlbus route setroadspeed。" data-en="Unset nodes default to 50.0 km/h (default-road-speed-kmh). All routes passing a segment share its speed limit. Exiting a faster zone onto an unset node pre-brakes within 250 blocks back to 50 km/h. To exempt one route, toggle Route Workstation Slot 12 or run /chlbus route setroadspeed.">未設定限速的節點採用 default-road-speed-kmh（預設 50.0 km/h）。所有行經同一路段的路線共用該節點限速；由高速節點進入未設定節點時，系統於 250 格距離內提前減速回 50 km/h。若特定路線需無視路段限速，於 Route Workstation Slot 12 切換或執行 /chlbus route setroadspeed。</p>
+              <p data-zh="兩點填滿操作：Slot 7 (動力鐵軌) 右鍵空氣選擇速度（如 100 km/h）→ 右鍵起點節點（ActionBar 顯示起點）→ 右鍵終點節點，系統會更新起點與終點之間所有連線節點，並於編輯模式以顏色粒子與路段中點標籤顯示（紅橙 ≤35 / 青綠 36–55 / 金黃 56–85 / 亮藍 >85 km/h）。按 Shift+左鍵空氣可取消起點。" data-en="2-Point Range Fill: Right-click air with Slot 7 Powered Rail to pick a speed (e.g. 100 km/h) -> right-click start node -> right-click end node. Every linked node in between is updated and displayed with color-coded particles & midpoint labels (red-orange <=35, cyan 36-55, gold 56-85, blue >85 km/h). Shift+Left-click air cancels the anchor.">兩點填滿操作：Slot 7 (動力鐵軌) 右鍵空氣選擇速度（如 100 km/h）→ 右鍵起點節點（ActionBar 顯示起點）→ 右鍵終點節點，系統會更新起點與終點之間所有連線節點，並於編輯模式以顏色粒子與路段中點標籤顯示（紅橙 ≤35 / 青綠 36–55 / 金黃 56–85 / 亮藍 >85 km/h）。按 Shift+左鍵空氣可取消起點。</p>
               <div class="cmd-explain">
-                <div class="cmd-syntax-line"><span data-zh="整段公路批量刷指令：" data-en="Range Syntax:">整段公路批量刷指令：</span><span class="cmd-syntax">/chlbus node setspeedrange &lt;fromNodeId&gt; &lt;toNodeId&gt; &lt;kmh|clear&gt;</span></div>
+                <div class="cmd-syntax-line"><span data-zh="區間批量設定語法：" data-en="Range Syntax:">區間批量設定語法：</span><span class="cmd-syntax">/chlbus node setspeedrange &lt;fromNodeId&gt; &lt;toNodeId&gt; &lt;kmh|clear&gt;</span></div>
                 <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus node setspeedrange 200 245 100">/chlbus node setspeedrange 200 245 100</code></div>
                 <ul class="arg-list">
-                  <li class="arg-item"><span class="arg-name">&lt;fromNodeId&gt;</span><span data-zh="公路段開始嗰個節點編號（例如 200）。" data-en="Starting node ID of the highway section.">公路段開始嗰個節點編號（例如 200）。</span></li>
-                  <li class="arg-item"><span class="arg-name">&lt;toNodeId&gt;</span><span data-zh="公路段結束嗰個節點編號（例如 245），系統會順連線自動把中間全部點一齊改（支援 Undo！）。" data-en="Ending node ID (every node along the path in between is updated with Undo!).">公路段結束嗰個節點編號（例如 245），系統會順連線自動把中間全部點一齊改（支援 Undo！）。</span></li>
-                  <li class="arg-item"><span class="arg-name">&lt;kmh|clear&gt;</span><span data-zh="限速數字（10–200 km/h），如 80 / 100 / 120；填 clear 就重設返市區 Default 50 km/h。" data-en="Speed in km/h (10–200), or 'clear' to reset back to Default 50 km/h.">限速數字（10–200 km/h），如 80 / 100 / 120；填 clear 就重設返市區 Default 50 km/h。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;fromNodeId&gt;</span><span data-zh="路段起點節點編號。" data-en="Start node ID.">路段起點節點編號。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;toNodeId&gt;</span><span data-zh="路段終點節點編號（含起點、終點與中間所有相連節點，支援 Slot 8 復原）。" data-en="End node ID (updates start, end, and all linked nodes in between; undoable).">路段終點節點編號（含起點、終點與中間所有相連節點，支援 Slot 8 復原）。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;kmh|clear&gt;</span><span data-zh="目標限速 10–200 km/h，或輸入 clear 還原為未設定狀態（預設 50 km/h）。" data-en="Target speed 10-200 km/h, or 'clear' to restore unset default (50 km/h).">目標限速 10–200 km/h，或輸入 clear 還原為未設定狀態（預設 50 km/h）。</span></li>
                 </ul>
+                <div class="cmd-syntax-line" style="margin-top:6px"><span data-zh="單一路線覆寫語法：" data-en="Override Syntax:">單一路線覆寫語法：</span><span class="cmd-syntax">/chlbus route setroadspeed &lt;internalId&gt; &lt;follow|override&gt; [kmh]</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus route setroadspeed isb106 override 80">/chlbus route setroadspeed isb106 override 80</code></div>
               </div>
             </div>
           </div>
@@ -440,17 +442,17 @@
         <h2 data-zh="🚏 3 種最簡單綁定路線落巴士站嘅方法" data-en="🚏 3 Easy Ways to Bind Lines to Stops">🚏 3 種最簡單綁定路線落巴士站嘅方法</h2>
         <div class="three-cards">
           <div class="mini-card">
-            <div class="mini-title" data-zh="1. 路線刷子（最推薦）" data-en="1. Line Brush (Recommended)">1. 路線刷子（最推薦）</div>
-            <p data-zh="拎 [格 6] 青綠染料 → Shift+右鍵揀好路線 → 沿路右鍵每個巴士站節點或告示牌就綁好！" data-en="Hold Slot 6 Dye → Shift+Right-Click to pick route → Right-Click stops or bound signs!">拎 [格 6] 青綠染料 → Shift+右鍵揀好路線 → 沿路右鍵每個巴士站節點或告示牌就綁好！</p>
+            <div class="mini-title" data-zh="1. Line Brush（Slot 6）" data-en="1. Line Brush (Slot 6)">1. Line Brush（Slot 6）</div>
+            <p data-zh="持有 Slot 6 青綠染料按 Shift + 右鍵選擇路線與方向，再右鍵目標站點或已綁定告示牌進行綁定或解除。" data-en="Shift + Right-Click Slot 6 Dye to select a route and direction, then Right-Click stops or bound signs to toggle binding.">持有 Slot 6 青綠染料按 Shift + 右鍵選擇路線與方向，再右鍵目標站點或已綁定告示牌進行綁定或解除。</p>
           </div>
           <div class="mini-card">
-            <div class="mini-title" data-zh="2. 勾選站點清單 GUI" data-en="2. Bound Stops Checklist GUI">2. 勾選站點清單 GUI</div>
-            <p data-zh="拎 [格 6] 對空氣按左鍵，列出所有巴士站，綠羊毛=已綁定，左鍵逐個開關！" data-en="Left-click air with Slot 6 to see all stops. Green wool = bound. Left-click to toggle!">拎 [格 6] 對空氣按左鍵，列出所有巴士站，綠羊毛=已綁定，左鍵逐個開關！</p>
+            <div class="mini-title" data-zh="2. Bound Stops GUI" data-en="2. Bound Stops GUI">2. Bound Stops GUI</div>
+            <p data-zh="持有 Slot 6 對空氣按左鍵列出所有巴士站（綠色羊毛表示已綁定），左鍵切換該方向綁定狀態。" data-en="Left-Click air with Slot 6 to list all stops (green wool = bound). Left-Click to toggle the active direction.">持有 Slot 6 對空氣按左鍵列出所有巴士站（綠色羊毛表示已綁定），左鍵切換該方向綁定狀態。</p>
           </div>
           <div class="mini-card">
-            <div class="mini-title" data-zh="3. 整條線 Auto-Bind" data-en="3. One-Click Auto-Bind">3. 整條線 Auto-Bind</div>
-            <p data-zh="設好起點後，喺 Bound Stops GUI 撳頂部個鐘，或者輸入：" data-en="Once Start Node is set, click the bell at the top of Bound Stops GUI or run:">設好起點後，喺 Bound Stops GUI 撳頂部個鐘，或者輸入：</p>
-            <code class="copy-pill" data-copy="/chlbus route autobind 104">/chlbus route autobind 104</code>
+            <div class="mini-title" data-zh="3. 沿路徑自動綁定 (Auto-Bind)" data-en="3. Auto-Bind Along Path">3. 沿路徑自動綁定 (Auto-Bind)</div>
+            <p data-zh="設定好該方向的 START 與 TERMINAL 後，於 Bound Stops GUI 點擊鈴鐺或執行指令：" data-en="After setting START and TERMINAL for a variant, click the bell in Bound Stops GUI or run:">設定好該方向的 START 與 TERMINAL 後，於 Bound Stops GUI 點擊鈴鐺或執行指令：</p>
+            <code class="copy-pill" data-copy="/chlbus route autobind isb106 main">/chlbus route autobind isb106 main</code>
           </div>
         </div>
       </div>
@@ -517,7 +519,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.4.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v2.5.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 

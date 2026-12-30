@@ -76,8 +76,8 @@
       ]
     },
     {
-      slot: 5, icon: "🎨", mat: "LIME_DYE", badge: "HOT",
-      name: { zh: "Line Brush · 路線刷子（綁線 & 方向）", en: "Line Brush (Quick Binder)" },
+      slot: 5, icon: "🎨", mat: "LIME_DYE",
+      name: { zh: "Line Brush · 路線與方向綁定", en: "Line Brush (Per-Direction Binder)" },
       rows: [
         { k: "Shift + F", zh: "一鍵切換 Outbound 去程 ↔ Inbound 回程（未有自動建立！）", en: "Instant Outbound ↔ Inbound toggle (auto-creates!)" },
         { k: "Shift+右鍵", zh: "打開選擇面板（頂部可直接新增去程 / 回程 / 循環！）", en: "Open Picker GUI (with 1-click Add Direction buttons)" },
@@ -89,15 +89,15 @@
       ]
     },
     {
-      slot: 6, icon: "⚡", mat: "POWERED_RAIL", badge: "NEW",
-      name: { zh: "Speed & Test Tool · 速度畫筆 & 試車", en: "Speed Brush & Test Tool" },
+      slot: 6, icon: "⚡", mat: "POWERED_RAIL", badge: "v2.5",
+      name: { zh: "Speed & Test Tool · 速度畫筆與試車", en: "Speed Brush & Test Tool" },
       rows: [
-        { k: "Shift+右鍵節點", zh: "打開「⚡ 速度設定 UI」：預設 20–120 km/h、打數字、一鍵刷整段！", en: "Open Speed Editor GUI (presets, chat km/h, segment paint!)" },
-        { k: "右鍵空氣", zh: "打開「速度畫筆選擇器」（揀定 100 km/h 即可沿路刷）", en: "Open Speed Brush Picker GUI" },
-        { k: "右鍵節點", zh: "一鍵刷上目前 Speed Brush 速度（未揀就輪換預設）", en: "Paint active Speed Brush (or cycle presets)" },
-        { k: "左鍵節點", zh: "即場於該節點試出一部 Brush 路線測試巴士", en: "Quick-spawn test bus here" },
-        { k: "Shift+右鍵空氣", zh: "打開「選擇路線 & 方向面板」GUI", en: "Open Route & Direction Picker GUI" },
-        { k: "Shift+左鍵任意", zh: "一鍵清除全服所有運行中巴士", en: "Despawn all active buses" }
+        { k: "右鍵空氣", zh: "開啟 Speed Brush 速度畫筆選擇器（Presets / 自訂數字 / Slot 31 切換兩點或單點模式）", en: "Open Speed Brush Picker (presets, custom km/h, Slot 31 range/single toggle)" },
+        { k: "右鍵節點（兩點模式）", zh: "第 1 次設起點，第 2 次右鍵終點後將中間整條連線路徑全部改為該限速（支援 Undo）", en: "1st click sets start anchor; 2nd click paints every linked node in between (undoable)" },
+        { k: "Shift+右鍵節點", zh: "開啟該節點的 Speed Editor 介面", en: "Open Speed Editor GUI for this node" },
+        { k: "左鍵節點", zh: "在該節點生成目前 Brush 方向的測試巴士", en: "Spawn test bus for active Brush direction here" },
+        { k: "Shift+右鍵空氣", zh: "開啟路線與方向選擇器", en: "Open Route & Direction Picker GUI" },
+        { k: "Shift+左鍵空氣", zh: "若已設速度起點則取消起點；否則清除所有運行中巴士", en: "Cancel pending speed anchor, or despawn all active buses" }
       ]
     },
     {
@@ -177,7 +177,12 @@
       { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
       { p: "<color|#Hex>", zh: "顏色名（YELLOW/GOLD/AQUA/LIGHT_BLUE/ORANGE/PINK）或 #RRGGBB", en: "Named color or #RRGGBB hex" }
     ]},
-    { cat: "route", perm: "admin", cmd: "/chlbus route setcurve <internalId> <curve>", ex: "/chlbus route setcurve isb106 smooth2", zh: "設定呢條線嘅 Redstone 平滑加減速曲線。", en: "Set Redstone-style smooth acceleration curve.", args: [
+    { cat: "route", perm: "admin", cmd: "/chlbus route setroadspeed <internalId> <follow|override> [kmh]", ex: "/chlbus route setroadspeed isb106 override 80", zh: "設定該路線跟隨共用路段限速（預設）或啟用獨立限速覆寫。", en: "Set route to follow shared road speed limits (default) or override independently.", args: [
+      { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
+      { p: "follow|override", zh: "follow = 跟隨路段限速（預設）；override = 獨立覆寫不跟隨路段限速", en: "follow = shared road speed; override = ignore road limits" },
+      { p: "[kmh]", zh: "選填：override 模式下設定自動駕駛目標速度 (10-200)", en: "Optional override speed in km/h (10-200)" }
+    ]},
+    { cat: "route", perm: "admin", cmd: "/chlbus route setcurve <internalId> <curve>", ex: "/chlbus route setcurve isb106 smooth2", zh: "設定該路線的加減速曲線。", en: "Set acceleration curve profile.", args: [
       { p: "<internalId>", zh: "路線內部 ID", en: "Route internal ID" },
       { p: "<curve>", zh: "default / smooth2 / smooth / halfsine / easein / easeout / expdecay / linear", en: "Curve profile name" }
     ]},
@@ -309,8 +314,10 @@
   ];
 
   const CFG = [
-    ["default-road-speed-kmh", "50.0", { zh: "未設限速市區路段預設車速 (km/h)", en: "Default speed for unset urban nodes (km/h)" }],
-    ["default-driver-max-speed-kmh", "65.0", { zh: "司機模式未設限速路段上限 (km/h)", en: "Default Driver Mode max speed (km/h)" }],
+    ["default-road-speed-kmh", "50.0", { zh: "未設限速節點的共用路段預設速度 (km/h)", en: "Default speed for unset shared road nodes (km/h)" }],
+    ["default-driver-max-speed-kmh", "65.0", { zh: "司機模式獨立覆寫未指定時的預設上限 (km/h)", en: "Default Driver Mode max speed when overriding (km/h)" }],
+    ["traffic-lookahead-blocks", "120.0", { zh: "前車偵測路徑採樣距離 (格)", en: "Traffic look-ahead path distance (blocks)" }],
+    ["following-gap-meters", "2.5", { zh: "跟車目標間距 (公尺，硬停車門檻 2.1–2.3m)", en: "Target car-following gap (meters)" }],
     ["accel-curve", '"SMOOTH2"', { zh: "預設加速曲線", en: "Default accel curve" }],
     ["brake-curve", '"SMOOTH2"', { zh: "預設煞車曲線", en: "Default brake curve" }],
     ["acceleration-kmh-per-second", "14.0", { zh: "加速速率 (km/h/s)", en: "Acceleration rate" }],
