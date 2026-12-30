@@ -65,36 +65,77 @@
     <!-- TAB 2: CREATE LINE (FULL WALKTHROUGH) -->
     <section id="tab-create" class="tab-panel">
       <div class="hero compact">
-        <h1 data-zh="🆕 從零開始開一條巴士線（完整教學）" data-en="🆕 Create a Bus Line from Scratch">🆕 從零開始開一條巴士線（完整教學）</h1>
-        <p class="lead" data-zh="由零到開通試車，跟住呢 10 個清晰步驟就可以開好一條去回程／循環巴士線。" data-en="Follow these 10 clear steps from an empty road to a running two-way or circular bus line.">由零到開通試車，跟住呢 10 個清晰步驟就可以開好一條去回程／循環巴士線。</p>
+        <h1 data-zh="🆕 從零開始開一條巴士線（超詳細教學）" data-en="🆕 Create a Bus Line from Scratch (Detailed Guide)">🆕 從零開始開一條巴士線（超詳細教學）</h1>
+        <p class="lead" data-zh="每一步都附有完整指令格式、實際例子同每個參數意思，照抄跟住做就一定開得通！" data-en="Every step includes exact command syntax, realistic examples, and a full breakdown of every parameter.">每一步都附有完整指令格式、實際例子同每個參數意思，照抄跟住做就一定開得通！</p>
+      </div>
+
+      <div class="legend-bar">
+        <span><code>&lt;參數&gt;</code> <span data-zh="= 必填參數" data-en="= Required">= 必填參數</span></span>
+        <span><code>[參數]</code> <span data-zh="= 選填（唔打用預設）" data-en="= Optional">= 選填（唔打用預設）</span></span>
+        <span><code>a|b</code> <span data-zh="= 其中揀一個" data-en="= Choose one">= 其中揀一個</span></span>
+        <span>💡 <span data-zh="撳深藍色指令方塊即可一鍵複製！" data-en="Click any dark code pill to copy!">撳深藍色指令方塊即可一鍵複製！</span></span>
       </div>
 
       <!-- PART 1 -->
       <div class="box">
-        <h2 data-zh="Part 1 · 建立路線與方向（Step 1–3）" data-en="Part 1 · Create Route & Directions (Steps 1–3)">Part 1 · 建立路線與方向（Step 1–3）</h2>
+        <h2 data-zh="Part 1 · 進入編輯、建公司 & 開新路線（Step 1–3）" data-en="Part 1 · Edit Mode, Company & Create Route (Steps 1–3)">Part 1 · 進入編輯、建公司 & 開新路線（Step 1–3）</h2>
         <div class="step-list">
           <div class="step-item">
             <div class="step-badge">1</div>
             <div>
               <h3 data-zh="進入 Edit Mode（自動備份原本快捷欄）" data-en="Enter Edit Mode (Hotbar Auto-Backed Up)">進入 Edit Mode（自動備份原本快捷欄）</h3>
-              <p data-zh="管理員（OP）輸入指令進入 9 件套工作台，創造模式中鍵複製方塊亦唔會食走工具：" data-en="Run /chlbus edit (OP only). Creative middle-click will never overwrite your tools:">管理員（OP）輸入指令進入 9 件套工作台，創造模式中鍵複製方塊亦唔會食走工具：</p>
-              <code class="copy-pill" data-copy="/chlbus edit">/chlbus edit</code>
+              <p data-zh="管理員（OP）輸入指令進入 9 件套工作台，創造模式中鍵（Pick Block）唔會食走工具；退出後 100% 還原原本物品。" data-en="OP only. Equips the 9 Studio tools (protected against Creative middle-click) and restores your original hotbar when exiting.">管理員（OP）輸入指令進入 9 件套工作台，創造模式中鍵（Pick Block）唔會食走工具；退出後 100% 還原原本物品。</p>
+              <div class="cmd-explain">
+                <div class="cmd-syntax-line"><span data-zh="語法：" data-en="Syntax:">語法：</span><span class="cmd-syntax">/chlbus edit [nodeId|off]</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus edit">/chlbus edit</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">[nodeId]</span><span data-zh="選填：進入編輯同時自動選取該節點編號（唔打就冇預選）。" data-en="Optional: pre-select this node ID when entering Edit Mode.">選填：進入編輯同時自動選取該節點編號（唔打就冇預選）。</span></li>
+                  <li class="arg-item"><span class="arg-name">off</span><span data-zh="退出編輯模式並還原你原本 9 格快捷欄（亦可用 [格 9] 屏障右鍵）。" data-en="Exit Edit Mode and restore your hotbar (or right-click Slot 9 Barrier).">退出編輯模式並還原你原本 9 格快捷欄（亦可用 [格 9] 屏障右鍵）。</span></li>
+                </ul>
+              </div>
             </div>
           </div>
+
           <div class="step-item">
             <div class="step-badge">2</div>
             <div>
-              <h3 data-zh="（可選）建立巴士公司" data-en="(Optional) Create a Bus Company">（可選）建立巴士公司</h3>
-              <p data-zh="想路線名牌顯示公司名（例如 九巴 / 聯夕巴士）可以先建公司：" data-en="Optional: register a company name & color for bus nametags:">想路線名牌顯示公司名（例如 九巴 / 聯夕巴士）可以先建公司：</p>
-              <code class="copy-pill" data-copy="/chlbus company create ckb 聯夕巴士 GOLD">/chlbus company create ckb 聯夕巴士 GOLD</code>
+              <h3 data-zh="（可選）建立巴士公司 & 綁定公司到路線" data-en="(Optional) Create a Company & Bind It to a Route">（可選）建立巴士公司 & 綁定公司到路線</h3>
+              <p data-zh="想巴士站牌同車身名牌顯示「ChukyoBus 104」或「ISB 106」（而唔係淨係得數字），就要先註冊公司，再將路線綁落嗰間公司！" data-en="Want signs & nametags to display 'ChukyoBus 104' or 'ISB 106' instead of just the number? Create the company first, then bind the route to it!">想巴士站牌同車身名牌顯示「ChukyoBus 104」或「ISB 106」（而唔係淨係得數字），就要先註冊公司，再將路線綁落嗰間公司！</p>
+              <div class="cmd-explain">
+                <div class="cmd-syntax-line"><span data-zh="建公司語法：" data-en="Create Syntax:">建公司語法：</span><span class="cmd-syntax">/chlbus company create &lt;companyId&gt; &lt;displayName&gt; [color]</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus company create isb ISB #6EAAFF">/chlbus company create isb ISB #6EAAFF</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">&lt;companyId&gt;</span><span data-zh="公司內部短 ID（只用小寫英文/數字，唔好有空格），例如 isb、ckb、dbc。" data-en="Internal lowercase ID with no spaces (e.g. isb, ckb, dbc).">公司內部短 ID（只用小寫英文/數字，唔好有空格），例如 isb、ckb、dbc。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;displayName&gt;</span><span data-zh="實際顯示喺站牌同巴士名牌嘅公司名，例如 ISB、ChukyoBus、DuncanBusCompany。" data-en="Displayed company name on signs & nametags (e.g. ISB, ChukyoBus).">實際顯示喺站牌同巴士名牌嘅公司名，例如 ISB、ChukyoBus、DuncanBusCompany。</span></li>
+                  <li class="arg-item"><span class="arg-name">[color]</span><span data-zh="選填顏色名或 Hex 色碼（預設 WHITE），支援 #6EAAFF、GOLD、AQUA、LIGHT_BLUE 等。" data-en="Optional color name or #RRGGBB hex (default WHITE).">選填顏色名或 Hex 色碼（預設 WHITE），支援 #6EAAFF、GOLD、AQUA、LIGHT_BLUE 等。</span></li>
+                </ul>
+                <div class="cmd-syntax-line" style="margin-top:6px"><span data-zh="綁公司語法：" data-en="Bind Syntax:">綁公司語法：</span><span class="cmd-syntax">/chlbus route setcompany &lt;internalId&gt; &lt;companyId|none&gt;</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus route setcompany isb106 isb">/chlbus route setcompany isb106 isb</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">&lt;companyId|none&gt;</span><span data-zh="填上面建咗嘅公司 ID（如 isb），即刻變做「ISB 106」；填 none 就取消顯示公司名！（亦可喺 Route Workstation Slot 11 🏢 Company 一下切換）" data-en="Company ID to bind (shows 'ISB 106'), or 'none' to clear. Also clickable at Route Workstation Slot 11!">填上面建咗嘅公司 ID（如 isb），即刻變做「ISB 106」；填 none 就取消顯示公司名！（亦可喺 Route Workstation Slot 11 🏢 Company 一下切換）</span></li>
+                </ul>
+              </div>
             </div>
           </div>
+
           <div class="step-item">
             <div class="step-badge">3</div>
             <div>
-              <h3 data-zh="開新路線並設定車速／車型／方向" data-en="Create Route, Speeds & Directions">開新路線並設定車速／車型／方向</h3>
-              <p data-zh="拎 [格 5] 指南針 → 點頂部綠寶石「➕ Create New Route」（或用下面指令）。建立後自動打開「路線工作台」：Row 2 調車速 / 單雙層 / 曲線（推薦 SMOOTH2），Row 1 一鍵新增 Outbound 去程 / Inbound 回程 / Circular 循環，再右鍵變體羊毛輸入目的地！" data-en="Open Slot 5 Compass → click the emerald 'Create New Route' (or run below). In the unified Route Workstation: Row 2 sets speed/vehicle/curve (SMOOTH2 recommended), Row 1 adds Outbound/Inbound/Circular, Right-Click wool to set destination!">拎 [格 5] 指南針 → 點頂部綠寶石「➕ Create New Route」（或用下面指令）。建立後自動打開「路線工作台」：Row 2 調車速 / 單雙層 / 曲線（推薦 SMOOTH2），Row 1 一鍵新增 Outbound 去程 / Inbound 回程 / Circular 循環，再右鍵變體羊毛輸入目的地！</p>
-              <code class="copy-pill" data-copy="/chlbus route create 104 104 GOLD">/chlbus route create 104 104 GOLD</code>
+              <h3 data-zh="建立新路線（分清「內部 ID」同「顯示編號」！）" data-en="Create a New Route (Internal ID vs Display Number!)">建立新路線（分清「內部 ID」同「顯示編號」！）</h3>
+              <p data-zh="點解以前見到兩個 104 好易亂？因為第一個係檔案/指令用嘅「內部 ID」（例如 isb106，方便多間公司唔撞號），第二個先係站牌顯示俾乘客睇嘅「顯示編號」（例如 106）！" data-en="The 1st argument is the unique INTERNAL ID (used in files/commands, e.g. isb106 so companies never collide). The 2nd argument is the DISPLAY NUMBER shown to passengers (e.g. 106)!">點解以前見到兩個 104 好易亂？因為第一個係檔案/指令用嘅「內部 ID」（例如 isb106，方便多間公司唔撞號），第二個先係站牌顯示俾乘客睇嘅「顯示編號」（例如 106）！</p>
+              <div class="cmd-explain">
+                <div class="cmd-syntax-line"><span data-zh="語法：" data-en="Syntax:">語法：</span><span class="cmd-syntax">/chlbus route create &lt;internalId&gt; &lt;displayNumber&gt; [color]</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus route create isb106 106 LIGHT_BLUE">/chlbus route create isb106 106 LIGHT_BLUE</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">&lt;internalId&gt;</span><span data-zh="路線內部唯一 ID（小寫英文/數字，儲存做 routes/isb106.yml）。建議格式：公司縮寫+編號，如 isb106、ckb104、dbc1a（唔可以重複）。" data-en="Unique internal ID (saved as routes/isb106.yml). Recommended: company+number like isb106, ckb104.">路線內部唯一 ID（小寫英文/數字，儲存做 routes/isb106.yml）。建議格式：公司縮寫+編號，如 isb106、ckb104、dbc1a（唔可以重複）。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;displayNumber&gt;</span><span data-zh="真正顯示喺告示牌、BossBar 同巴士名牌嘅路線號，例如 106、104、213X、1A（可以重複）。" data-en="Public route number shown on signs, BossBar & nametags (e.g. 106, 213X, 1A).">真正顯示喺告示牌、BossBar 同巴士名牌嘅路線號，例如 106、104、213X、1A（可以重複）。</span></li>
+                  <li class="arg-item"><span class="arg-name">[color]</span><span data-zh="選填路線編號顏色（預設 YELLOW）。v2.4.0 支援 GOLD、AQUA、LIGHT_BLUE、ORANGE、CYAN、PINK、GREEN、#RRGGBB Hex。" data-en="Optional number color (default YELLOW). Supports LIGHT_BLUE, GOLD, AQUA, ORANGE, #RRGGBB hex.">選填路線編號顏色（預設 YELLOW）。v2.4.0 支援 GOLD、AQUA、LIGHT_BLUE、ORANGE、CYAN、PINK、GREEN、#RRGGBB Hex。</span></li>
+                </ul>
+                <div class="cmd-syntax-line" style="margin-top:6px"><span data-zh="日後想改：" data-en="Edit later:">日後想改：</span><code class="copy-pill" data-copy="/chlbus route edit isb106">/chlbus route edit isb106</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">Slot 10 🏷️</span><span data-zh="左鍵改「顯示編號」（如 106 → 106X）；右鍵安全重命名「內部 ID」（自動搬遷站點同 Switch 規則，唔會斷線！）。" data-en="Left-Click: edit display number. Right-Click: safely rename internal ID (migrates all stops & switches!).">左鍵改「顯示編號」（如 106 → 106X）；右鍵安全重命名「內部 ID」（自動搬遷站點同 Switch 規則，唔會斷線！）。</span></li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -107,15 +148,22 @@
           <div class="step-item">
             <div class="step-badge">4</div>
             <div>
-              <h3 data-zh="用 [格 1] 烈焰棒鋪出馬路軌跡" data-en="Place Waypoint Nodes with Slot 1 Blaze Rod">用 [格 1] 烈焰棒鋪出馬路軌跡</h3>
-              <p data-zh="先確認 [格 2] 係竹子（DIRECT 無 Switch 模式），沿馬路中心右鍵方塊頂面放節點，彎位放密啲過彎更順！去到回程另一條車道前，先按 Shift + 右鍵空氣 取消選取，再開始鋪回程獨立車道，咁就唔會誤整 Switch。" data-en="Keep Slot 2 as Bamboo (DIRECT / No Switch). Right-click block tops along the road lane (closer on turns for smoother curves). Press Shift + Right-Click Air to start a fresh chain for the opposite carriageway!">先確認 [格 2] 係竹子（DIRECT 無 Switch 模式），沿馬路中心右鍵方塊頂面放節點，彎位放密啲過彎更順！去到回程另一條車道前，先按 Shift + 右鍵空氣 取消選取，再開始鋪回程獨立車道，咁就唔會誤整 Switch。</p>
+              <h3 data-zh="用 [格 1] 烈焰棒鋪出馬路軌跡（建議間距！）" data-en="Place Waypoint Nodes with Slot 1 Blaze Rod (Spacing Tips)">用 [格 1] 烈焰棒鋪出馬路軌跡（建議間距！）</h3>
+              <p data-zh="先確認 [格 2] 係竹子（DIRECT 無 Switch 模式），沿馬路中心右鍵方塊頂面放節點（支援半磚/樓梯精準高度）。建議間距：直路每 15–30 格一點，轉彎位每 4–8 格一點，過彎會超級平滑！鋪完去程要鋪對面車道回程時，先按 Shift + 右鍵空氣 取消選取，再開始鋪新一段獨立車道，就絕對唔會誤整 Switch。" data-en="Keep Slot 2 as Bamboo (DIRECT / No Switch). Spacing tip: straight roads 15–30 blocks, curves 4–8 blocks (half-slabs/stairs auto-aligned). Shift + Right-Click Air before laying the opposite lane so no unwanted Switch is created!">先確認 [格 2] 係竹子（DIRECT 無 Switch 模式），沿馬路中心右鍵方塊頂面放節點（支援半磚/樓梯精準高度）。建議間距：直路每 15–30 格一點，轉彎位每 4–8 格一點，過彎會超級平滑！鋪完去程要鋪對面車道回程時，先按 Shift + 右鍵空氣 取消選取，再開始鋪新一段獨立車道，就絕對唔會誤整 Switch。</p>
             </div>
           </div>
           <div class="step-item">
             <div class="step-badge">5</div>
             <div>
-              <h3 data-zh="分叉口先轉木棒，微調用珍珠 & 時鐘" data-en="Use Branch Mode at Forks, Pearl & Clock to Fine-Tune">分叉口先轉木棒，微調用珍珠 & 時鐘</h3>
-              <p data-zh="只有真三岔路口先將 [格 2] Shift+右鍵轉成木棒（BRANCH）加分叉，再左鍵嗰個節點睇羅盤方位同下一站名揀每條線行邊一邊！位置歪咗用 [格 3] 終界珍珠移動或插入新點；整錯隨時用 [格 8] 時鐘 Undo（25 步）。" data-en="Only switch Slot 2 to Stick (BRANCH) at real junctions, then Left-Click the fork to route each line by compass direction & next stop! Use Slot 3 Ender Pearl to move/insert nodes, and Slot 8 Clock to Undo (25 steps).">只有真三岔路口先將 [格 2] Shift+右鍵轉成木棒（BRANCH）加分叉，再左鍵嗰個節點睇羅盤方位同下一站名揀每條線行邊一邊！位置歪咗用 [格 3] 終界珍珠移動或插入新點；整錯隨時用 [格 8] 時鐘 Undo（25 步）。</p>
+              <h3 data-zh="分叉口先轉木棒，微調用珍珠 & 時鐘 Undo" data-en="Use Branch Mode at Forks, Pearl & Clock to Fine-Tune">分叉口先轉木棒，微調用珍珠 & 時鐘 Undo</h3>
+              <p data-zh="只有真三岔路口／迴旋處先將 [格 2] 按 Shift+右鍵轉成木棒（BRANCH）加分叉，再左鍵嗰個節點睇羅盤方位（北/南/東/西）同下一站名揀每條線行邊一邊！位置歪咗用 [格 3] 終界珍珠右鍵移動或 Shift+右鍵插入中間節點；整錯隨時按 [格 8] 時鐘 Undo（25 步）。" data-en="Only switch Slot 2 to Stick (BRANCH) at real junctions, then Left-Click the fork to assign each line by compass direction & next stop name! Use Slot 3 Ender Pearl to move/insert nodes, and Slot 8 Clock to Undo (25 steps).">只有真三岔路口／迴旋處先將 [格 2] 按 Shift+右鍵轉成木棒（BRANCH）加分叉，再左鍵嗰個節點睇羅盤方位（北/南/東/西）同下一站名揀每條線行邊一邊！位置歪咗用 [格 3] 終界珍珠右鍵移動或 Shift+右鍵插入中間節點；整錯隨時按 [格 8] 時鐘 Undo（25 步）。</p>
+              <div class="cmd-explain">
+                <div class="cmd-syntax-line"><span data-zh="常用連線指令：" data-en="Link Commands:">常用連線指令：</span><code class="copy-pill" data-copy="/chlbus node setnext 100 101">/chlbus node setnext 100 101</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">setnext &lt;from&gt; &lt;to&gt;</span><span data-zh="強制單線連接 #from ➔ #to（清除原有分叉，無 Switch）。" data-en="Direct single link #from → #to (clears branches, NO switch).">強制單線連接 #from ➔ #to（清除原有分叉，無 Switch）。</span></li>
+                  <li class="arg-item"><span class="arg-name">clearbranch &lt;id&gt; [keep]</span><span data-zh="移除 #id 嘅 Switch，只保留 [keep] 出口還原做直線。" data-en="Remove Switch on #id, keeping only [keep] as next node.">移除 #id 嘅 Switch，只保留 [keep] 出口還原做直線。</span></li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -123,15 +171,24 @@
 
       <!-- PART 3 -->
       <div class="box">
-        <h2 data-zh="Part 3 · 設巴士站、改名 & 水晶自動整木牌（Step 6）" data-en="Part 3 · Mark Stops, Name & Generate Wooden Signs (Step 6)">Part 3 · 設巴士站、改名 & 水晶自動整木牌（Step 6）</h2>
+        <h2 data-zh="Part 3 · 設巴士站、改中英文站名 & 水晶自動整木牌（Step 6）" data-en="Part 3 · Mark Stops, Name & Generate Wooden Signs (Step 6)">Part 3 · 設巴士站、改中英文站名 & 水晶自動整木牌（Step 6）</h2>
         <div class="step-list">
           <div class="step-item">
             <div class="step-badge">6</div>
             <div>
-              <h3 data-zh="用 [格 4] 紫水晶開站 + 自動生成告示牌" data-en="Mark Stop & Generate Sign with Slot 4 Crystal">用 [格 4] 紫水晶開站 + 自動生成告示牌</h3>
-              <p data-zh="1. 用 [格 4] 紫水晶 右鍵要停車嘅節點 → 變成巴士站（Stop ON）" data-en="1. Right-Click a road node with Slot 4 Amethyst Shard → toggles Bus Stop ON.">1. 用 [格 4] 紫水晶 右鍵要停車嘅節點 → 變成巴士站（Stop ON）</p>
-              <p data-zh="2. 左鍵嗰個站開 Node Inspector → 點「✏️ Rename Stop」，喺對話輸入 zh:成瀨站 再輸入 en:Naruse Station" data-en="2. Left-Click the node → click 'Rename Stop' → type 'zh:Naruse' or 'en:Naruse Station' in chat.">2. 左鍵嗰個站開 Node Inspector → 點「✏️ Rename Stop」，喺對話輸入 zh:成瀨站 再輸入 en:Naruse Station</p>
-              <p data-zh="3. 點頂部「🪧 Place Bus Stop Sign」→ 右鍵任何牆面（牆牌）/ 地面（企牌）/ 天花板（吊牌）→ 從 12 款木頭紋理（含 Pale Oak、櫻花、竹子）揀一款，即刻自動生成並綁定寫好字！" data-en="3. Click 'Place Bus Stop Sign' → Right-Click any wall/floor/ceiling → pick from 12 wood textures (incl. Pale Oak, Cherry, Bamboo) to generate & auto-bind!">3. 點頂部「🪧 Place Bus Stop Sign」→ 右鍵任何牆面（牆牌）/ 地面（企牌）/ 天花板（吊牌）→ 從 12 款木頭紋理（含 Pale Oak、櫻花、竹子）揀一款，即刻自動生成並綁定寫好字！</p>
+              <h3 data-zh="用 [格 4] 紫水晶開站 + 自動生成 12 款木頭告示牌" data-en="Mark Stop & Generate Wooden Sign with Slot 4 Crystal">用 [格 4] 紫水晶開站 + 自動生成 12 款木頭告示牌</h3>
+              <p data-zh="1. 拎 [格 4] 紫水晶右鍵要停車嘅馬路節點 → 變成巴士站（Stop ON）。" data-en="1. Right-Click a road node with Slot 4 Amethyst Shard → toggles Bus Stop ON.">1. 拎 [格 4] 紫水晶右鍵要停車嘅馬路節點 → 變成巴士站（Stop ON）。</p>
+              <p data-zh="2. 左鍵該站開 Node Inspector → 點「✏️ Rename Stop」，喺對話輸入 zh:聯夕站 再按一次輸入 en:Allied Twilight Station。" data-en="2. Left-Click node → click 'Rename Stop' → type 'zh:中文站名' then repeat for 'en:English Name'.">2. 左鍵該站開 Node Inspector → 點「✏️ Rename Stop」，喺對話輸入 zh:聯夕站 再按一次輸入 en:Allied Twilight Station。</p>
+              <p data-zh="3. 點頂部「🪧 Place Bus Stop Sign」→ 右鍵任何牆面（牆牌 Wall）/ 地面（企牌 Standing）/ 天花板底（吊牌 Hanging）→ 從 12 款木頭紋理（橡木/杉木/白樺/叢林/相思/黑橡/紅樹林/櫻花/Pale Oak/竹子/緋紅/詭異）揀一款，即刻自動生成並綁定寫好字！" data-en="3. Click 'Place Bus Stop Sign' → Right-Click any wall/floor/ceiling → pick from 12 wood textures (incl. Pale Oak, Cherry, Bamboo) to generate & auto-bind!">3. 點頂部「🪧 Place Bus Stop Sign」→ 右鍵任何牆面（牆牌 Wall）/ 地面（企牌 Standing）/ 天花板底（吊牌 Hanging）→ 從 12 款木頭紋理（橡木/杉木/白樺/叢林/相思/黑橡/紅樹林/櫻花/Pale Oak/竹子/緋紅/詭異）揀一款，即刻自動生成並綁定寫好字！</p>
+              <div class="cmd-explain">
+                <div class="cmd-syntax-line"><span data-zh="改站名指令：" data-en="Name Syntax:">改站名指令：</span><span class="cmd-syntax">/chlbus stop addname &lt;nodeId&gt; &lt;lang&gt; &lt;站名&gt;</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus stop addname 360 zh 傲洺谷站">/chlbus stop addname 360 zh 傲洺谷站</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">&lt;nodeId&gt;</span><span data-zh="嗰個巴士站嘅節點編號（瞄住節點會喺 Actionbar 顯示 #360）。" data-en="The stop's node ID (shown in Actionbar when aiming at it).">嗰個巴士站嘅節點編號（瞄住節點會喺 Actionbar 顯示 #360）。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;lang&gt;</span><span data-zh="語言標籤，例如 zh（中文）、en（英文）、jp（日文）。可以加多於一種語言自動拼埋一齊顯示！" data-en="Language tag (e.g. zh, en, jp). Multiple tags combine cleanly!">語言標籤，例如 zh（中文）、en（英文）、jp（日文）。可以加多於一種語言自動拼埋一齊顯示！</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;站名&gt;</span><span data-zh="站點文字（支援空格），例如 傲洺谷站 或 Mistraglen Station。" data-en="Stop name text (spaces allowed).">站點文字（支援空格），例如 傲洺谷站 或 Mistraglen Station。</span></li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -139,7 +196,7 @@
 
       <!-- PART 4 (INTERACTIVE TWO-WAY VS CIRCULAR) -->
       <div class="box highlight-blue">
-        <h2 data-zh="Part 4 · 設起終點 & 逐方向綁站（Step 7–8）" data-en="Part 4 · Set Start/Terminal & Bind Per Direction (Steps 7–8)">Part 4 · 設起終點 & 逐方向綁站（Step 7–8）</h2>
+        <h2 data-zh="Part 4 · 設起終點、目的地 & 逐方向綁站（Step 7–8）" data-en="Part 4 · Directions, Destinations & Per-Direction Stop Binding (Steps 7–8)">Part 4 · 設起終點、目的地 & 逐方向綁站（Step 7–8）</h2>
         <div class="pill-row">
           <button id="btnTwoWay" class="chip-btn active" type="button" data-zh="↔ 雙向線（去程 + 回程 / 共用總站）" data-en="↔ Two-Way (Outbound + Inbound)">↔ 雙向線（去程 + 回程 / 共用總站）</button>
           <button id="btnCircular" class="chip-btn" type="button" data-zh="🔁 循環線（Circular）" data-en="🔁 Circular Loop">🔁 循環線（Circular）</button>
@@ -147,24 +204,53 @@
         <div id="createModeBox" class="step-list"></div>
       </div>
 
-      <!-- PART 5 -->
+      <!-- PART 5 (DEDICATED SPEED ZONES) -->
       <div class="box">
-        <h2 data-zh="Part 5 · 檢查、限速、試車 & 收工（Step 9–10）" data-en="Part 5 · Validate, Speed Zones, Test & Launch (Steps 9–10)">Part 5 · 檢查、限速、試車 & 收工（Step 9–10）</h2>
+        <h2 data-zh="Part 5 · 設定市區 50 / 公路高速限速區（Step 9 · v2.4.0 新功能）" data-en="Part 5 · Urban 50 & Highway Speed Zones (Step 9 · New in v2.4.0)">Part 5 · 設定市區 50 / 公路高速限速區（Step 9 · v2.4.0 新功能）</h2>
         <div class="step-list">
           <div class="step-item">
             <div class="step-badge">9</div>
             <div>
-              <h3 data-zh="跑一次健康檢查" data-en="Run Route Health Validator">跑一次健康檢查</h3>
-              <p data-zh="用 [格 5] 指南針 Shift+右鍵（或打下面指令），確認所有方向顯示 ✅ Healthy！如果見到斷鏈或未到終點即刻返去補番連線。" data-en="Shift + Right-Click Slot 5 Compass (or run below) to verify every direction shows ✅ Healthy with no broken links!">用 [格 5] 指南針 Shift+右鍵（或打下面指令），確認所有方向顯示 ✅ Healthy！如果見到斷鏈或未到終點即刻返去補番連線：</p>
-              <code class="copy-pill" data-copy="/chlbus validate 104">/chlbus validate 104</code>
+              <h3 data-zh="市區唔使逐個 set，淨係幫公路／彎位設速度！" data-en="Unset Roads Default to 50 km/h — Only Set Highways & Turns!">市區唔使逐個 set，淨係幫公路／彎位設速度！</h3>
+              <p data-zh="未設限速嘅節點會自動行 Default 50 km/h；公路設 80/100/120 km/h 巴士會直接加速上去，離開公路進入未 set 市區節點時，前瞻式煞車會自動平滑收返 50 km/h！" data-en="Unset nodes automatically run 50 km/h! Set 80/100/120 km/h on highways and buses accelerate freely—then smoothly pre-brake back to 50 km/h entering unset urban nodes.">未設限速嘅節點會自動行 Default 50 km/h；公路設 80/100/120 km/h 巴士會直接加速上去，離開公路進入未 set 市區節點時，前瞻式煞車會自動平滑收返 50 km/h！</p>
+              <p data-zh="• GUI 方法：拎 [格 7] 動力鐵軌對節點 Shift + 右鍵（或對空氣右鍵開速度畫筆）→ 揀 20–120 km/h、按「✏️ Custom」打數字，或沿路右鍵一下直接刷！亦可以撳「📏 Apply Along Segment」一鍵刷到下一個站/路口。" data-en="• GUI: Shift+Right-Click any node with Slot 7 Powered Rail (or Right-Click air for Speed Brush) → pick 20–120 km/h, type custom km/h, or paint forward to next stop/junction!">• GUI 方法：拎 [格 7] 動力鐵軌對節點 Shift + 右鍵（或對空氣右鍵開速度畫筆）→ 揀 20–120 km/h、按「✏️ Custom」打數字，或沿路右鍵一下直接刷！亦可以撳「📏 Apply Along Segment」一鍵刷到下一個站/路口。</p>
+              <div class="cmd-explain">
+                <div class="cmd-syntax-line"><span data-zh="整段公路批量刷指令：" data-en="Range Syntax:">整段公路批量刷指令：</span><span class="cmd-syntax">/chlbus node setspeedrange &lt;fromNodeId&gt; &lt;toNodeId&gt; &lt;kmh|clear&gt;</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus node setspeedrange 200 245 100">/chlbus node setspeedrange 200 245 100</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">&lt;fromNodeId&gt;</span><span data-zh="公路段開始嗰個節點編號（例如 200）。" data-en="Starting node ID of the highway section.">公路段開始嗰個節點編號（例如 200）。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;toNodeId&gt;</span><span data-zh="公路段結束嗰個節點編號（例如 245），系統會順連線自動把中間全部點一齊改（支援 Undo！）。" data-en="Ending node ID (every node along the path in between is updated with Undo!).">公路段結束嗰個節點編號（例如 245），系統會順連線自動把中間全部點一齊改（支援 Undo！）。</span></li>
+                  <li class="arg-item"><span class="arg-name">&lt;kmh|clear&gt;</span><span data-zh="限速數字（10–200 km/h），如 80 / 100 / 120；填 clear 就重設返市區 Default 50 km/h。" data-en="Speed in km/h (10–200), or 'clear' to reset back to Default 50 km/h.">限速數字（10–200 km/h），如 80 / 100 / 120；填 clear 就重設返市區 Default 50 km/h。</span></li>
+                </ul>
+              </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- PART 6 -->
+      <div class="box">
+        <h2 data-zh="Part 6 · 健康檢查、試車、自動發車 & 開放搭車（Step 10）" data-en="Part 6 · Validate, Test-Spawn, Auto-Dispatch & Launch (Step 10)">Part 6 · 健康檢查、試車、自動發車 & 開放搭車（Step 10）</h2>
+        <div class="step-list">
           <div class="step-item">
             <div class="step-badge">10</div>
             <div>
-              <h3 data-zh="設限速、試車、退出 Edit Mode" data-en="Set Speed Limits, Test-Spawn & Exit Edit Mode">設限速、試車、退出 Edit Mode</h3>
-              <p data-zh="用 [格 7] Speed & Test Tool：右鍵節點設定轉彎/市區限速（30–120 km/h）；左鍵起點節點即場試車睇加速、轉彎、停站同純頂部 BossBar！滿意就用 [格 9] 屏障退出編輯，玩家即刻可以右鍵站牌搭車！" data-en="With Slot 7 Speed & Test Tool: Right-Click nodes for speed limits (30–120 km/h), Left-Click start node to test-spawn! Exit with Slot 9 Barrier so passengers can ride immediately.">用 [格 7] Speed & Test Tool：右鍵節點設定轉彎/市區限速（30–120 km/h）；左鍵起點節點即場試車睇加速、轉彎、停站同純頂部 BossBar！滿意就用 [格 9] 屏障退出編輯，玩家即刻可以右鍵站牌搭車！</p>
-              <code class="copy-pill" data-copy="/chlbus edit off">/chlbus edit off</code>
+              <h3 data-zh="最後驗證 → 試車 → 退出編輯" data-en="Validate → Test-Spawn → Exit Edit Mode">最後驗證 → 試車 → 退出編輯</h3>
+              <div class="cmd-explain">
+                <div class="cmd-syntax-line"><span data-zh="體檢指令：" data-en="Validate:">體檢指令：</span><code class="copy-pill" data-copy="/chlbus validate isb106">/chlbus validate isb106</code> <span data-zh="（確認每個方向都係 ✅ Healthy！）" data-en="(Confirm every variant shows ✅ Healthy!)">（確認每個方向都係 ✅ Healthy！）</span></div>
+                <div class="cmd-syntax-line" style="margin-top:6px"><span data-zh="進階出車語法：" data-en="Spawn Syntax:">進階出車語法：</span><span class="cmd-syntax">/chlbus spawn &lt;routeId&gt; [variant|here] [single|double] [auto|driver] [B|C] [here|nodeId]</span></div>
+                <div class="cmd-syntax-line"><span data-zh="例子：" data-en="Example:">例子：</span><code class="copy-pill" data-copy="/chlbus spawn isb106 inbound double auto B here">/chlbus spawn isb106 inbound double auto B here</code></div>
+                <ul class="arg-list">
+                  <li class="arg-item"><span class="arg-name">&lt;routeId&gt;</span><span data-zh="路線內部 ID（例如 isb106）。" data-en="Route internal ID (e.g. isb106).">路線內部 ID（例如 isb106）。</span></li>
+                  <li class="arg-item"><span class="arg-name">[variant|here]</span><span data-zh="要出車嘅方向/變體名（如 main / inbound）；填 here 就用預設變體並喺身旁最近站出車。" data-en="Variant name (e.g. main / inbound) or 'here' to spawn at nearest node.">要出車嘅方向/變體名（如 main / inbound）；填 here 就用預設變體並喺身旁最近站出車。</span></li>
+                  <li class="arg-item"><span class="arg-name">[single|double]</span><span data-zh="單層巴士（10 座）或雙層巴士（20 座）。" data-en="Single-decker (10 seats) or Double-decker (20 seats).">單層巴士（10 座）或雙層巴士（20 座）。</span></li>
+                  <li class="arg-item"><span class="arg-name">[auto|driver]</span><span data-zh="auto = 自動駕駛；driver = 司機手動控制加減速及開關門。" data-en="auto = self-driving; driver = player-driven.">auto = 自動駕駛；driver = 司機手動控制加減速及開關門。</span></li>
+                  <li class="arg-item"><span class="arg-name">[B|C]</span><span data-zh="名牌格式：B = 公司+編號+目的地；C = 再加顯示變體名。" data-en="Nametag format B (Company+Num+Dest) or C (+Variant).">名牌格式：B = 公司+編號+目的地；C = 再加顯示變體名。</span></li>
+                  <li class="arg-item"><span class="arg-name">[here|nodeId]</span><span data-zh="出車位置：here = 身旁最近節點；或填指定節點編號（如 360）。" data-en="Spawn node: 'here' or exact node ID.">出車位置：here = 身旁最近節點；或填指定節點編號（如 360）。</span></li>
+                </ul>
+                <div class="cmd-syntax-line" style="margin-top:6px"><span data-zh="（可選）定時自動發車：" data-en="(Optional) Auto-Dispatch:">（可選）定時自動發車：</span><code class="copy-pill" data-copy="/chlbus route setinterval isb106 120">/chlbus route setinterval isb106 120</code> <span data-zh="（120 秒 = 每 2 分鐘自動出車；0 = 關閉）" data-en="(120s = every 2 mins; 0 = OFF)">（120 秒 = 每 2 分鐘自動出車；0 = 關閉）</span></div>
+                <div class="cmd-syntax-line" style="margin-top:6px"><span data-zh="收工退出編輯：" data-en="Exit Edit Mode:">收工退出編輯：</span><code class="copy-pill" data-copy="/chlbus edit off">/chlbus edit off</code></div>
+              </div>
             </div>
           </div>
         </div>
@@ -378,8 +464,14 @@
       </div>
 
       <div class="box">
+        <div class="legend-bar">
+          <span><code>&lt;參數&gt;</code> <span data-zh="= 必填" data-en="= Required">= 必填</span></span>
+          <span><code>[參數]</code> <span data-zh="= 選填" data-en="= Optional">= 選填</span></span>
+          <span><code>a|b</code> <span data-zh="= 多選一" data-en="= Choose one">= 多選一</span></span>
+          <span>💡 <span data-zh="每條指令都附參數詳解＋一按複製例子" data-en="Every command includes parameter explanations & copyable example">每條指令都附參數詳解＋一按複製例子</span></span>
+        </div>
         <div class="search-bar">
-          <input id="cmdSearch" type="search" placeholder="搜尋指令 / Search (e.g. switch, bell, curve, speed)..." />
+          <input id="cmdSearch" type="search" placeholder="搜尋指令 / 參數 / 說明 / Search (e.g. rename, company, setspeedrange, spawn)..." />
           <div id="cmdCats" class="pill-row"></div>
         </div>
         <div id="cmdList" class="cmd-list"></div>
