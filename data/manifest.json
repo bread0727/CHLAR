@@ -1,12 +1,12 @@
 ﻿{
-    "generatedAt":  "2026-12-30T13:35:52.2403094+00:00",
+    "generatedAt":  "2026-12-30T18:22:19.0574146+00:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
     "hasRoute6x1":  true,
     "hasSmartVia":  true,
     "lineCount":  49,
-    "totalPngs":  17710,
+    "totalPngs":  17742,
     "lines":  [
                   {
                       "code":  "A1",
@@ -40,6 +40,37 @@
                       "stops":  [
                                     {
                                         "seq":  1,
+                                        "en":  "Shinwakō",
+                                        "zh":  "新和港",
+                                        "hira":  "",
+                                        "slug":  "Shinwak",
+                                        "xchCount":  2,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "KCR",
+                                                                 "code":  "K15",
+                                                                 "badge":  "K15",
+                                                                 "color":  "#AC3B3B",
+                                                                 "name":  "Nanami Line",
+                                                                 "zh":  "七未綫",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "KCR",
+                                                                 "code":  "K16",
+                                                                 "badge":  "K16",
+                                                                 "color":  "#2FBABA",
+                                                                 "name":  "Shōnan Line",
+                                                                 "zh":  "湘南綫",
+                                                                 "viaConn":  false
+                                                             }
+                                                         ],
+                                        "connecting":  [
+
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  2,
                                         "en":  "Higashi-Iharu-Minamigata",
                                         "zh":  "東伊陽南方",
                                         "hira":  "ひがしいはるみなみがた",
@@ -61,7 +92,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  2,
+                                        "seq":  3,
                                         "en":  "Citadelux",
                                         "zh":  "城心",
                                         "hira":  "じょうしん",
@@ -344,7 +375,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  3,
+                                        "seq":  4,
                                         "en":  "Luk Shui",
                                         "zh":  "鹿穗",
                                         "hira":  "しかほ",
@@ -424,7 +455,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  4,
+                                        "seq":  5,
                                         "en":  "Allied Twilight",
                                         "zh":  "聯夕",
                                         "hira":  "れんせき",
@@ -527,7 +558,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  5,
+                                        "seq":  6,
                                         "en":  "Morijiomachi",
                                         "zh":  "森汐町",
                                         "hira":  "もりじおまち",
@@ -549,7 +580,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  6,
+                                        "seq":  7,
                                         "en":  "Etrior",
                                         "zh":  "逸景",
                                         "hira":  "いっけい",
@@ -638,7 +669,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  7,
+                                        "seq":  8,
                                         "en":  "Blahval",
                                         "zh":  "藍鯨",
                                         "hira":  "らんげい",
@@ -673,7 +704,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  8,
+                                        "seq":  9,
                                         "en":  "Verdant Pool",
                                         "zh":  "翠瀾泊",
                                         "hira":  "すいらんはく",
@@ -704,7 +735,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  9,
+                                        "seq":  10,
                                         "en":  "Veiling Downs",
                                         "zh":  "雲霧原",
                                         "hira":  "うんむげん",
@@ -744,7 +775,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  10,
+                                        "seq":  11,
                                         "en":  "Upper Plains",
                                         "zh":  "上野",
                                         "hira":  "うえの",
@@ -901,7 +932,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  11,
+                                        "seq":  12,
                                         "en":  "Silverveil",
                                         "zh":  "銀霧",
                                         "hira":  "ぎんむ",
@@ -968,7 +999,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  12,
+                                        "seq":  13,
                                         "en":  "Dreamspire",
                                         "zh":  "搖夢",
                                         "hira":  "ようむ",
@@ -1026,7 +1057,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  13,
+                                        "seq":  14,
                                         "en":  "Tokiwagawa",
                                         "zh":  "常盤河",
                                         "hira":  "ときわがわ",
@@ -1040,7 +1071,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  14,
+                                        "seq":  15,
                                         "en":  "Ngan Tong",
                                         "zh":  "銀塘",
                                         "hira":  "ぎんとう",
@@ -1098,7 +1129,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  15,
+                                        "seq":  16,
                                         "en":  "Dragon King Shrine",
                                         "zh":  "龍王廟",
                                         "hira":  "りゅうおうびょう",
@@ -1112,7 +1143,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  16,
+                                        "seq":  17,
                                         "en":  "Camphorway",
                                         "zh":  "樟樹徑",
                                         "hira":  "しょうじゅけい",
@@ -1134,7 +1165,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  17,
+                                        "seq":  18,
                                         "en":  "Redcote Gate",
                                         "zh":  "赤磡門",
                                         "hira":  "せきかんもん",
@@ -1148,7 +1179,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  18,
+                                        "seq":  19,
                                         "en":  "Embervault",
                                         "zh":  "燼域",
                                         "hira":  "じんいき",
@@ -1206,7 +1237,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  19,
+                                        "seq":  20,
                                         "en":  "Dioscorea Park",
                                         "zh":  "薯莨園",
                                         "hira":  "しょりょうえん",
@@ -1220,7 +1251,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  20,
+                                        "seq":  21,
                                         "en":  "Skyport",
                                         "zh":  "天港",
                                         "hira":  "てんこう",
@@ -1251,7 +1282,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  21,
+                                        "seq":  22,
                                         "en":  "Floraison Green",
                                         "zh":  "花千樹",
                                         "hira":  "かせんじゅ",
@@ -1273,7 +1304,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  22,
+                                        "seq":  23,
                                         "en":  "Meteoric Plain",
                                         "zh":  "星原雨",
                                         "hira":  "せいうんう",
@@ -1287,7 +1318,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  23,
+                                        "seq":  24,
                                         "en":  "Redolence Way",
                                         "zh":  "香滿路",
                                         "hira":  "こうまんろ",
@@ -1301,7 +1332,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  24,
+                                        "seq":  25,
                                         "en":  "Aria Lane",
                                         "zh":  "鳳蕭徑",
                                         "hira":  "ほうしょうけい",
@@ -1315,7 +1346,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  25,
+                                        "seq":  26,
                                         "en":  "Lucent Place",
                                         "zh":  "玉壺場",
                                         "hira":  "ぎょくこじょう",
@@ -1329,7 +1360,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  26,
+                                        "seq":  27,
                                         "en":  "Pageant Crag",
                                         "zh":  "魚龍武",
                                         "hira":  "ぎょりゅうぶ",
@@ -1343,7 +1374,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  27,
+                                        "seq":  28,
                                         "en":  "Willowmere Garden",
                                         "zh":  "雪柳園",
                                         "hira":  "せつりゅうえん",
@@ -1357,7 +1388,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  28,
+                                        "seq":  29,
                                         "en":  "Vestige Bridge",
                                         "zh":  "暗香橋",
                                         "hira":  "あんこうきょう",
@@ -1371,7 +1402,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  29,
+                                        "seq":  30,
                                         "en":  "Pilgrim Court",
                                         "zh":  "尋他坊",
                                         "hira":  "じんたぼう",
@@ -1385,7 +1416,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  30,
+                                        "seq":  31,
                                         "en":  "Retrospect Ridge",
                                         "zh":  "回首嶺",
                                         "hira":  "かいしゅれい",
@@ -1399,7 +1430,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  31,
+                                        "seq":  32,
                                         "en":  "Lucerna Crescent",
                                         "zh":  "燈火圍",
                                         "hira":  "とうかい",
@@ -1413,7 +1444,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  32,
+                                        "seq":  33,
                                         "en":  "Southport",
                                         "zh":  "南港",
                                         "hira":  "なんこう",
@@ -1435,7 +1466,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  33,
+                                        "seq":  34,
                                         "en":  "Shek Kong Road",
                                         "zh":  "石港道",
                                         "hira":  "せきこうどう",
@@ -1457,7 +1488,7 @@
                                                        ]
                                     },
                                     {
-                                        "seq":  34,
+                                        "seq":  35,
                                         "en":  "Borealis Central",
                                         "zh":  "北中央",
                                         "hira":  "ほくちゅうおう",
