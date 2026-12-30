@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2026-12-31T02:30:28.3953976+08:00",
+    "generatedAt":  "2026-12-31T02:37:36.4065035+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -42,7 +42,7 @@
                                         "seq":  1,
                                         "en":  "Shinwakō",
                                         "zh":  "新和港",
-                                        "hira":  "",
+                                        "hira":  "しんわこう",
                                         "slug":  "Shinwak",
                                         "xchCount":  2,
                                         "interchanges":  [
