@@ -2759,7 +2759,7 @@ function Render-StationPillar($line, [string]$en, [string]$zh, [string]$hira, [s
   } else {
     $bg = Parse-HexColor $bgHex
     $g.Clear($bg)
-    $fg = Get-ContrastColor $bg 150
+    $fg = Get-ContrastColor $bg 0.62
   }
   $bFg = New-Object System.Drawing.SolidBrush $fg
   $bAcc = New-Object System.Drawing.SolidBrush $acc

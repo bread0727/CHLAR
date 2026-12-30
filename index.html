@@ -739,7 +739,7 @@
               </div>
               <div id="pillarSwatches" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                <button id="pillarPreviewBtn" class="btn btn-sm" style="flex:1;">👁️ 本地生成預覽</button>
+                <button id="pillarPreviewBtn" class="btn btn-sm" style="flex:1;">👁️ 即時套用預覽</button>
                 <button id="pillarGenUploadBtn" class="btn btn-green btn-sm" style="flex:1;font-weight:700;">🚀 生成並上傳 GitHub</button>
               </div>
             </div>
@@ -1951,8 +1951,8 @@
       loadSettings();
       const [mRes, hRes, sRes] = await Promise.all([
         fetch('./data/manifest.json', { cache: 'no-store' }),
-        fetch('./data/hiragana.json', { cache: 'no-store' }).catch(() => null),
-        fetch('./data/station_styles.json', { cache: 'no-store' }).catch(() => null)
+        fetch(`./data/hiragana.json?t=${Date.now()}`, { cache: 'no-store' }).catch(() => null),
+        fetch(`./data/station_styles.json?t=${Date.now()}`, { cache: 'no-store' }).catch(() => null)
       ]);
       manifest = await mRes.json();
       const asArr = v => Array.isArray(v) ? v : (v ? [v] : []);
@@ -2138,11 +2138,129 @@
       }
     }
 
+    let pillarCloudPollTimer = null;
+
+    function renderLivePillarPreview(hexCol) {
+      const stops = activeStops();
+      if (!stops.length) return;
+      const l = currentLine();
+      const cur = stops[parseInt($('stationSel').value || '0', 10)];
+      let col = (hexCol || $('pillarColorHex').value || '#545454').trim().toUpperCase();
+      if (!col.startsWith('#')) col = '#' + col;
+      if (!/^#[0-9A-F]{6}$/.test(col)) return;
+
+      const S = 2; // crisp 256×512 preview matching Render-StationPillar 1×2 geometry
+      const cv = document.createElement('canvas');
+      cv.width = 128 * S; cv.height = 256 * S;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = col;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = l.color || '#587F59';
+      ctx.fillRect(0, 0, 7 * S, cv.height);
+
+      const fg = contrastText(col);
+      const isDarkText = fg === '#181818';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const zh = String(cur.zh || '');
+      const hi = String(editedHira[cur.en] || hiraData[cur.en] || cur.hira || '');
+      const en = String(cur.en || '');
+      const vTop = 42 * S, vH = 120 * S;
+
+      const zhChars = Array.from(zh);
+      const zhStep = Math.min(44 * S, vH / Math.max(zhChars.length, 1));
+      const zhPx = Math.min(40 * S, zhStep * 0.92);
+      const zhStartY = vTop + (vH - zhStep * zhChars.length) / 2;
+      const zhX = (hi ? 54 : 67.5) * S;
+      ctx.font = `${zhPx}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;
+      zhChars.forEach((ch, i) => ctx.fillText(ch, zhX, zhStartY + i * zhStep + zhStep / 2));
+
+      if (hi) {
+        const hiChars = Array.from(hi);
+        const hiStep = Math.min(22 * S, vH / Math.max(hiChars.length, 1));
+        const hiPx = Math.min(19 * S, hiStep * 0.88);
+        const hiStartY = vTop + (vH - hiStep * hiChars.length) / 2;
+        ctx.font = `${hiPx}px "Noto Sans JP","Yu Gothic","Meiryo",sans-serif`;
+        hiChars.forEach((ch, i) => ctx.fillText(ch, 93 * S, hiStartY + i * hiStep + hiStep / 2));
+      }
+
+      ctx.fillStyle = isDarkText ? 'rgba(40,40,40,0.55)' : 'rgba(220,220,220,0.7)';
+      ctx.fillRect(24 * S, 180 * S, 88 * S, Math.max(1, 1.5 * S));
+
+      ctx.fillStyle = fg;
+      const words = en.split(/\s+/).filter(Boolean);
+      const lines = [];
+      let curL = '';
+      let enPx = 15 * S;
+      const maxEnW = 104 * S;
+      const layoutEn = (px) => {
+        ctx.font = `${px}px "Noto Sans","Segoe UI",sans-serif`;
+        lines.length = 0; curL = '';
+        for (const w of words) {
+          const test = curL ? `${curL} ${w}` : w;
+          if (!curL || ctx.measureText(test).width <= maxEnW) curL = test;
+          else { lines.push(curL); curL = w; }
+        }
+        if (curL) lines.push(curL);
+        return lines.every(ln => ctx.measureText(ln).width <= maxEnW) && lines.length <= 3;
+      };
+      while (enPx > 8 * S && !layoutEn(enPx)) enPx -= S * 0.5;
+      if (!lines.length) layoutEn(enPx);
+      const lh = enPx * 1.24;
+      const enStartY = 212 * S - ((lines.length - 1) * lh) / 2;
+      lines.forEach((ln, i) => ctx.fillText(ln, 67.5 * S, enStartY + i * lh));
+
+      if ($('pillarImg')) $('pillarImg').src = cv.toDataURL('image/png');
+      if ($('pillarColorStatus')) {
+        $('pillarColorStatus').style.color = '#fbbf24';
+        $('pillarColorStatus').textContent = `👁️ 即時預覽 (${col}) — 尚未上傳`;
+      }
+    }
+
+    function startPillarCloudPoll(commitSha, lineFolder, stSlug, stEn, col) {
+      if (pillarCloudPollTimer) { clearInterval(pillarCloudPollTimer); pillarCloudPollTimer = null; }
+      const statusEl = $('pillarColorStatus');
+      const user = ($('ghUser').value || 'bread0727').trim();
+      const repo = ($('ghRepo').value || 'CHLAR').trim();
+      let tries = 0;
+      pillarCloudPollTimer = setInterval(async () => {
+        tries++;
+        if (tries > 24) { clearInterval(pillarCloudPollTimer); pillarCloudPollTimer = null; return; }
+        try {
+          const st = await cwFetch('/status', { method: 'GET' });
+          if (!st || !st.ok) return;
+          const latestRun = (st.runs || [])[0];
+          const done = latestRun && latestRun.status === 'completed' && (st.latest_sha && st.latest_sha !== commitSha);
+          if (done && latestRun.conclusion === 'success') {
+            clearInterval(pillarCloudPollTimer); pillarCloudPollTimer = null;
+            if (statusEl) {
+              statusEl.style.color = '#4ade80';
+              statusEl.textContent = `✅ 雲端重繪完成！(${col} · ${st.latest_sha})`;
+            }
+            const cur = activeStops()[parseInt($('stationSel').value || '0', 10)];
+            if (cur && cur.en === stEn && $('pillarImg')) {
+              $('pillarImg').src = `https://raw.githubusercontent.com/${user}/${repo}/${st.latest_sha}/signs/${lineFolder}/pillar/${stSlug}_${lineFolder}.png`;
+            }
+            showToast(`✅ ${cur ? cur.zh : stEn} 站名牌已重繪完成！`);
+          } else if (latestRun && latestRun.status === 'completed' && latestRun.conclusion === 'failure' && st.latest_sha === commitSha) {
+            clearInterval(pillarCloudPollTimer); pillarCloudPollTimer = null;
+            if (statusEl) {
+              statusEl.style.color = '#f87171';
+              statusEl.textContent = '❌ 雲端重繪失敗，請查看 Actions 紀錄';
+            }
+          }
+        } catch (_) {}
+      }, 6000);
+    }
+
     async function runPillarGenerate(uploadToGitHub) {
       if (!isAdminUnlocked) { openAdminModal(() => runPillarGenerate(uploadToGitHub)); return; }
       const stops = activeStops();
       if (!stops.length) return;
       const cur = stops[parseInt($('stationSel').value || '0', 10)];
+      const l = currentLine();
       let col = ($('pillarColorHex').value || '').trim().toUpperCase();
       if (!col.startsWith('#')) col = '#' + col;
       if (!/^#[0-9A-F]{6}$/.test(col)) {
@@ -2153,28 +2271,34 @@
       const prevBtn = $('pillarPreviewBtn');
       const upBtn = $('pillarGenUploadBtn');
       if (!isLocalStudio) {
-        if (!uploadToGitHub || !cwConnected) {
-          showToast(cwConnected ? '雲端模式請按「生成並上傳 GitHub」直接套用！' : '請先連線 Cloudflare Worker 或開啟本機版！');
+        renderLivePillarPreview(col);
+        if (!uploadToGitHub) {
+          showToast('👁️ 已即時預覽新顏色（按下方綠色掣即可上傳）');
+          return;
+        }
+        if (!cwConnected) {
+          showToast('請先到「資料庫檢查與編輯器」連線 Cloudflare Worker！');
           return;
         }
         upBtn.disabled = true;
         statusEl.style.color = '#fbbf24';
-        statusEl.textContent = '⏳ 正在透過雲端更新站色並觸發 GitHub 重繪...';
+        statusEl.textContent = '⏳ 正在上傳站色並觸發 GitHub 雲端重繪...';
         try {
-          const mergedS = Object.assign({}, styleData);
-          mergedS[cur.en] = { pillarBg: col };
+          const patch = {};
+          patch[cur.en] = { pillarBg: col };
           const res = await cwFetch('/save-data', {
             method: 'POST',
-            body: JSON.stringify({ file: 'data/station_styles.json', content: mergedS, trigger_sync: true })
+            body: JSON.stringify({ file: 'data/station_styles.json', patch, trigger_sync: true })
           });
           if (!res.ok) throw new Error(res.error || '雲端儲存失敗');
           styleData[cur.en] = { pillarBg: col };
           editedStyles[cur.en] = col;
           renderStationEditor();
           refreshCloudStatus();
-          statusEl.style.color = '#4ade80';
-          statusEl.textContent = `☁️ 已儲存 (${col}) 並觸發雲端重繪！約 1–2 分鐘自動更新。`;
-          showToast('☁️ 站色已上傳並觸發 GitHub 雲端重繪！');
+          statusEl.style.color = '#fbbf24';
+          statusEl.textContent = `⏳ 已上傳 (${col} · ${res.commit_sha || ''})！雲端重繪中（約 1 分鐘）...`;
+          showToast('☁️ 已上傳並觸發雲端重繪！約 1 分鐘自動更新。');
+          startPillarCloudPoll(res.commit_sha || '', l.folder, cur.slug, cur.en, col);
         } catch (err) {
           statusEl.style.color = '#f87171';
           statusEl.textContent = '❌ 失敗：' + err.message;
@@ -2224,24 +2348,32 @@
           const c = b.dataset.swatch;
           $('pillarColorPicker').value = c;
           $('pillarColorHex').value = c;
+          renderLivePillarPreview(c);
         }));
       }
       $('pillarColorPicker').addEventListener('input', () => {
-        $('pillarColorHex').value = $('pillarColorPicker').value.toUpperCase();
+        const c = $('pillarColorPicker').value.toUpperCase();
+        $('pillarColorHex').value = c;
+        renderLivePillarPreview(c);
       });
       $('pillarColorHex').addEventListener('input', () => {
         let v = $('pillarColorHex').value.trim().toUpperCase();
         if (v && !v.startsWith('#')) v = '#' + v;
-        if (/^#[0-9A-F]{6}$/.test(v)) $('pillarColorPicker').value = v;
+        if (/^#[0-9A-F]{6}$/.test(v)) {
+          $('pillarColorPicker').value = v;
+          renderLivePillarPreview(v);
+        }
       });
       $('pillarUseLineColBtn').addEventListener('click', () => {
         const col = (currentLine().color || '#545454').toUpperCase();
         $('pillarColorPicker').value = col;
         $('pillarColorHex').value = col;
+        renderLivePillarPreview(col);
       });
       $('pillarResetColBtn').addEventListener('click', () => {
         $('pillarColorPicker').value = '#545454';
         $('pillarColorHex').value = '#545454';
+        renderLivePillarPreview('#545454');
       });
       $('pillarPreviewBtn').addEventListener('click', () => runPillarGenerate(false));
       $('pillarGenUploadBtn').addEventListener('click', () => runPillarGenerate(true));
@@ -2271,17 +2403,16 @@
           } else if (cwConnected) {
             let saved = [];
             if (hasStyles) {
-              const mergedS = Object.assign({}, styleData);
-              Object.entries(editedStyles).forEach(([k, v]) => { mergedS[k] = { pillarBg: v }; });
-              const rs = await cwFetch('/save-data', { method: 'POST', body: JSON.stringify({ file: 'data/station_styles.json', content: mergedS, trigger_sync: !hasHira }) });
+              const sPatch = {};
+              Object.entries(editedStyles).forEach(([k, v]) => { sPatch[k] = { pillarBg: v }; });
+              const rs = await cwFetch('/save-data', { method: 'POST', body: JSON.stringify({ file: 'data/station_styles.json', patch: sPatch, trigger_sync: !hasHira }) });
               if (!rs.ok) throw new Error(rs.error || 'station_styles.json 上傳失敗');
-              Object.assign(styleData, mergedS); saved.push('站色');
+              Object.assign(styleData, sPatch); saved.push('站色');
             }
             if (hasHira) {
-              const mergedH = Object.assign({}, hiraData, editedHira);
-              const rh = await cwFetch('/save-data', { method: 'POST', body: JSON.stringify({ file: 'data/hiragana.json', content: mergedH, trigger_sync: true }) });
+              const rh = await cwFetch('/save-data', { method: 'POST', body: JSON.stringify({ file: 'data/hiragana.json', patch: editedHira, trigger_sync: true }) });
               if (!rh.ok) throw new Error(rh.error || 'hiragana.json 上傳失敗');
-              Object.assign(hiraData, mergedH); saved.push('平假名');
+              Object.assign(hiraData, editedHira); saved.push('平假名');
             }
             editedStyles = {}; editedHira = {};
             renderStationEditor();
@@ -2318,18 +2449,9 @@
       if ($('pillarEditControls')) $('pillarEditControls').style.display = isAdminUnlocked ? 'block' : 'none';
       if ($('syncLockedBanner')) $('syncLockedBanner').style.display = isAdminUnlocked ? 'none' : 'block';
       if ($('syncAdminContent')) $('syncAdminContent').style.display = isAdminUnlocked ? 'block' : 'none';
-      if ($('pillarPreviewBtn')) $('pillarPreviewBtn').disabled = !(isAdminUnlocked && isLocalStudio);
+      if ($('pillarPreviewBtn')) $('pillarPreviewBtn').disabled = !isAdminUnlocked;
       if ($('pillarGenUploadBtn')) $('pillarGenUploadBtn').disabled = !(isAdminUnlocked && (isLocalStudio || cwConnected));
       if ($('applyBatchEditsBtn')) $('applyBatchEditsBtn').style.display = (isAdminUnlocked && (isLocalStudio || cwConnected)) ? 'inline-block' : 'none';
-      if ($('pillarColorStatus') && isAdminUnlocked && !isLocalStudio) {
-        if (cwConnected) {
-          $('pillarColorStatus').style.color = '#4ade80';
-          $('pillarColorStatus').textContent = '☁️ 雲端模式：可修改站色並自動觸發 GitHub 重繪';
-        } else {
-          $('pillarColorStatus').style.color = 'var(--muted)';
-          $('pillarColorStatus').textContent = '請先到「資料庫檢查與編輯器」連線雲端同步';
-        }
-      }
     }
 
     function openAdminModal(onSuccess) {

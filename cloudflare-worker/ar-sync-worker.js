@@ -60,6 +60,14 @@ function toBase64Utf8(str) {
   return btoa(bin);
 }
 
+function fromBase64Utf8(b64) {
+  const clean = String(b64 || '').replace(/\s+/g, '');
+  const bin = atob(clean);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -144,15 +152,23 @@ export default {
       if (path === '/save-data' && request.method === 'POST') {
         const body = await request.json().catch(() => ({}));
         const allowed = ['data/station_styles.json', 'data/hiragana.json'];
-        if (!allowed.includes(body.file) || !body.content || typeof body.content !== 'object') {
-          return jsonResp({ ok: false, error: 'Only data/station_styles.json and data/hiragana.json are allowed.' }, 400, origin);
+        const hasPatch = body.patch && typeof body.patch === 'object';
+        const hasContent = body.content && typeof body.content === 'object';
+        if (!allowed.includes(body.file) || (!hasPatch && !hasContent)) {
+          return jsonResp({ ok: false, error: 'Only data/station_styles.json and data/hiragana.json with patch or content are allowed.' }, 400, origin);
         }
         const getResp = await fetch(`${ghBase}/contents/${body.file}?ref=${branch}`, { headers: ghHeaders(env.GITHUB_TOKEN) });
         if (!getResp.ok) {
           return jsonResp({ ok: false, error: `Cannot read ${body.file} (${getResp.status})` }, getResp.status, origin);
         }
         const existing = await getResp.json();
-        const pretty = JSON.stringify(body.content, null, 2) + '\n';
+        let nextObj = body.content;
+        if (hasPatch) {
+          let baseObj = {};
+          try { baseObj = JSON.parse(fromBase64Utf8(existing.content)); } catch (_) { baseObj = {}; }
+          nextObj = Object.assign({}, baseObj, body.patch);
+        }
+        const pretty = JSON.stringify(nextObj, null, 2) + '\n';
         const putResp = await fetch(`${ghBase}/contents/${body.file}`, {
           method: 'PUT',
           headers: ghHeaders(env.GITHUB_TOKEN),
