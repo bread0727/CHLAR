@@ -2627,11 +2627,21 @@
       }
     }
 
+    let cwTrackingSync = false, cwTrackStartMs = 0, cwLatestSha = '';
+
+    function setCloudSyncButtonsDisabled(disabled) {
+      const topBtn = $('topSyncBtn');
+      if (topBtn && !isLocalStudio) topBtn.disabled = disabled;
+      if ($('cwSyncFastBtn')) $('cwSyncFastBtn').disabled = disabled || !cwConnected;
+      if ($('cwSyncFullBtn')) $('cwSyncFullBtn').disabled = disabled || !cwConnected;
+    }
+
     async function refreshCloudStatus() {
       if (!cwConnected) return;
       try {
         const st = await cwFetch('/status', { method: 'GET' });
         if (!st.ok) return;
+        cwLatestSha = st.latest_sha || '';
         $('cwMeta').innerHTML = `最新 GitHub Commit：<code>${st.latest_sha || '—'}</code>（${st.latest_msg || ''}）`;
         const runs = st.runs || [];
         $('cwRunsList').innerHTML = runs.map(r => {
@@ -2640,23 +2650,83 @@
           const dt = (r.created_at || '').replace('T', ' ').slice(0, 16) + ' UTC';
           return `<div class="run-row"><span>${ico} <strong>${lbl}</strong> · ${dt}</span><a class="btn btn-sm" href="${r.html_url}" target="_blank" rel="noopener">詳情</a></div>`;
         }).join('');
+
         const anyRunning = runs.some(r => r.status !== 'completed');
-        if (anyRunning && !cwPollTimer) {
-          cwPollTimer = setInterval(refreshCloudStatus, 8000);
-        } else if (!anyRunning && cwPollTimer) {
+        if (cwTrackingSync) {
+          const elapsedSec = Math.max(0, Math.round((Date.now() - cwTrackStartMs) / 1000));
+          const r0 = runs[0];
+          const r0Ms = r0 && r0.created_at ? Date.parse(r0.created_at) : 0;
+          const isOurRun = r0 && r0Ms >= (cwTrackStartMs - 15000);
+          if (isOurRun && r0.status === 'completed') {
+            cwTrackingSync = false;
+            setCloudSyncButtonsDisabled(false);
+            if (r0.conclusion === 'success') {
+              $('localSyncTitle').textContent = '✅ 雲端同步完成！正在重新載入最新牌面與資料庫...';
+              $('localSyncLog').textContent += `🎉 完成！耗時約 ${elapsedSec} 秒｜最新 Commit：${st.latest_sha || '—'}\n`;
+              showToast('✅ 雲端同步完成！');
+              setTimeout(() => location.reload(), 2000);
+            } else {
+              $('localSyncTitle').textContent = `❌ 雲端同步未完成（${r0.conclusion || 'unknown'}）`;
+              $('localSyncLog').textContent += `狀態：${r0.conclusion || 'unknown'}\n詳情請見：${r0.html_url || ''}\n`;
+              showToast(`雲端同步未完成：${r0.conclusion || 'unknown'}`);
+            }
+          } else if (isOurRun) {
+            const stTxt = r0.status === 'in_progress' ? '執行中 (in_progress)' : '排隊中 (queued)';
+            $('localSyncLog').textContent =
+              `✅ GitHub Actions 已接收任務\n⏳ 狀態：${stTxt}\n⏱ 已經過：${elapsedSec} 秒\n🔗 詳情：${r0.html_url || ''}\n\n（每 6 秒自動更新，完成後會自動重新載入，請勿重複點擊）\n`;
+            setCloudSyncButtonsDisabled(true);
+          } else if (elapsedSec < 25) {
+            $('localSyncLog').textContent =
+              `已送出請求至 Cloudflare Worker → GitHub Actions，正在等待排隊啟動...\n⏱ 已經過：${elapsedSec} 秒\n`;
+            setCloudSyncButtonsDisabled(true);
+          } else {
+            cwTrackingSync = false;
+            setCloudSyncButtonsDisabled(false);
+            $('localSyncTitle').textContent = '⚠️ 暫未於 GitHub Actions 列表中看到新任務';
+            $('localSyncLog').textContent += '請按「重新整理狀態」確認，或檢查 GitHub Actions 頁面。\n';
+          }
+        } else {
+          setCloudSyncButtonsDisabled(anyRunning);
+        }
+
+        const shouldPoll = anyRunning || cwTrackingSync;
+        if (shouldPoll && !cwPollTimer) {
+          cwPollTimer = setInterval(refreshCloudStatus, 6000);
+        } else if (!shouldPoll && cwPollTimer) {
           clearInterval(cwPollTimer); cwPollTimer = null;
         }
       } catch (_) {}
     }
 
     async function triggerCloudDispatch(forceAll) {
+      if (!cwConnected) {
+        await connectCloudWorker(false);
+      }
       if (!cwConnected) { showToast('請先連線 Cloudflare Worker'); return; }
+      if (cwTrackingSync) { showToast('已有雲端同步任務進行中，請稍候'); return; }
+
+      cwTrackingSync = true;
+      cwTrackStartMs = Date.now();
+      setCloudSyncButtonsDisabled(true);
+      $('localSyncPanel').style.display = 'block';
+      $('localSyncTitle').textContent = forceAll
+        ? '☁️ 正在雲端強制重繪全部路線（約 2–5 分鐘）...'
+        : '☁️ 正在雲端快速同步資料庫與變動路線（約 1–2 分鐘）...';
+      $('localSyncLog').textContent = '已送出請求至 Cloudflare Worker → GitHub Actions，正在等待排隊啟動...\n';
+
       try {
         const res = await cwFetch('/dispatch', { method: 'POST', body: JSON.stringify({ force_all: forceAll }) });
         if (!res.ok) throw new Error(res.error || '觸發失敗');
+        $('localSyncLog').textContent += '✅ GitHub Actions 已接收任務！每 6 秒自動更新進度（無須重複點擊）...\n';
         showToast(forceAll ? '♻️ 已觸發全線雲端重繪！' : '⚡ 已觸發雲端快速同步！');
+        if (cwPollTimer) { clearInterval(cwPollTimer); cwPollTimer = null; }
+        cwPollTimer = setInterval(refreshCloudStatus, 6000);
         setTimeout(refreshCloudStatus, 2500);
       } catch (e) {
+        cwTrackingSync = false;
+        setCloudSyncButtonsDisabled(false);
+        $('localSyncTitle').textContent = '❌ 雲端同步觸發失敗';
+        $('localSyncLog').textContent += '錯誤：' + e.message + '\n';
         showToast('觸發失敗：' + e.message);
       }
     }
@@ -2700,10 +2770,11 @@
         applyAdminUI();
       }
 
-      topBtn.addEventListener('click', () => requireAdmin(() => {
-        if (isLocalStudio) triggerLocalSync(false);
-        else if (cwConnected) triggerCloudDispatch(false);
-        else { switchTab('sync'); showToast('正在連線雲端同步引擎，請稍候...'); }
+      topBtn.addEventListener('click', () => requireAdmin(async () => {
+        if (isLocalStudio) { triggerLocalSync(false); return; }
+        if (!cwConnected) await connectCloudWorker(false);
+        if (cwConnected) triggerCloudDispatch(false);
+        else { switchTab('sync'); showToast('無法自動連線 Cloudflare Worker，請確認網址後按「連線測試」'); }
       }));
       fastBtn.addEventListener('click', () => requireAdmin(() => triggerLocalSync(false)));
       fullBtn.addEventListener('click', () => requireAdmin(() => triggerLocalSync(true)));

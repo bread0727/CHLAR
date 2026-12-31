@@ -2584,6 +2584,13 @@
                                                    "name":  "Shōnan Line",
                                                    "name_zh":  "湘南綫",
                                                    "colour_hex":  "#2FBABA"
+                                               },
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A1",
+                                                   "name":  "Rephoenix Line",
+                                                   "name_zh":  "丹鳳線",
+                                                   "colour_hex":  "#FF0000"
                                                }
                                            ]
                       },
@@ -2742,6 +2749,13 @@
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A1",
+                                                   "name":  "Rephoenix Line",
+                                                   "name_zh":  "丹鳳線",
+                                                   "colour_hex":  "#FF0000"
+                                               },
                                                {
                                                    "company":  "KCR",
                                                    "line_code":  "K15",
@@ -16713,7 +16727,7 @@
                           "local_name":  null,
                           "station_id":  "85b7d908-98ad-47ba-9572-04a797fc9236",
                           "code":  "SHI",
-                          "name_en":  "Shireford",
+                          "name_en":  "Shinagawa",
                           "name_zh":  "品川",
                           "station_status":  null,
                           "platform_number":  "5, 6",
@@ -20709,7 +20723,7 @@
                           "local_name":  null,
                           "station_id":  "85b7d908-98ad-47ba-9572-04a797fc9236",
                           "code":  "SHI",
-                          "name_en":  "Shireford",
+                          "name_en":  "Shinagawa",
                           "name_zh":  "品川",
                           "station_status":  "OPEN",
                           "platform_number":  "3, 4",
@@ -26407,7 +26421,7 @@
                           "local_name":  null,
                           "station_id":  "85b7d908-98ad-47ba-9572-04a797fc9236",
                           "code":  "SHI",
-                          "name_en":  "Shireford",
+                          "name_en":  "Shinagawa",
                           "name_zh":  "品川",
                           "station_status":  null,
                           "platform_number":  "1, 2",

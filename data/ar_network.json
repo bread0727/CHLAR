@@ -11,6 +11,35 @@
                           "sequence":  1,
                           "local_code":  null,
                           "local_name":  null,
+                          "station_id":  "5d2f5593-7c71-44d4-aa0c-3734ff8a3a2e",
+                          "code":  null,
+                          "name_en":  "Shinwakō",
+                          "name_zh":  "新和港",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "branch_id":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "KCR",
+                                                   "line_code":  "K16",
+                                                   "name":  "Shōnan Line",
+                                                   "name_zh":  "湘南綫",
+                                                   "colour_hex":  "#2FBABA"
+                                               },
+                                               {
+                                                   "company":  "KCR",
+                                                   "line_code":  "K15",
+                                                   "name":  "Nanami Line",
+                                                   "name_zh":  "七未綫",
+                                                   "colour_hex":  "#AC3B3B"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  2,
+                          "local_code":  null,
+                          "local_name":  null,
                           "station_id":  "c2e2a1e5-a4f1-4fa7-8f72-9382f0039abe",
                           "code":  null,
                           "name_en":  "Higashi-Iharu-Minamigata",
@@ -30,7 +59,7 @@
                                            ]
                       },
                       {
-                          "sequence":  2,
+                          "sequence":  3,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "b1dcbeb9-223c-4a13-ab8f-d2d510a39375",
@@ -262,7 +291,7 @@
                                            ]
                       },
                       {
-                          "sequence":  3,
+                          "sequence":  4,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "8a2cec1f-c086-4fac-9e64-155f1df060c1",
@@ -312,7 +341,7 @@
                                            ]
                       },
                       {
-                          "sequence":  4,
+                          "sequence":  5,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "197e1988-ae78-44d6-a87f-3276b93332d9",
@@ -369,7 +398,7 @@
                                            ]
                       },
                       {
-                          "sequence":  5,
+                          "sequence":  6,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "89e29b86-71e0-4ede-8133-ce40e0795e36",
@@ -391,7 +420,7 @@
                                            ]
                       },
                       {
-                          "sequence":  6,
+                          "sequence":  7,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "2821164e-50e3-42fe-a119-db8ea90c4730",
@@ -455,7 +484,7 @@
                                            ]
                       },
                       {
-                          "sequence":  7,
+                          "sequence":  8,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "eee84807-8d3a-4c03-8707-1749fb491f8b",
@@ -477,7 +506,7 @@
                                            ]
                       },
                       {
-                          "sequence":  8,
+                          "sequence":  9,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "40ca8b11-f657-40ad-9860-6e7339d3d37e",
@@ -506,7 +535,7 @@
                                            ]
                       },
                       {
-                          "sequence":  9,
+                          "sequence":  10,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "828d3faa-cdc8-461a-b804-828f0476e5b4",
@@ -542,7 +571,7 @@
                                            ]
                       },
                       {
-                          "sequence":  10,
+                          "sequence":  11,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "751a6a23-165d-470b-8ffd-edfbe3052471",
@@ -669,7 +698,7 @@
                                            ]
                       },
                       {
-                          "sequence":  11,
+                          "sequence":  12,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "a4f22e93-aede-4a45-844c-edec4f0b544c",
@@ -726,7 +755,7 @@
                                            ]
                       },
                       {
-                          "sequence":  12,
+                          "sequence":  13,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "cd5a9026-2b80-42b5-b40b-16f7c0af4682",
@@ -776,7 +805,7 @@
                                            ]
                       },
                       {
-                          "sequence":  13,
+                          "sequence":  14,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "38691e41-8d69-458e-85e9-dfcd4d1da47c",
@@ -792,7 +821,7 @@
                                            ]
                       },
                       {
-                          "sequence":  14,
+                          "sequence":  15,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "abfa61d0-f137-44d3-82db-e874995fdd00",
@@ -842,7 +871,7 @@
                                            ]
                       },
                       {
-                          "sequence":  15,
+                          "sequence":  16,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "99c4c4ee-deb1-4ba7-92ed-91f4e17f638a",
@@ -858,7 +887,7 @@
                                            ]
                       },
                       {
-                          "sequence":  16,
+                          "sequence":  17,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "c4707971-31fb-4744-a22e-8d5ee64bd3a6",
@@ -880,7 +909,7 @@
                                            ]
                       },
                       {
-                          "sequence":  17,
+                          "sequence":  18,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "025913d6-a849-445b-a49b-15857182eeb8",
@@ -896,7 +925,7 @@
                                            ]
                       },
                       {
-                          "sequence":  18,
+                          "sequence":  19,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "08735be7-e6fc-4de6-a6a6-a9df9b96c32b",
@@ -946,7 +975,7 @@
                                            ]
                       },
                       {
-                          "sequence":  19,
+                          "sequence":  20,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "8a715112-b91d-474e-ba2b-18ca06875422",
@@ -962,7 +991,7 @@
                                            ]
                       },
                       {
-                          "sequence":  20,
+                          "sequence":  21,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "b723f133-0c4c-47e7-a966-32561ccb2b3e",
@@ -991,7 +1020,7 @@
                                            ]
                       },
                       {
-                          "sequence":  21,
+                          "sequence":  22,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "d8ae81f0-24ed-4023-a582-c380a91a1b07",
@@ -1013,7 +1042,7 @@
                                            ]
                       },
                       {
-                          "sequence":  22,
+                          "sequence":  23,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "9109874f-9c15-4f01-bac4-6e405ebd8d93",
@@ -1029,7 +1058,7 @@
                                            ]
                       },
                       {
-                          "sequence":  23,
+                          "sequence":  24,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "6de74e81-0f31-4146-bb90-704d570ad7d9",
@@ -1045,7 +1074,7 @@
                                            ]
                       },
                       {
-                          "sequence":  24,
+                          "sequence":  25,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "1deb2652-1276-4fff-8107-2068c3fbbde8",
@@ -1061,7 +1090,7 @@
                                            ]
                       },
                       {
-                          "sequence":  25,
+                          "sequence":  26,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "a10e6cd6-545e-4b99-80e3-d0b5c62f60ac",
@@ -1077,7 +1106,7 @@
                                            ]
                       },
                       {
-                          "sequence":  26,
+                          "sequence":  27,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "9d6cc688-931b-4380-bdc0-b1024b0731b7",
@@ -1093,7 +1122,7 @@
                                            ]
                       },
                       {
-                          "sequence":  27,
+                          "sequence":  28,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "5b0df50a-37ad-4365-9b23-c1786eff8bcb",
@@ -1109,7 +1138,7 @@
                                            ]
                       },
                       {
-                          "sequence":  28,
+                          "sequence":  29,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "5d2dc551-baa7-4e05-bb1c-c62ca7cfa304",
@@ -1125,7 +1154,7 @@
                                            ]
                       },
                       {
-                          "sequence":  29,
+                          "sequence":  30,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "c766cdeb-b1d1-4a78-8716-c064b967de0d",
@@ -1141,7 +1170,7 @@
                                            ]
                       },
                       {
-                          "sequence":  30,
+                          "sequence":  31,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "c5ad4827-af9f-43a8-b5b1-c7edd116ff63",
@@ -1157,7 +1186,7 @@
                                            ]
                       },
                       {
-                          "sequence":  31,
+                          "sequence":  32,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "99d6bb6d-7c30-45b7-935b-59c6625273de",
@@ -1173,7 +1202,7 @@
                                            ]
                       },
                       {
-                          "sequence":  32,
+                          "sequence":  33,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "883ad096-d833-430f-814d-3b75d0a058d0",
@@ -1195,7 +1224,7 @@
                                            ]
                       },
                       {
-                          "sequence":  33,
+                          "sequence":  34,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "bd9122ce-1d7c-49a7-827f-2496177f9b48",
@@ -1217,7 +1246,7 @@
                                            ]
                       },
                       {
-                          "sequence":  34,
+                          "sequence":  35,
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "07fb2c2e-00d2-4b24-9df7-49b901a2720e",
