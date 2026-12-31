@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.7.0 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v2.7.0 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v2.7.1 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v2.7.1 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.7.0</span>
+        <span class="ver-pill">v2.7.1</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v2.7.0 變更紀錄" data-en="v2.7.0 Changelog">v2.7.0 變更紀錄</h3>
+        <h3 data-zh="v2.7.1 變更紀錄" data-en="v2.7.1 Changelog">v2.7.1 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="總站免下車續程（v2.7.0）：巴士抵達終點站後，若路線存在反方向變體（Outbound 轉 Inbound 或 Inbound 轉 Outbound，支援共用總站或 160 格內鄰近回程站），或屬於循環線（Circular 續行下一圈），車上乘客會收到可點擊的聊天欄按鈕（立即續程發車 / 下車）與頂部 BossBar 倒數。倒數結束時仍在車上的乘客會保留座位直接前往下一程；無需續程者可按 Shift 或執行 /chlbus alight 下車。可透過 config.yml 的 allow-terminal-continue 或 /chlbus config setcontinue 開關。" data-en="Seamless terminal continuation (v2.7.0): when a bus reaches its terminal, if a return variant exists (Outbound to Inbound or vice versa at a shared terminus or within 160 blocks) or the route is Circular (next lap), seated passengers receive clickable chat buttons (Continue Now / Alight) and a BossBar countdown. Remaining passengers stay seated automatically when the next leg departs; press Shift or run /chlbus alight to exit. Toggle via allow-terminal-continue or /chlbus config setcontinue.">總站免下車續程（v2.7.0）：巴士抵達終點站後，若路線存在反方向變體（Outbound 轉 Inbound 或 Inbound 轉 Outbound，支援共用總站或 160 格內鄰近回程站），或屬於循環線（Circular 續行下一圈），車上乘客會收到可點擊的聊天欄按鈕（立即續程發車 / 下車）與頂部 BossBar 倒數。倒數結束時仍在車上的乘客會保留座位直接前往下一程；無需續程者可按 Shift 或執行 /chlbus alight 下車。可透過 config.yml 的 allow-terminal-continue 或 /chlbus config setcontinue 開關。</li>
-          <li data-zh="自訂巴士長度（2 至 20 卡，v2.7.0）：支援為伺服器預設或個別路線調整每層車卡數（單層 2 至 20 座，雙層 4 至 40 座）。可於 Route Workstation Slot 14 以 Shift + 左／右鍵或 Q 鍵調整，亦支援 /chlbus route setlength、/chlbus config setlength 與 /chlbus spawn 第 8 參數指定單次長度。" data-en="Custom bus length (2-20 cars per deck, v2.7.0): configure vehicle length globally or per route (2-20 seats single-decker, 4-40 double-decker) via Route Workstation Slot 14 (Shift+click or Q), /chlbus route setlength, /chlbus config setlength, or the 8th argument of /chlbus spawn.">自訂巴士長度（2 至 20 卡，v2.7.0）：支援為伺服器預設或個別路線調整每層車卡數（單層 2 至 20 座，雙層 4 至 40 座）。可於 Route Workstation Slot 14 以 Shift + 左／右鍵或 Q 鍵調整，亦支援 /chlbus route setlength、/chlbus config setlength 與 /chlbus spawn 第 8 參數指定單次長度。</li>
-          <li data-zh="未綁定站點飛站與數學方程曲線（v2.6.0）：除起點與終點外，未綁定路線的中途站會直接飛站通過；Route Workstation Slot 16 提供獨立加速度、煞車率與數學方程式加減速曲線設定。" data-en="Unbound stop skipping and math equation curves (v2.6.0): intermediate stops not bound to a route are skipped by default; Route Workstation Slot 16 edits acceleration, braking, and mathematical curve formulas.">未綁定站點飛站與數學方程曲線（v2.6.0）：除起點與終點外，未綁定路線的中途站會直接飛站通過；Route Workstation Slot 16 提供獨立加速度、煞車率與數學方程式加減速曲線設定。</li>
-          <li data-zh="編輯模式動態標籤與共用限速（v2.5.0–v2.5.1）：旁觀者模式長距離飛行時節點與限速標籤會動態維持顯示；Slot 7 支援兩點路徑限速填滿；巴士維持約 2 至 3 公尺跟車距離並顯示黃色 Traffic BossBar。" data-en="Dynamic Edit Mode markers and shared road speeds (v2.5.0-v2.5.1): node and speed labels stream while flying in Spectator mode; Slot 7 paints 2-point speed ranges; buses keep a 2-3m following gap with a yellow Traffic BossBar.">編輯模式動態標籤與共用限速（v2.5.0–v2.5.1）：旁觀者模式長距離飛行時節點與限速標籤會動態維持顯示；Slot 7 支援兩點路徑填滿；巴士維持約 2 至 3 公尺跟車距離並顯示黃色 Traffic BossBar。</li>
+          <li data-zh="長距離站距顯示與效能快取（v2.7.1）：將下一站追蹤上限由 500 節點提高至 10,000 節點並改用 O(1) 單段道路距離快取，解決如 600 節點以上（6 至 9.6 km）高速公路區段遺漏距離顯示與每 5 tick 重複遍歷造成的卡頓。超過 1,000 公尺自動以 km 顯示（如 8.95km），頂部 BossBar 進度條亦改為依整段站間距離計算。" data-en="Long-leg next-stop distance caching (v2.7.1): raises next-stop lookup from 500 to 10,000 nodes with an O(1) per-leg road-distance cache, fixing missing distances and repeated traversal lag on 6-9.6 km highway legs. Distances >= 1,000m format in km (such as 8.95km) and the BossBar progress spans the full leg.">長距離站距顯示與效能快取（v2.7.1）：將下一站追蹤上限由 500 節點提高至 10,000 節點並改用 O(1) 單段道路距離快取，解決如 600 節點以上（6 至 9.6 km）高速公路區段遺漏距離顯示與每 5 tick 重複遍歷造成的卡頓。超過 1,000 公尺自動以 km 顯示（如 8.95km），頂部 BossBar 進度條亦改為依整段站間距離計算。</li>
+          <li data-zh="移除同步強制載入區塊（v2.7.1）：將 ActiveBus、VehicleManager 與 StorageManager 中的 loc.getChunk().isLoaded() 改為非強制載入的 world.isChunkLoaded(cx, cz)，並以原始座標計算前瞻彎道角度，減少行駛與自動發車期間的主執行緒停頓。同步提高驗證、自動綁站與速度區間工具的節點上限至 5,000 至 10,000。" data-en="Removed synchronous chunk loads (v2.7.1): replaced loc.getChunk().isLoaded() with non-loading world.isChunkLoaded(cx, cz) across ActiveBus, VehicleManager, and StorageManager, switched look-ahead corner math to raw coordinates, and raised route tool limits to 5,000-10,000 nodes.">移除同步強制載入區塊（v2.7.1）：將 ActiveBus、VehicleManager 與 StorageManager 中的 loc.getChunk().isLoaded() 改為非強制載入的 world.isChunkLoaded(cx, cz)，並以原始座標計算前瞻彎道角度，減少行駛與自動發車期間的主執行緒停頓。同步提高驗證、自動綁站與速度區間工具的節點上限至 5,000 至 10,000。</li>
+          <li data-zh="總站免下車續程與自訂巴士長度（v2.7.0）：巴士抵達終點後支援 Outbound 與 Inbound 換向或 Circular 續行下一圈（/chlbus continue、/chlbus alight）；每層車卡數可於 2 至 20 卡間自訂（Route Workstation Slot 14 或 /chlbus route setlength）。" data-en="Terminal continuation and custom bus length (v2.7.0): continue seamlessly across Outbound/Inbound or Circular laps (/chlbus continue, /chlbus alight), and configure 2-20 cars per deck (Route Workstation Slot 14 or /chlbus route setlength).">總站免下車續程與自訂巴士長度（v2.7.0）：巴士抵達終點後支援 Outbound 與 Inbound 換向或 Circular 續行下一圈（/chlbus continue、/chlbus alight）；每層車卡數可於 2 至 20 卡間自訂（Route Workstation Slot 14 或 /chlbus route setlength）。</li>
+          <li data-zh="未綁定飛站與自訂數學方程曲線（v2.6.0）：除起終點外未綁定中途站一律飛站；Route Workstation Slot 16 提供加速度、煞車率與數學方程式加減速曲線編輯。" data-en="Unbound stop skipping and math equation curves (v2.6.0): unbound intermediate stops are skipped by default; Slot 16 configures acceleration, braking, and mathematical curve formulas.">未綁定飛站與自訂數學方程曲線（v2.6.0）：除起終點外未綁定中途站一律飛站；Route Workstation Slot 16 提供加速度、煞車率與數學方程式加減速曲線編輯。</li>
         </ul>
       </div>
     </section>
@@ -541,7 +541,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.7.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v2.7.1 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
