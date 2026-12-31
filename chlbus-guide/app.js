@@ -341,7 +341,7 @@
     { q: { zh: "如何使用紫水晶放置木頭告示牌？", en: "How do I place a wooden stop sign with the Amethyst Shard?" }, a: { zh: "在 Node Inspector 點擊頂部的 Place Bus Stop Sign，然後持有第 4 格紫水晶右鍵牆面、地面或天花板底部，選擇 12 款木材樣式之一即可生成並自動綁定。", en: "Click Place Bus Stop Sign in Node Inspector, then right-click a wall, floor, or ceiling with Slot 4 (Amethyst Shard) and choose one of the 12 wood textures to generate and bind the sign." } },
     { q: { zh: "回程終點與去程起點為同一節點時如何處理？", en: "What happens when the inbound terminus and outbound start share a node?" }, a: { zh: "站牌介面會自動隱藏僅供下客的終點方向，只列出可發車的方向按鈕，並阻止在非循環線終點發車。", en: "Stop signs hide the alighting-only terminating direction and prevent reverse spawning at non-circular terminals." } },
     { q: { zh: "一般乘客是否能進入編輯介面？", en: "Can regular passengers open edit menus?" }, a: { zh: "不能。巴士站告示牌對一般玩家僅提供發車與乘車功能。", en: "No. Stop signs are passenger-only for regular players." } },
-    { q: { zh: "升級至 v2.7.1 後原有路線資料是否保留？", en: "Are existing route files compatible with v2.7.1?" }, a: { zh: "保留。所有 YAML 資料格式維持向下相容，無需重建路線。", en: "Yes. All YAML formats remain backward-compatible with no route migration required." } }
+    { q: { zh: "升級至 v2.7.2 後原有路線資料是否保留？", en: "Are existing route files compatible with v2.7.2?" }, a: { zh: "保留。所有 YAML 資料格式維持向下相容，無需重建路線。", en: "Yes. All YAML formats remain backward-compatible with no route migration required." } }
   ];
 
   const CFG = [
@@ -1051,16 +1051,16 @@
     b.classList.add("active");
     const t = document.getElementById("bossText"), bar = document.getElementById("bossBar");
     if (b.dataset.state === "cruise") {
-      t.textContent = "104 ➔ Terminal | 52 km/h | Next: 鹿穗河灘 (52m)";
+      t.textContent = "104 ➔ Terminal | 52 km/h | Next: 鹿穗河灘 (520m · ~36s)";
       bar.className = "boss-fill blue"; bar.style.width = "60%";
     } else if (b.dataset.state === "board") {
-      t.textContent = "104 ➔ Terminal | 涌邨涌美樓 (6s) | Next: 鹿穗河灘 (52m)";
+      t.textContent = "104 ➔ Terminal | 涌邨涌美樓 (6s) | Next: 鹿穗河灘 (1.25km · ~1m28s)";
       bar.className = "boss-fill green"; bar.style.width = "100%";
     } else if (b.dataset.state === "traffic") {
-      t.textContent = "104 ➔ Terminal | Traffic | 28 km/h | Next: 鹿穗河灘 (44m)";
+      t.textContent = "104 ➔ Terminal | Traffic | 28 km/h | Next: 鹿穗河灘 (440m · ~31s)";
       bar.className = "boss-fill yellow"; bar.style.width = "50%";
     } else {
-      t.textContent = "104 ➔ Terminal | STOPPING | 38 km/h | Next: 鹿穗河灘 (24m)";
+      t.textContent = "104 ➔ Terminal | STOPPING | 38 km/h | Next: 鹿穗河灘 (240m · ~18s)";
       bar.className = "boss-fill red"; bar.style.width = "82%";
     }
   }));
