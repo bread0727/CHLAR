@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.7.2 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v2.7.2 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v2.7.3 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v2.7.3 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.7.2</span>
+        <span class="ver-pill">v2.7.3</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v2.7.2 變更紀錄" data-en="v2.7.2 Changelog">v2.7.2 變更紀錄</h3>
+        <h3 data-zh="v2.7.3 變更紀錄" data-en="v2.7.3 Changelog">v2.7.3 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="實際行車距離與預估到達時間（ETA，v2.7.2）：BossBar 下一站顯示改為沿實際道路彎道弧長與各路段限速計算剩餘行車距離與預估到達時間（例如 520m · ~36s、8.95km · ~5m48s），取代原本直線地理距離。巴士站牌與浮動全息牌亦改為沿路線計算即將到站車輛的行車距離與 ETA（包含沿途停靠時間，並自動排除已過站車輛）。" data-en="True driving distance and arrival ETA (v2.7.2): the BossBar now shows curved road arc length and speed-limit-based ETA (such as 520m · ~36s or 8.95km · ~5m48s) instead of straight-line distance. Stop signs and floating holograms also compute exact approaching road distance and ETA including intermediate dwell times, ignoring buses that already passed the stop.">實際行車距離與預估到達時間（ETA，v2.7.2）：BossBar 下一站顯示改為沿實際道路彎道弧長與各路段限速計算剩餘行車距離與預估到達時間（例如 520m · ~36s、8.95km · ~5m48s），取代原本直線地理距離。巴士站牌與浮動全息牌亦改為沿路線計算即將到站車輛的行車距離與 ETA（包含沿途停靠時間，並自動排除已過站車輛）。</li>
-          <li data-zh="長距離快取與非同步區塊檢查（v2.7.1）：將下一站與路線驗證上限提高至 10,000 節點並建立 O(1) 單段距離與時間快取；全面改用非強制載入的 world.isChunkLoaded(cx, cz) 減少卡頓。" data-en="Long-leg cache and non-loading chunk checks (v2.7.1): raised traversal caps to 10,000 nodes with O(1) per-leg distance and time caching, and replaced getChunk().isLoaded() with world.isChunkLoaded(cx, cz).">長距離快取與非同步區塊檢查（v2.7.1）：將下一站與路線驗證上限提高至 10,000 節點並建立 O(1) 單段距離與時間快取；全面改用非強制載入的 world.isChunkLoaded(cx, cz) 減少卡頓。</li>
-          <li data-zh="總站免下車續程與自訂巴士長度（v2.7.0）：巴士抵達終點後支援 Outbound 與 Inbound 換向或 Circular 續行下一圈（/chlbus continue、/chlbus alight）；每層車卡數可於 2 至 20 卡間自訂（Route Workstation Slot 14 或 /chlbus route setlength）。" data-en="Terminal continuation and custom bus length (v2.7.0): continue seamlessly across Outbound/Inbound or Circular laps (/chlbus continue, /chlbus alight), and configure 2-20 cars per deck (Route Workstation Slot 14 or /chlbus route setlength).">總站免下車續程與自訂巴士長度（v2.7.0）：巴士抵達終點後支援 Outbound 與 Inbound 換向或 Circular 續行下一圈（/chlbus continue、/chlbus alight）；每層車卡數可於 2 至 20 卡間自訂（Route Workstation Slot 14 或 /chlbus route setlength）。</li>
-          <li data-zh="未綁定飛站與自訂數學方程曲線（v2.6.0）：除起終點外未綁定中途站一律飛站；Route Workstation Slot 16 提供加速度、煞車率與數學方程式加減速曲線編輯。" data-en="Unbound stop skipping and math equation curves (v2.6.0): unbound intermediate stops are skipped by default; Slot 16 configures acceleration, braking, and mathematical curve formulas.">未綁定飛站與自訂數學方程曲線（v2.6.0）：除起終點外未綁定中途站一律飛站；Route Workstation Slot 16 提供加速度、煞車率與數學方程式加減速曲線編輯。</li>
+          <li data-zh="固定站名與目的地語言順序（v2.7.3）：Waypoint 與 RouteVariant 統一依中文（zh）→ 日文（ja / jp）→ 英文（en）→ default → 其他語言鍵名排序顯示與寫入 network.yml，修正告示牌、BossBar 與選單中英倒置的情況。" data-en="Deterministic stop and destination name order (v2.7.3): Waypoint and RouteVariant now sort labels consistently as Chinese (zh) -> Japanese (ja/jp) -> English (en) -> default -> other keys when displaying and saving network.yml, preventing Chinese/English swaps.">固定站名與目的地語言順序（v2.7.3）：Waypoint 與 RouteVariant 統一依中文（zh）→ 日文（ja / jp）→ 英文（en）→ default → 其他語言鍵名排序顯示與寫入 network.yml，修正告示牌、BossBar 與選單中英倒置的情況。</li>
+          <li data-zh="驗證器診斷強化（v2.7.3）：/chlbus validate 若無法抵達指定終點站，會額外輸出停止的斷尾節點或迴圈節點編號（ended at Node #id / loop at Node #id），方便快速定位缺少分叉規則或斷鏈的位置。" data-en="Enhanced validator diagnostics (v2.7.3): when /chlbus validate does not reach the configured terminal, it now reports the exact dead-end or loop node ID (ended at Node #id / loop at Node #id).">驗證器診斷強化（v2.7.3）：/chlbus validate 若無法抵達指定終點站，會額外輸出停止的斷尾節點或迴圈節點編號（ended at Node #id / loop at Node #id），方便快速定位缺少分叉規則或斷鏈的位置。</li>
+          <li data-zh="實際行車距離與預估到達時間（v2.7.2）：BossBar、巴士站牌與浮動全息牌改為沿實際道路彎道弧長與各路段限速計算剩餘距離與 ETA，並自動排除已過站車輛。" data-en="True driving distance and arrival ETA (v2.7.2): BossBar, stop signs, and holograms compute curved road arc length and speed-limit-based ETA, ignoring buses that already passed the stop.">實際行車距離與預估到達時間（v2.7.2）：BossBar、巴士站牌與浮動全息牌改為沿實際道路彎道弧長與各路段限速計算剩餘距離與 ETA，並自動排除已過站車輛。</li>
+          <li data-zh="長距離快取、免下車續程與自訂長度（v2.7.0–v2.7.1）：下一站與驗證上限提高至 10,000 節點並移除同步區塊載入；支援 Outbound/Inbound 總站續程（/chlbus continue）及每層 2 至 20 卡自訂巴士長度。" data-en="Long-leg cache, terminal continuation, and custom length (v2.7.0-v2.7.1): 10,000-node O(1) cache without sync chunk loads, seamless terminal continuation (/chlbus continue), and 2-20 cars per deck.">長距離快取、免下車續程與自訂長度（v2.7.0–v2.7.1）：下一站與驗證上限提高至 10,000 節點並移除同步區塊載入；支援 Outbound/Inbound 總站續程（/chlbus continue）及每層 2 至 20 卡自訂巴士長度。</li>
         </ul>
       </div>
     </section>
@@ -541,7 +541,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.7.2 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v2.7.3 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
