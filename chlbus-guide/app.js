@@ -44,7 +44,7 @@
       name: { zh: "Linker Stick（節點連接棒）", en: "Linker Stick" },
       rows: [
         { k: "Shift + 右鍵 / F / Shift + F", zh: "輪換 DIRECT（單向無 Switch）、BRANCH（分支 Switch）與 TWO-WAY（雙向）", en: "Cycle DIRECT (One-Way), BRANCH (Switch), and TWO-WAY" },
-        { k: "右鍵 A → 右鍵 B", zh: "DIRECT 建立單線 A ➔ B；BRANCH 新增或移除分支；TWO-WAY 切換雙向連接 A ↔ B", en: "DIRECT links A -> B; BRANCH toggles branch; TWO-WAY toggles A <-> B" },
+        { k: "右鍵 A → 右鍵 B", zh: "DIRECT 建立單線 A ➔ B；BRANCH 新增或移除分支；TWO-WAY 切換雙向連接 A ↔ B（若 A..B 已有單向路徑則整段一次轉為雙向，支援還原）", en: "DIRECT links A -> B; BRANCH toggles branch; TWO-WAY toggles A <-> B (or converts an existing 1-way path A..B in one click, undoable)" },
         { k: "左鍵節點", zh: "開啟 Switch 分叉導向介面（顯示方位與下一站）", en: "Open Switch Router GUI (with compass bearing and next stop)" },
         { k: "Shift + 左鍵節點", zh: "清空該節點所有出口連線（支援還原）", en: "Clear all outgoing links from the node (Undoable)" }
       ]
@@ -54,7 +54,7 @@
       name: { zh: "Node Mover（節點移動與插入器）", en: "Node Mover and Inserter" },
       rows: [
         { k: "右鍵方塊", zh: "將已選取節點移動至該方塊頂面（支援還原）", en: "Move selected node to block top (Undoable)" },
-        { k: "Shift + 右鍵方塊", zh: "於已選取節點後方插入新節點（支援還原）", en: "Insert a new node after the selected node (Undoable)" },
+        { k: "Shift + 右鍵方塊", zh: "於已選取節點後方插入新節點（若處於 TWO-WAY 模式或原路段為雙向，自動維持雙向連接，支援還原）", en: "Insert a new node after selected (preserves/enforces two-way links, undoable)" },
         { k: "左鍵節點", zh: "傳送至該節點位置並選取", en: "Teleport to and select the node" }
       ]
     },
@@ -90,7 +90,7 @@
       ]
     },
     {
-      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v3.2.1",
+      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v3.2.2",
       name: { zh: "Speed and Test Tool（速限與測試工具）", en: "Speed & Test Tool" },
       rows: [
         { k: "右鍵空氣", zh: "開啟速度刷選擇介面（預設值、自訂 km/h、切換兩點或單點模式）", en: "Open Speed Brush Picker (presets, custom km/h, range/single toggle)" },

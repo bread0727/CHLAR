@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v3.2.1 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v3.2.1 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v3.2.2 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v3.2.2 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v3.2.1</span>
+        <span class="ver-pill">v3.2.2</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,10 +52,10 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v3.2.1 變更紀錄" data-en="v3.2.1 Changelog">v3.2.1 變更紀錄</h3>
+        <h3 data-zh="v3.2.2 變更紀錄" data-en="v3.2.2 Changelog">v3.2.2 變更紀錄</h3>
         <ul class="clean-bullets">
+          <li data-zh="全程雙向（TWO-WAY）連貫操作（v3.2.2）：切換至 TWO-WAY 模式後，Slot 1 建造棒放置新節點會自動雙向相連；Slot 2 連接棒點擊不相鄰的起終點（且兩點間已有單向路徑）時會將整段路徑一次轉為雙向（支援復原）；Slot 3 插入節點在 TWO-WAY 模式或既有雙向路段中會自動維持雙向連接。" data-en="Persistent TWO-WAY workflow (v3.2.2): in TWO-WAY mode, Slot 1 Builder Rod auto-links new nodes bidirectionally, Slot 2 Linker Stick converts an existing one-way path between non-adjacent endpoints in one click (undoable), and Slot 3 Node Inserter preserves/enforces two-way links.">全程雙向（TWO-WAY）連貫操作（v3.2.2）：切換至 TWO-WAY 模式後，Slot 1 建造棒放置新節點會自動雙向相連；Slot 2 連接棒點擊不相鄰的起終點（且兩點間已有單向路徑）時會將整段路徑一次轉為雙向（支援復原）；Slot 3 插入節點在 TWO-WAY 模式或既有雙向路段中會自動維持雙向連接。</li>
           <li data-zh="工具物品欄提示與按鍵完整對齊（v3.2.1）：全面校對 9 件編輯工具、司機工具與 GUI 按鈕說明（繁中／English），補上 F、Shift + F 輪換模式、Shift + 右鍵開選單與 Shift + 左鍵還原等遺漏指示，並透過 studio_tool_rev 自動刷新舊版快捷欄工具文字。" data-en="Accurate tool lore and shortcut audit (v3.2.1): audited all 9 Studio tools, Driver tools, and GUI button tooltips in both zh and en, added missing F, Shift+F, Shift+Right-Click, and undo notes, and added studio_tool_rev auto-refresh for active editors.">工具物品欄提示與按鍵完整對齊（v3.2.1）：全面校對 9 件編輯工具、司機工具與 GUI 按鈕說明（繁中／English），補上 F、Shift + F 輪換模式、Shift + 右鍵開選單與 Shift + 左鍵還原等遺漏指示，並透過 studio_tool_rev 自動刷新舊版快捷欄工具文字。</li>
-          <li data-zh="節點建造棒支援雙向模式自動連接（v3.2.1）：第 1 格建造棒顯示目前連接模式並與第 2 格同步；在 TWO-WAY 模式下右鍵方塊會自動建立雙向連接，且 ActionBar 顯示水藍色雙向狀態。" data-en="Builder Rod two-way auto-link (v3.2.1): Slot 1 displays the active LinkMode synced with Slot 2, automatically creates two-way links when placing nodes in TWO-WAY mode, and shows cyan TWO-WAY status in the ActionBar.">節點建造棒支援雙向模式自動連接（v3.2.1）：第 1 格建造棒顯示目前連接模式並與第 2 格同步；在 TWO-WAY 模式下右鍵方塊會自動建立雙向連接，且 ActionBar 顯示水藍色雙向狀態。</li>
           <li data-zh="編隊完整性看門狗與鬼車清理（v3.2.0）：每卡礦車標記為非持久並加上 PDC 標籤；生成前檢查車尾區塊；若任何一卡失效或連續 1 秒偏離編隊超過 6 格即安全移除整輛巴士，並定期清除殘留孤立礦車。" data-en="Formation watchdog and orphan sweeper (v3.2.0): bus carts are non-persistent and PDC-tagged; spawn verifies tail chunks; missing or separated carts trigger safe full-bus despawn and periodic orphan cleanup.">編隊完整性看門狗與鬼車清理（v3.2.0）：每卡礦車標記為非持久並加上 PDC 標籤；生成前檢查車尾區塊；若任何一卡失效或連續 1 秒偏離編隊超過 6 格即安全移除整輛巴士，並定期清除殘留孤立礦車。</li>
           <li data-zh="總站續程完整等待規則（v3.2.0）：無論去程轉回程或回程轉去程，點擊「預約留座續程」（/chlbus continue）只確認留座而不跳過倒數；若目標總站起點已有其他巴士等待中，會先等前車開出再換向發車。" data-en="Full terminal wait on continuation (v3.2.0): clicking Stay for Next Leg (/chlbus continue) confirms seating without skipping the terminal countdown, and waits if another bus is currently holding at the target bay.">總站續程完整等待規則（v3.2.0）：無論去程轉回程或回程轉去程，點擊「預約留座續程」（/chlbus continue）只確認留座而不跳過倒數；若目標總站起點已有其他巴士等待中，會先等前車開出再換向發車。</li>
         </ul>
@@ -541,7 +541,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v3.2.1 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v3.2.2 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
