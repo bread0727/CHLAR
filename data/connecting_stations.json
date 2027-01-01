@@ -923,6 +923,13 @@
                         "lines":  [
                                       {
                                           "company":  "AR",
+                                          "line_code":  "A3",
+                                          "name":  "Claureate Line",
+                                          "name_zh":  "錦雲線",
+                                          "colour_hex":  "#F1AF15"
+                                      },
+                                      {
+                                          "company":  "AR",
                                           "line_code":  "A25",
                                           "name":  "Serendipity Line",
                                           "name_zh":  "南緣線",

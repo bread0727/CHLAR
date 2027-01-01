@@ -1,12 +1,12 @@
 ﻿{
-    "generatedAt":  "2027-01-02T02:41:37.0407125+08:00",
+    "generatedAt":  "2027-01-02T03:35:45.6997522+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
     "hasRoute6x1":  true,
     "hasSmartVia":  true,
     "lineCount":  49,
-    "totalPngs":  17966,
+    "totalPngs":  18004,
     "lines":  [
                   {
                       "code":  "A1",
@@ -11227,8 +11227,17 @@
                                         "zh":  "伊勢崎古川",
                                         "hira":  "いせさきふるかわ",
                                         "slug":  "Isesaki-Furukawa",
-                                        "xchCount":  1,
+                                        "xchCount":  2,
                                         "interchanges":  [
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A3",
+                                                                 "badge":  "3",
+                                                                 "color":  "#F1AF15",
+                                                                 "name":  "Claureate Line",
+                                                                 "zh":  "錦雲線",
+                                                                 "viaConn":  false
+                                                             },
                                                              {
                                                                  "co":  "KCR",
                                                                  "code":  "K16",
@@ -12740,6 +12749,41 @@
                                                          ],
                                         "connecting":  [
 
+                                                       ]
+                                    },
+                                    {
+                                        "seq":  15,
+                                        "en":  "Isesaki-Furukawa",
+                                        "zh":  "伊勢崎古川",
+                                        "hira":  "いせさきふるかわ",
+                                        "slug":  "Isesaki-Furukawa",
+                                        "xchCount":  2,
+                                        "interchanges":  [
+                                                             {
+                                                                 "co":  "AR",
+                                                                 "code":  "A25",
+                                                                 "badge":  "25",
+                                                                 "color":  "#E318AD",
+                                                                 "name":  "Serendipity Line",
+                                                                 "zh":  "南緣線",
+                                                                 "viaConn":  false
+                                                             },
+                                                             {
+                                                                 "co":  "KCR",
+                                                                 "code":  "K16",
+                                                                 "badge":  "K16",
+                                                                 "color":  "#2FBABA",
+                                                                 "name":  "Shōnan Line",
+                                                                 "zh":  "湘南綫",
+                                                                 "viaConn":  true
+                                                             }
+                                                         ],
+                                        "connecting":  [
+                                                           {
+                                                               "en":  "Isesaki",
+                                                               "zh":  "伊勢崎",
+                                                               "passage":  false
+                                                           }
                                                        ]
                                     }
                                 ],

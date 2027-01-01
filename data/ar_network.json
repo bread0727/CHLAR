@@ -1250,7 +1250,7 @@
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "07fb2c2e-00d2-4b24-9df7-49b901a2720e",
-                          "code":  null,
+                          "code":  "BOR",
                           "name_en":  "Borealis Central",
                           "name_zh":  "北中央",
                           "station_status":  null,
@@ -10010,7 +10010,13 @@
                           "level":  null,
                           "branch_id":  null,
                           "interchanges":  [
-
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A3",
+                                                   "name":  "Claureate Line",
+                                                   "name_zh":  "錦雲線",
+                                                   "colour_hex":  "#F1AF15"
+                                               }
                                            ]
                       },
                       {
@@ -11161,6 +11167,28 @@
                                                    "name":  "InterEast Line",
                                                    "name_zh":  "東海道線",
                                                    "colour_hex":  "#000EE3"
+                                               }
+                                           ]
+                      },
+                      {
+                          "sequence":  15,
+                          "local_code":  null,
+                          "local_name":  null,
+                          "station_id":  "5d48d738-8ed8-4c2d-b3a2-c0afeca6022f",
+                          "code":  null,
+                          "name_en":  "Isesaki-Furukawa",
+                          "name_zh":  "伊勢崎古川",
+                          "station_status":  null,
+                          "platform_number":  null,
+                          "level":  null,
+                          "branch_id":  null,
+                          "interchanges":  [
+                                               {
+                                                   "company":  "AR",
+                                                   "line_code":  "A25",
+                                                   "name":  "Serendipity Line",
+                                                   "name_zh":  "南緣線",
+                                                   "colour_hex":  "#E318AD"
                                                }
                                            ]
                       }
@@ -17026,7 +17054,7 @@
                           "local_code":  null,
                           "local_name":  null,
                           "station_id":  "07fb2c2e-00d2-4b24-9df7-49b901a2720e",
-                          "code":  null,
+                          "code":  "BOR",
                           "name_en":  "Borealis Central",
                           "name_zh":  "北中央",
                           "station_status":  null,
