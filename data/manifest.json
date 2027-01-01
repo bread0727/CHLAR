@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2027-01-02T02:37:35.1633618+08:00",
+    "generatedAt":  "2027-01-02T02:41:37.0407125+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -11167,7 +11167,7 @@
                                         "seq":  8,
                                         "en":  "Nakaikage",
                                         "zh":  "中伊陰",
-                                        "hira":  "なかいけい",
+                                        "hira":  "なかいかげ",
                                         "slug":  "Nakaikage",
                                         "xchCount":  1,
                                         "interchanges":  [
@@ -11189,7 +11189,7 @@
                                         "seq":  9,
                                         "en":  "Shin-Ikage",
                                         "zh":  "新伊陰",
-                                        "hira":  "しんいけい",
+                                        "hira":  "しんいかげ",
                                         "slug":  "Shin-Ikage",
                                         "xchCount":  0,
                                         "interchanges":  [
@@ -13356,7 +13356,7 @@
                                         "seq":  1,
                                         "en":  "Nakaikage",
                                         "zh":  "中伊陰",
-                                        "hira":  "なかいけい",
+                                        "hira":  "なかいかげ",
                                         "slug":  "Nakaikage",
                                         "xchCount":  1,
                                         "interchanges":  [

@@ -153,7 +153,14 @@ function New-RoundRectPath([float]$x, [float]$y, [float]$w, [float]$h, [float]$r
   return $p
 }
 
+function Normalize-ZhGlyphs([string]$s) {
+  if ([string]::IsNullOrEmpty($s)) { return $s }
+  if ($s.IndexOf([char]0x90F7) -ge 0) { return $s.Replace([char]0x90F7, [char]0x9109) }
+  return $s
+}
+
 function New-FitFont($g, [string]$text, [string]$family, [float]$maxPx, [float]$maxWidth, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular, [float]$minPx = 9) {
+  $text = Normalize-ZhGlyphs $text
   $px = $maxPx
   $sf = [System.Drawing.StringFormat]::GenericTypographic
   while ($px -gt $minPx) {
@@ -173,6 +180,7 @@ function Get-AscentPx([System.Drawing.Font]$font) {
 }
 
 function Draw-BaselineText($g, [string]$text, [System.Drawing.Font]$font, [System.Drawing.Brush]$brush, [float]$x, [float]$yBase, [System.Drawing.StringAlignment]$align = [System.Drawing.StringAlignment]::Near) {
+  $text = Normalize-ZhGlyphs $text
   $asc = Get-AscentPx $font
   $sf = New-SF $align ([System.Drawing.StringAlignment]::Near)
   $g.DrawString($text, $font, $brush, [float]$x, [float]($yBase - $asc), $sf)
@@ -180,6 +188,7 @@ function Draw-BaselineText($g, [string]$text, [System.Drawing.Font]$font, [Syste
 }
 
 function Draw-InkCentered($g, [string]$text, [string]$family, [float]$cx, [float]$cy, [float]$maxEmPx, [float]$maxW, [float]$maxH, [System.Drawing.Color]$color, [System.Drawing.FontStyle]$style = [System.Drawing.FontStyle]::Regular) {
+  $text = Normalize-ZhGlyphs $text
   $ff = Resolve-FontFamily $family
   $sf = New-SF ([System.Drawing.StringAlignment]::Near) ([System.Drawing.StringAlignment]::Near)
   $em = $maxEmPx
@@ -1906,6 +1915,7 @@ function Draw-VertZhScaled($g, [string]$text, [float]$cx, [float]$yTop, [float]$
 }
 
 function Draw-VertZhHiScaled($g, [string]$zh, [string]$hi, [float]$cx, [float]$yTop, [float]$yBot, [float]$zhMaxPx, [float]$hiMaxPx, [System.Drawing.Color]$zhCol, [System.Drawing.Color]$hiCol, [int]$S) {
+  $zh = Normalize-ZhGlyphs $zh
   if ([string]::IsNullOrWhiteSpace($hi)) {
     Draw-VertZhScaled $g $zh $cx $yTop $yBot $zhMaxPx $zhCol $S
     return
@@ -2781,6 +2791,7 @@ function Render-RouteFork6x1($line, $passedStops, $trunkStops, $mainProng, [bool
 
 # 2. [Station]_[Line] (1x2 Vertical Station Nameboard — supports solid hex OR TRANSPARENT_WHITE / TRANSPARENT_DARK!)
 function Render-StationPillar($line, [string]$en, [string]$zh, [string]$hira, [string]$bgHex, [string]$outFile, [int]$S) {
+  $zh = Normalize-ZhGlyphs $zh
   $cv = New-Canvas 1 2 $S; $g = $cv.G
   $acc = Parse-HexColor $line.colour_hex
   if ($bgHex -eq 'TRANSPARENT_WHITE') {
@@ -3269,6 +3280,9 @@ function Get-LineFingerprint($ln, [int]$S) {
   }
   $allSts = @($ln.stops)
   foreach ($br in @($ln.branches)) { $allSts += @($br.stops) }
+  if (@($allSts | Where-Object { ([string]$_.name_zh).IndexOf([char]0x90F7) -ge 0 }).Count -gt 0) {
+    [void]$sb.Append("|ZH-TC-9109")
+  }
   foreach ($st in $allSts) {
     $en = [string]$st.name_en
     [void]$sb.Append("|H:$en=" + (Get-Hira $en))
