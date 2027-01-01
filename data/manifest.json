@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2027-01-02T02:26:01.3049087+08:00",
+    "generatedAt":  "2027-01-02T02:37:35.1633618+08:00",
     "scale":  4,
     "hasLiveAliases":  true,
     "hasRoute4x1":  true,
@@ -10973,7 +10973,7 @@
                                         "seq":  1,
                                         "en":  "Protonium",
                                         "zh":  "質子市",
-                                        "hira":  "",
+                                        "hira":  "しっしし",
                                         "slug":  "Protonium",
                                         "xchCount":  0,
                                         "interchanges":  [
@@ -10987,7 +10987,7 @@
                                         "seq":  2,
                                         "en":  "Aethyr Gate",
                                         "zh":  "雲門",
-                                        "hira":  "うんもん",
+                                        "hira":  "くもかど",
                                         "slug":  "AethyrGate",
                                         "xchCount":  1,
                                         "interchanges":  [
@@ -11009,7 +11009,7 @@
                                         "seq":  3,
                                         "en":  "Ostrium",
                                         "zh":  "蚌石",
-                                        "hira":  "",
+                                        "hira":  "ぼうせき",
                                         "slug":  "Ostrium",
                                         "xchCount":  2,
                                         "interchanges":  [
@@ -11265,7 +11265,7 @@
                                         "seq":  13,
                                         "en":  "Arata-gyokō",
                                         "zh":  "阿螺汰漁港",
-                                        "hira":  "",
+                                        "hira":  "あらたぎょこう",
                                         "slug":  "Arata-gyok",
                                         "xchCount":  1,
                                         "interchanges":  [
@@ -11291,7 +11291,7 @@
                                         "seq":  14,
                                         "en":  "Yūgi",
                                         "zh":  "悠魏",
-                                        "hira":  "",
+                                        "hira":  "ゆうぎ",
                                         "slug":  "Ygi",
                                         "xchCount":  0,
                                         "interchanges":  [
@@ -11305,7 +11305,7 @@
                                         "seq":  15,
                                         "en":  "Nagō",
                                         "zh":  "名郷",
-                                        "hira":  "",
+                                        "hira":  "なごう",
                                         "slug":  "Nag",
                                         "xchCount":  4,
                                         "interchanges":  [
@@ -11392,7 +11392,7 @@
                                         "seq":  1,
                                         "en":  "Ostrium",
                                         "zh":  "蚌石",
-                                        "hira":  "",
+                                        "hira":  "ぼうせき",
                                         "slug":  "Ostrium",
                                         "xchCount":  2,
                                         "interchanges":  [
@@ -12052,7 +12052,7 @@
                                         "seq":  2,
                                         "en":  "Ostrium",
                                         "zh":  "蚌石",
-                                        "hira":  "",
+                                        "hira":  "ぼうせき",
                                         "slug":  "Ostrium",
                                         "xchCount":  2,
                                         "interchanges":  [
@@ -15478,7 +15478,7 @@
                                         "seq":  2,
                                         "en":  "Aethyr Gate",
                                         "zh":  "雲門",
-                                        "hira":  "うんもん",
+                                        "hira":  "くもかど",
                                         "slug":  "AethyrGate",
                                         "xchCount":  1,
                                         "interchanges":  [
