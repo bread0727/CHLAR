@@ -45,7 +45,7 @@
       rows: [
         { k: "Shift + 右鍵 / F / Shift + F", zh: "輪換 DIRECT（單向無 Switch）、BRANCH（分支 Switch）與 TWO-WAY（雙向）", en: "Cycle DIRECT (One-Way), BRANCH (Switch), and TWO-WAY" },
         { k: "右鍵 A → 右鍵 B", zh: "DIRECT 建立單線 A ➔ B；BRANCH 新增或移除分支；TWO-WAY 切換雙向連接 A ↔ B（若 A..B 已有單向路徑則整段一次轉為雙向，支援還原）", en: "DIRECT links A -> B; BRANCH toggles branch; TWO-WAY toggles A <-> B (or converts an existing 1-way path A..B in one click, undoable)" },
-        { k: "左鍵節點", zh: "開啟 Switch 分叉導向介面（顯示方位與下一站）", en: "Open Switch Router GUI (with compass bearing and next stop)" },
+        { k: "左鍵節點", zh: "開啟 Switch 分叉導向介面（支援方位提示、分頁翻頁與路線搜尋）", en: "Open Switch Router GUI (compass hints, pagination, and route search)" },
         { k: "Shift + 左鍵節點", zh: "清空該節點所有出口連線（支援還原）", en: "Clear all outgoing links from the node (Undoable)" }
       ]
     },
