@@ -524,6 +524,24 @@
                                             ]
                               }
                           ],
+    "Arata":  [
+                  {
+                      "from_station_id":  "ff88f9ca-f82c-4277-80c1-2914b8071859",
+                      "station_id":  "d92160fe-f57a-4f1f-aa3d-9dfa48f5c2fd",
+                      "name_en":  "Arata-gyokō",
+                      "name_zh":  "阿螺汰漁港",
+                      "physical_passageway":  false,
+                      "lines":  [
+                                    {
+                                        "company":  "AR",
+                                        "line_code":  "A25",
+                                        "name":  "Serendipity Line",
+                                        "name_zh":  "南緣線",
+                                        "colour_hex":  "#E318AD"
+                                    }
+                                ]
+                  }
+              ],
     "Shirakako":  [
                       {
                           "from_station_id":  "0d4bf5e1-6105-4de8-a81b-6afe78586c85",
@@ -705,6 +723,24 @@
                                      ]
                        }
                    ],
+    "Arata-gyokō":  [
+                        {
+                            "from_station_id":  "d92160fe-f57a-4f1f-aa3d-9dfa48f5c2fd",
+                            "station_id":  "ff88f9ca-f82c-4277-80c1-2914b8071859",
+                            "name_en":  "Arata",
+                            "name_zh":  "阿螺汰",
+                            "physical_passageway":  false,
+                            "lines":  [
+                                          {
+                                              "company":  "KCR",
+                                              "line_code":  "K16",
+                                              "name":  "Shōnan Line",
+                                              "name_zh":  "湘南綫",
+                                              "colour_hex":  "#2FBABA"
+                                          }
+                                      ]
+                        }
+                    ],
     "Miyashiro Village":  [
                               {
                                   "from_station_id":  "c5fec8d7-326e-47be-8237-d82223cf45b3",
