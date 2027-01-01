@@ -29,47 +29,48 @@
   const TOOLS = [
     {
       slot: 0, icon: "1", mat: "BLAZE_ROD",
-      name: { zh: "Node Builder Rod（放置節點）", en: "Node Builder Rod" },
+      name: { zh: "Node Builder Rod（節點建造棒）", en: "Node Builder Rod" },
       rows: [
-        { k: "右鍵方塊", zh: "於方塊頂面新增節點並自動連線（對齊半磚與樓梯高度）", en: "Place a node on block top and auto-link (aligns slabs and stairs)" },
+        { k: "右鍵方塊", zh: "新增節點並依目前連接模式自動連接（對齊半磚與樓梯高度；TWO-WAY 模式自動雙向連接）", en: "Add node on block top and auto-link by current mode (TWO-WAY auto-creates bidirectional link)" },
         { k: "右鍵節點", zh: "選取現有節點", en: "Select an existing node" },
         { k: "Shift + 右鍵空氣", zh: "取消選取，以開始另一段獨立車道", en: "Deselect to start a separate lane chain" },
-        { k: "Shift + 左鍵節點", zh: "刪除目標節點", en: "Delete the target node" }
+        { k: "Shift + 右鍵方塊", zh: "忽略鄰近節點選取，強制在該方塊頂面新增節點", en: "Force-add a new node near an existing node" },
+        { k: "Shift + 左鍵節點", zh: "刪除目標節點（支援還原）", en: "Delete the target node (Undoable)" },
+        { k: "F / Shift + F", zh: "輪換連接模式：單向 DIRECT / 分支 BRANCH / 雙向 TWO-WAY（與第 2 格同步）", en: "Cycle Link Mode: DIRECT / BRANCH / TWO-WAY (synced with Slot 2)" }
       ]
     },
     {
-      slot: 1, icon: "2", mat: "BAMBOO / STICK",
-      name: { zh: "Linker Stick（連線與分叉）", en: "Linker and Switch Stick" },
+      slot: 1, icon: "2", mat: "BAMBOO / STICK / END_ROD",
+      name: { zh: "Linker Stick（節點連接棒）", en: "Linker Stick" },
       rows: [
-        { k: "Shift + 右鍵 / F", zh: "切換 DIRECT（單線無 Switch）與 BRANCH（分叉 Switch）", en: "Toggle DIRECT (no Switch) and BRANCH (Switch)" },
-        { k: "右鍵 A → 右鍵 B", zh: "DIRECT 模式建立單線 A ➔ B 並自動選取 B；BRANCH 模式新增分支", en: "DIRECT links A to B and selects B; BRANCH adds a fork" },
+        { k: "Shift + 右鍵 / F / Shift + F", zh: "輪換 DIRECT（單向無 Switch）、BRANCH（分支 Switch）與 TWO-WAY（雙向）", en: "Cycle DIRECT (One-Way), BRANCH (Switch), and TWO-WAY" },
+        { k: "右鍵 A → 右鍵 B", zh: "DIRECT 建立單線 A ➔ B；BRANCH 新增或移除分支；TWO-WAY 切換雙向連接 A ↔ B", en: "DIRECT links A -> B; BRANCH toggles branch; TWO-WAY toggles A <-> B" },
         { k: "左鍵節點", zh: "開啟 Switch 分叉導向介面（顯示方位與下一站）", en: "Open Switch Router GUI (with compass bearing and next stop)" },
-        { k: "Shift + 左鍵節點", zh: "清空該節點所有出口連線", en: "Clear all outgoing links from the node" }
+        { k: "Shift + 左鍵節點", zh: "清空該節點所有出口連線（支援還原）", en: "Clear all outgoing links from the node (Undoable)" }
       ]
     },
     {
       slot: 2, icon: "3", mat: "ENDER_PEARL",
-      name: { zh: "Node Mover（移動與插入）", en: "Node Mover and Inserter" },
+      name: { zh: "Node Mover（節點移動與插入器）", en: "Node Mover and Inserter" },
       rows: [
-        { k: "右鍵方塊", zh: "將已選取節點移動至該方塊頂面（保留連線與站牌綁定）", en: "Move selected node to block top (preserves links and signs)" },
-        { k: "Shift + 右鍵方塊", zh: "於已選取節點後方插入新節點", en: "Insert a new node after the selected node" },
-        { k: "左鍵節點", zh: "傳送至該節點位置", en: "Teleport to the node" }
+        { k: "右鍵方塊", zh: "將已選取節點移動至該方塊頂面（支援還原）", en: "Move selected node to block top (Undoable)" },
+        { k: "Shift + 右鍵方塊", zh: "於已選取節點後方插入新節點（支援還原）", en: "Insert a new node after the selected node (Undoable)" },
+        { k: "左鍵節點", zh: "傳送至該節點位置並選取", en: "Teleport to and select the node" }
       ]
     },
     {
       slot: 3, icon: "4", mat: "AMETHYST_SHARD",
-      name: { zh: "Stop and Sign Tool（巴士站與放牌）", en: "Stop and Sign Tool" },
+      name: { zh: "Stop and Sign Tool（站點與站牌工具）", en: "Stop and Sign Tool" },
       rows: [
-        { k: "右鍵方塊表面", zh: "已啟用放置模式時，開啟 12 款木材選擇器並生成牆牌、立牌或吊牌", en: "When sign placement is armed, pick from 12 wood textures to generate a wall, standing, or hanging sign" },
-        { k: "右鍵節點", zh: "切換該節點的巴士站狀態（ON / OFF）", en: "Toggle Bus Stop status ON or OFF" },
-        { k: "右鍵木告示牌", zh: "將現有告示牌綁定至目前選取的巴士站節點", en: "Bind an existing sign to the selected stop node" },
-        { k: "左鍵已綁定告示牌", zh: "開啟該站的 Node and Switch Inspector", en: "Open Node and Switch Inspector for the bound sign" },
-        { k: "左鍵節點", zh: "開啟 Node and Switch Inspector（含 Place Bus Stop Sign 按鈕）", en: "Open Node and Switch Inspector (includes Place Bus Stop Sign)" }
+        { k: "右鍵節點", zh: "切換該節點的巴士站狀態（ON / OFF）並選取", en: "Toggle Bus Stop status ON/OFF and select" },
+        { k: "右鍵站牌", zh: "將現有告示牌綁定至目前選取的巴士站節點", en: "Bind an existing sign to the selected stop node" },
+        { k: "右鍵方塊表面", zh: "已選站點或啟用放牌模式時，選擇 12 款木頭材質並生成站牌", en: "When armed or stop selected, pick from 12 wood textures to generate a sign" },
+        { k: "左鍵節點 / 站牌 或 Shift + 右鍵站牌", zh: "開啟該站的 Node and Switch Inspector", en: "Open Node and Switch Inspector" }
       ]
     },
     {
-      slot: 4, icon: "5", mat: "COMPASS",
-      name: { zh: "Master Studio（總控台）", en: "Master Studio Compass" },
+      slot: 4, icon: "5", mat: "RECOVERY_COMPASS",
+      name: { zh: "Master Studio（管理中心面板）", en: "Studio Master Panel" },
       rows: [
         { k: "左鍵 / 右鍵", zh: "開啟總控介面（路線總覽、全部站點、運行中巴士）", en: "Open Master Studio GUI (Routes, All Stops, Live Buses)" },
         { k: "Shift + 右鍵", zh: "執行全服路線健康檢查", en: "Run the route path health validator" }
@@ -77,27 +78,28 @@
     },
     {
       slot: 5, icon: "6", mat: "LIME_DYE",
-      name: { zh: "Line Brush（路線方向綁定）", en: "Line Brush (Per-Direction Binder)" },
+      name: { zh: "Line Brush（路線畫筆）", en: "Line Brush (Per-Direction Binder)" },
       rows: [
-        { k: "Shift + F", zh: "切換去程（Outbound）與回程（Inbound）；不存在時自動建立 inbound", en: "Toggle Outbound and Inbound (creates inbound if missing)" },
-        { k: "Shift + 右鍵", zh: "開啟路線與方向選擇面板（含新增方向按鈕）", en: "Open Picker GUI with Add Direction buttons" },
+        { k: "Shift + 右鍵（任意位置）", zh: "開啟路線與方向選擇面板（含新增方向按鈕）", en: "Open Route & Direction Picker GUI" },
         { k: "F 鍵", zh: "依序切換至下一個路線與方向", en: "Cycle to the next route and direction" },
-        { k: "右鍵節點 / 告示牌", zh: "綁定或解除綁定目前選取的方向（自動更新站牌文字，支援復原）", en: "Bind or unbind the active direction (refreshes signs, undoable)" },
-        { k: "左鍵節點 / 告示牌", zh: "設為目前方向的起點（START）", en: "Set as START for the active direction" },
-        { k: "Shift + 左鍵節點 / 牌", zh: "設為目前方向的終點（TERMINAL）", en: "Set as TERMINAL for the active direction" },
-        { k: "左鍵空氣", zh: "開啟該路線的 Bound Stops 清單介面", en: "Open the Bound Stops checklist GUI" }
+        { k: "Shift + F", zh: "切換去程（Outbound）與回程（Inbound）；不存在時自動建立 inbound", en: "Toggle Outbound and Inbound (auto-creates inbound if missing)" },
+        { k: "右鍵節點 / 站牌", zh: "綁定或解除綁定目前選取的方向（支援復原）", en: "Bind or unbind the active direction (Undoable)" },
+        { k: "左鍵節點 / 站牌", zh: "設為目前方向的起點（START）", en: "Set as START for the active direction" },
+        { k: "Shift + 左鍵節點 / 站牌", zh: "設為目前方向的終點（TERMINAL）", en: "Set as TERMINAL for the active direction" },
+        { k: "左鍵空氣", zh: "開啟該路線的 Bound Stops 站點管理介面", en: "Open the Route Stops GUI" }
       ]
     },
     {
-      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v2.5",
-      name: { zh: "Speed and Test Tool（速度刷子與試車）", en: "Speed Brush and Test Tool" },
+      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v3.2.1",
+      name: { zh: "Speed and Test Tool（速限與測試工具）", en: "Speed & Test Tool" },
       rows: [
-        { k: "右鍵空氣", zh: "開啟速度畫筆選擇器（預設值、自訂 km/h、Slot 31 切換兩點或單點模式）", en: "Open Speed Brush picker (presets, custom km/h, Slot 31 range/single toggle)" },
-        { k: "右鍵節點（兩點模式）", zh: "第 1 次右鍵設定起點，第 2 次右鍵終點後更新中間所有已連線節點（支援復原）", en: "First click sets start anchor; second click updates every linked node in between (undoable)" },
-        { k: "Shift + 右鍵節點", zh: "開啟該節點的 Speed Editor 介面", en: "Open Speed Editor GUI for the node" },
-        { k: "左鍵節點", zh: "在該節點生成目前 Brush 方向的測試巴士", en: "Spawn a test bus for the active Brush direction at this node" },
-        { k: "Shift + 右鍵空氣", zh: "開啟路線與方向選擇器", en: "Open Route and Direction Picker GUI" },
-        { k: "Shift + 左鍵空氣", zh: "若已設定速度起點則取消起點；否則清除所有運行中巴士", en: "Cancel pending speed anchor, or despawn all active buses" }
+        { k: "右鍵空氣", zh: "開啟速度刷選擇介面（預設值、自訂 km/h、切換兩點或單點模式）", en: "Open Speed Brush Picker (presets, custom km/h, range/single toggle)" },
+        { k: "Shift + 右鍵空氣", zh: "開啟路線與方向選擇介面", en: "Open Route & Direction Picker GUI" },
+        { k: "F 鍵 / Shift + F", zh: "F 切換下一條路線/方向；Shift + F 去程與回程快速互換", en: "F cycles route/dir; Shift+F toggles Outbound/Inbound" },
+        { k: "右鍵節點", zh: "套用速度刷（兩點範圍填滿 / 單點模式 / 輪換預設）", en: "Paint speed (2-Point Range / Single / Cycle presets)" },
+        { k: "Shift + 右鍵節點", zh: "開啟該節點的速限編輯器", en: "Open Speed Editor GUI for the node" },
+        { k: "左鍵節點", zh: "在此節點生成目前方向的測試巴士", en: "Spawn a test bus for the active direction here" },
+        { k: "Shift + 左鍵", zh: "取消速度刷起點，或清除所有運行中巴士", en: "Cancel pending speed anchor, or despawn all active buses" }
       ]
     },
     {
@@ -117,13 +119,14 @@
   ];
 
   const DRIVER_BTNS = [
-    { zh: "第 1 格 綠染料：加速（+5 km/h）", en: "Slot 1 Lime Dye: Accelerate (+5 km/h)" },
-    { zh: "第 2 格 黃染料：減速（-5 km/h）", en: "Slot 2 Yellow Dye: Decelerate (-5 km/h)" },
-    { zh: "第 3 格 紅染料：緊急煞車（0 km/h）", en: "Slot 3 Red Dye: Emergency Brake (0 km/h)" },
-    { zh: "第 4 格 淺藍染料：開門", en: "Slot 4 Light Blue Dye: Open Doors" },
-    { zh: "第 5 格 橙染料：關門", en: "Slot 5 Orange Dye: Close Doors" },
-    { zh: "第 6 格 鐘：提示音 / 鳴笛", en: "Slot 6 Bell: Bus Bell / Horn" },
-    { zh: "第 9 格 紅石塊：收車", en: "Slot 9 Redstone Block: Despawn Bus" }
+    { zh: "第 1 格 綠染料：右鍵加速（+5 km/h）", en: "Slot 1 Lime Dye: Right-Click Accelerate (+5 km/h)" },
+    { zh: "第 2 格 黃染料：右鍵減速（-5 km/h）", en: "Slot 2 Yellow Dye: Right-Click Decelerate (-5 km/h)" },
+    { zh: "第 3 格 紅染料：右鍵緊急煞車（0 km/h）", en: "Slot 3 Red Dye: Right-Click Emergency Brake (0 km/h)" },
+    { zh: "第 4 格 淺藍染料：右鍵開門", en: "Slot 4 Light Blue Dye: Right-Click Open Doors" },
+    { zh: "第 5 格 橙染料：右鍵關門", en: "Slot 5 Orange Dye: Right-Click Close Doors" },
+    { zh: "第 6 格 鐘：右鍵響鈴 / 喇叭", en: "Slot 6 Bell: Right-Click Bus Bell / Horn" },
+    { zh: "第 7 格 中繼器：右鍵定速對齊目前路段速限", en: "Slot 7 Repeater: Right-Click Match Road Speed Limit" },
+    { zh: "第 9 格 紅石塊：Shift + 右鍵移除巴士（防誤觸）", en: "Slot 9 Redstone Block: Shift+Right-Click Despawn Bus" }
   ];
 
   const COMMANDS = [
