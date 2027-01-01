@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v3.1.0 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v3.1.0 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v3.2.0 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v3.2.0 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v3.1.0</span>
+        <span class="ver-pill">v3.2.0</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v3.1.0 變更紀錄" data-en="v3.1.0 Changelog">v3.1.0 變更紀錄</h3>
+        <h3 data-zh="v3.2.0 變更紀錄" data-en="v3.2.0 Changelog">v3.2.0 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="回復實體站牌第 1 行與設為終點快捷鍵（v3.1.0）：主站牌第 1 行回復為「巴士站 Bus Stop」（延續牌為「續 Cont. (2/N)」），可於 config.yml 自訂；ROUTE_STOPS 補回 Q 鍵與中鍵設為終點站（TERMINAL）。" data-en="Sign header and Set Terminal restored (v3.1.0): primary physical signs display '巴士站 Bus Stop' (continuation signs show '續 Cont. (2/N)'), configurable in config.yml; Q / Middle-Click in ROUTE_STOPS sets TERMINAL.">回復實體站牌第 1 行與設為終點快捷鍵（v3.1.0）：主站牌第 1 行回復為「巴士站 Bus Stop」（延續牌為「續 Cont. (2/N)」），可於 config.yml 自訂；ROUTE_STOPS 補回 Q 鍵與中鍵設為終點站（TERMINAL）。</li>
-          <li data-zh="選用式雙向連接（v3.1.0）：所有正常連結預設維持單向（DIRECT）；需要單線雙程道路時，可切換 Linker Stick 至 TWO-WAY 模式或使用 /chlbus node link2way 與 set2way。系統自動排除上一個經過的節點避免回頭與誤判急彎，並避免對頭車於雙向單線停站時卡死。" data-en="Opt-in two-way links (v3.1.0): normal links stay one-way (DIRECT) by default; use Linker Stick TWO-WAY mode or /chlbus node link2way / set2way where needed. Buses automatically avoid U-turns, prevent false hairpin braking, and avoid oncoming deadlocks.">選用式雙向連接（v3.1.0）：所有正常連結預設維持單向（DIRECT）；需要單線雙程道路時，可切換 Linker Stick 至 TWO-WAY 模式或使用 /chlbus node link2way 與 set2way。系統自動排除上一個經過的節點避免回頭與誤判急彎，並避免對頭車於雙向單線停站時卡死。</li>
-          <li data-zh="路線圖、里程統計與批量建路工具（v3.1.0）：新增唯讀路線圖 /transit map（亦可在站牌面板按中鍵或 Q 開啟）、個人乘車統計 /transit stats、一鍵反轉單向方向 /chlbus node reverse、批量調整高度 /chlbus node shifty 與查找站牌 /chlbus sign find。" data-en="Route map, rider stats, and batch tools (v3.1.0): read-only /transit map (or Middle/Q on Stop Panel), /transit stats, /chlbus node reverse, /chlbus node shifty, and /chlbus sign find.">路線圖、里程統計與批量建路工具（v3.1.0）：新增唯讀路線圖 /transit map（亦可在站牌面板按中鍵或 Q 開啟）、個人乘車統計 /transit stats、一鍵反轉單向方向 /chlbus node reverse、批量調整高度 /chlbus node shifty 與查找站牌 /chlbus sign find。</li>
-          <li data-zh="純單語介面、智能驗證與效能升級（v3.0.0）：個人純繁中／純 English 介面切換、BFS 與反向 BFS 診斷與可點擊修復按鈕、防誤觸 GUI、RECOVERY_COMPASS 修復 WorldEdit 傳送、多塊延續站牌、非同步防抖存檔與 32x32 空間網格索引。" data-en="Single-language UI, smart validator, and performance (v3.0.0): per-player ZH/EN UI, BFS/reverse-BFS clickable validator fixes, safe GUI controls, RECOVERY_COMPASS fix, overflow continuation signs, async debounced saving, and 32x32 spatial index.">純單語介面、智能驗證與效能升級（v3.0.0）：個人純繁中／純 English 介面切換、BFS 與反向 BFS 診斷與可點擊修復按鈕、防誤觸 GUI、RECOVERY_COMPASS 修復 WorldEdit 傳送、多塊延續站牌、非同步防抖存檔與 32x32 空間網格索引。</li>
+          <li data-zh="編隊完整性看門狗與鬼車清理（v3.2.0）：每卡礦車標記為非持久並加上 PDC 標籤；生成前檢查車尾區塊；若任何一卡失效或連續 1 秒偏離編隊超過 6 格即安全移除整輛巴士，並定期清除殘留孤立礦車。" data-en="Formation watchdog and orphan sweeper (v3.2.0): bus carts are non-persistent and PDC-tagged; spawn verifies tail chunks; missing or separated carts trigger safe full-bus despawn and periodic orphan cleanup.">編隊完整性看門狗與鬼車清理（v3.2.0）：每卡礦車標記為非持久並加上 PDC 標籤；生成前檢查車尾區塊；若任何一卡失效或連續 1 秒偏離編隊超過 6 格即安全移除整輛巴士，並定期清除殘留孤立礦車。</li>
+          <li data-zh="總站續程完整等待規則（v3.2.0）：無論去程轉回程或回程轉去程，點擊「預約留座續程」（/chlbus continue）只確認留座而不跳過倒數；若目標總站起點已有其他巴士等待中，會先等前車開出再換向發車。" data-en="Full terminal wait on continuation (v3.2.0): clicking Stay for Next Leg (/chlbus continue) confirms seating without skipping the terminal countdown, and waits if another bus is currently holding at the target bay.">總站續程完整等待規則（v3.2.0）：無論去程轉回程或回程轉去程，點擊「預約留座續程」（/chlbus continue）只確認留座而不跳過倒數；若目標總站起點已有其他巴士等待中，會先等前車開出再換向發車。</li>
+          <li data-zh="安全與效能優化（v3.2.0）：總站空車駛離前先安全讓乘客下車；手動叫車 12 米防疊車；浮動全息牌改用專用索引；防撞改為每 2 tick 運算一次；叫車錯誤訊息支援純繁中與純 English。" data-en="Safety and performance optimizations (v3.2.0): passengers alight safely before empty terminal rollout, 12m manual spawn anti-stacking, dedicated hologram index, 2-tick collision checks, and localized spawn errors.">安全與效能優化（v3.2.0）：總站空車駛離前先安全讓乘客下車；手動叫車 12 米防疊車；浮動全息牌改用專用索引；防撞改為每 2 tick 運算一次；叫車錯誤訊息支援純繁中與純 English。</li>
+          <li data-zh="站牌標題修復、選用雙向連接與路線圖（v3.1.0）：主站牌回復「巴士站 Bus Stop」（延續牌「續 Cont. (2/N)」）；ROUTE_STOPS 補回 Q/中鍵設終點；支援 TWO-WAY 雙向節點、/transit map 路線圖、/transit stats、reverse、shifty 與 sign find。" data-en="Sign headers, opt-in two-way links, and route map (v3.1.0): primary sign shows '巴士站 Bus Stop' (cont. '續 Cont. (2/N)'), Q/Middle sets TERMINAL in ROUTE_STOPS, plus opt-in TWO-WAY mode, /transit map, /transit stats, reverse, shifty, and sign find.">站牌標題修復、選用雙向連接與路線圖（v3.1.0）：主站牌回復「巴士站 Bus Stop」（延續牌「續 Cont. (2/N)」）；ROUTE_STOPS 補回 Q/中鍵設終點；支援 TWO-WAY 雙向節點、/transit map 路線圖、/transit stats、reverse、shifty 與 sign find。</li>
         </ul>
       </div>
     </section>
@@ -541,7 +541,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v3.1.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v3.2.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
