@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v2.7.3 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v2.7.3 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v3.0.0 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v3.0.0 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v2.7.3</span>
+        <span class="ver-pill">v3.0.0</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,12 +52,13 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v2.7.3 變更紀錄" data-en="v2.7.3 Changelog">v2.7.3 變更紀錄</h3>
+        <h3 data-zh="v3.0.0 變更紀錄" data-en="v3.0.0 Changelog">v3.0.0 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="固定站名與目的地語言順序（v2.7.3）：Waypoint 與 RouteVariant 統一依中文（zh）→ 日文（ja / jp）→ 英文（en）→ default → 其他語言鍵名排序顯示與寫入 network.yml，修正告示牌、BossBar 與選單中英倒置的情況。" data-en="Deterministic stop and destination name order (v2.7.3): Waypoint and RouteVariant now sort labels consistently as Chinese (zh) -> Japanese (ja/jp) -> English (en) -> default -> other keys when displaying and saving network.yml, preventing Chinese/English swaps.">固定站名與目的地語言順序（v2.7.3）：Waypoint 與 RouteVariant 統一依中文（zh）→ 日文（ja / jp）→ 英文（en）→ default → 其他語言鍵名排序顯示與寫入 network.yml，修正告示牌、BossBar 與選單中英倒置的情況。</li>
-          <li data-zh="驗證器診斷強化（v2.7.3）：/chlbus validate 若無法抵達指定終點站，會額外輸出停止的斷尾節點或迴圈節點編號（ended at Node #id / loop at Node #id），方便快速定位缺少分叉規則或斷鏈的位置。" data-en="Enhanced validator diagnostics (v2.7.3): when /chlbus validate does not reach the configured terminal, it now reports the exact dead-end or loop node ID (ended at Node #id / loop at Node #id).">驗證器診斷強化（v2.7.3）：/chlbus validate 若無法抵達指定終點站，會額外輸出停止的斷尾節點或迴圈節點編號（ended at Node #id / loop at Node #id），方便快速定位缺少分叉規則或斷鏈的位置。</li>
-          <li data-zh="實際行車距離與預估到達時間（v2.7.2）：BossBar、巴士站牌與浮動全息牌改為沿實際道路彎道弧長與各路段限速計算剩餘距離與 ETA，並自動排除已過站車輛。" data-en="True driving distance and arrival ETA (v2.7.2): BossBar, stop signs, and holograms compute curved road arc length and speed-limit-based ETA, ignoring buses that already passed the stop.">實際行車距離與預估到達時間（v2.7.2）：BossBar、巴士站牌與浮動全息牌改為沿實際道路彎道弧長與各路段限速計算剩餘距離與 ETA，並自動排除已過站車輛。</li>
-          <li data-zh="長距離快取、免下車續程與自訂長度（v2.7.0–v2.7.1）：下一站與驗證上限提高至 10,000 節點並移除同步區塊載入；支援 Outbound/Inbound 總站續程（/chlbus continue）及每層 2 至 20 卡自訂巴士長度。" data-en="Long-leg cache, terminal continuation, and custom length (v2.7.0-v2.7.1): 10,000-node O(1) cache without sync chunk loads, seamless terminal continuation (/chlbus continue), and 2-20 cars per deck.">長距離快取、免下車續程與自訂長度（v2.7.0–v2.7.1）：下一站與驗證上限提高至 10,000 節點並移除同步區塊載入；支援 Outbound/Inbound 總站續程（/chlbus continue）及每層 2 至 20 卡自訂巴士長度。</li>
+          <li data-zh="純單語介面切換（v3.0.0）：玩家可於巴士站面板 Slot 51、管理中心 Slot 7，或執行 /transit lang &lt;zh|en&gt; 切換介面為純繁體中文或純 English；車站與目的地名稱仍維持顯示全部已設定語言。" data-en="Per-player UI language (v3.0.0): switch UI between pure Traditional Chinese and pure English in Stop Panel Slot 51, Studio Slot 7, or /transit lang &lt;zh|en&gt;. Stop and destination names always keep all languages.">純單語介面切換（v3.0.0）：玩家可於巴士站面板 Slot 51、管理中心 Slot 7，或執行 /transit lang &lt;zh|en&gt; 切換介面為純繁體中文或純 English；車站與目的地名稱仍維持顯示全部已設定語言。</li>
+          <li data-zh="智能路線驗證器（v3.0.0）：/chlbus validate 透過 BFS 與反向 BFS 定位缺少的道岔規則或斷鏈缺口，並附帶可點擊按鈕 [TP]、[開道岔 GUI]、[一鍵修復此道岔] 與 [一鍵連接]。" data-en="Actionable route validator (v3.0.0): /chlbus validate runs BFS and reverse-BFS diagnostics to pinpoint missing switches or broken gaps with clickable [TP], [Switch GUI], [Auto-Fix Switch], and [Link] actions.">智能路線驗證器（v3.0.0）：/chlbus validate 透過 BFS 與反向 BFS 定位缺少的道岔規則或斷鏈缺口，並附帶可點擊按鈕 [TP]、[開道岔 GUI]、[一鍵修復此道岔] 與 [一鍵連接]。</li>
+          <li data-zh="防誤觸操作與追溯指南針修復（v3.0.0）：ROUTE_STOPS 與 NODE_INSPECTOR 左鍵改為安全檢視，解除綁定與刪除節點須使用 Shift 並支援復原；管理中心改用 RECOVERY_COMPASS 並將事件設為 LOWEST，避免 WorldEdit 指南針傳送。" data-en="Safe GUI controls and compass fix (v3.0.0): left-click opens inspectors safely; unbinding and deletion require Shift with Undo support; Studio panel uses RECOVERY_COMPASS at LOWEST priority to prevent WorldEdit teleportation.">防誤觸操作與追溯指南針修復（v3.0.0）：ROUTE_STOPS 與 NODE_INSPECTOR 左鍵改為安全檢視，解除綁定與刪除節點須使用 Shift 並支援復原；管理中心改用 RECOVERY_COMPASS 並將事件設為 LOWEST，避免 WorldEdit 指南針傳送。</li>
+          <li data-zh="多塊延續站牌與容量修正（v3.0.0）：同站多掛第 2 塊以上站牌會自動成為延續牌列示其餘路線，容量不足時自動提示放置；移除寫死的 10/20 座文字，改顯示各路線實際卡數與座位數。" data-en="Overflow continuation signs and seat display fix (v3.0.0): additional signs bound to the same stop continue listing routes across lines 2-4 with automatic overflow prompts; hardcoded 10/20 seat strings are replaced by each route's actual length.">多塊延續站牌與容量修正（v3.0.0）：同站多掛第 2 塊以上站牌會自動成為延續牌列示其餘路線，容量不足時自動提示放置；移除寫死的 10/20 座文字，改顯示各路線實際卡數與座位數。</li>
+          <li data-zh="效能與工具升級（v3.0.0）：非同步防抖寫入 network.yml、32x32 空間網格索引、粒子上限提高至 200 格、路線高亮 /chlbus highlight、站點搜尋與沿線順序排序、一鍵備份 /chlbus backup、路網與站牌清理、路線複製、附近車站 /transit near 與司機定速按鈕。" data-en="Performance and workflow upgrades (v3.0.0): async debounced network.yml writes, 32x32 spatial grid index, 200-block particle curves, /chlbus highlight, stop search and path-order view, /chlbus backup, network/sign cleanup, route cloning, /transit near, and driver road-limit match.">效能與工具升級（v3.0.0）：非同步防抖寫入 network.yml、32x32 空間網格索引、粒子上限提高至 200 格、路線高亮 /chlbus highlight、站點搜尋與沿線順序排序、一鍵備份 /chlbus backup、路網與站牌清理、路線複製、附近車站 /transit near 與司機定速按鈕。</li>
         </ul>
       </div>
     </section>
@@ -541,7 +542,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v2.7.3 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v3.0.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
