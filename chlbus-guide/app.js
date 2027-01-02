@@ -90,7 +90,7 @@
       ]
     },
     {
-      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v3.2.2",
+      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v3.3.0",
       name: { zh: "Speed and Test Tool（速限與測試工具）", en: "Speed & Test Tool" },
       rows: [
         { k: "右鍵空氣", zh: "開啟速度刷選擇介面（預設值、自訂 km/h、切換兩點或單點模式）", en: "Open Speed Brush Picker (presets, custom km/h, range/single toggle)" },
@@ -126,6 +126,7 @@
     { zh: "第 5 格 橙染料：右鍵關門", en: "Slot 5 Orange Dye: Right-Click Close Doors" },
     { zh: "第 6 格 鐘：右鍵響鈴 / 喇叭", en: "Slot 6 Bell: Right-Click Bus Bell / Horn" },
     { zh: "第 7 格 中繼器：右鍵定速對齊目前路段速限", en: "Slot 7 Repeater: Right-Click Match Road Speed Limit" },
+    { zh: "第 8 格 音階盒：右鍵手動報站（播報下一站與轉乘，冷卻 3 秒）", en: "Slot 8 Note Block: Right-Click Announce Stop (3s cooldown)" },
     { zh: "第 9 格 紅石塊：Shift + 右鍵移除巴士（防誤觸）", en: "Slot 9 Redstone Block: Shift+Right-Click Despawn Bus" }
   ];
 

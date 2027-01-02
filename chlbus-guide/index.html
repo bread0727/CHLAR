@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v3.2.3 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v3.2.3 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v3.3.0 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v3.3.0 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v3.2.3</span>
+        <span class="ver-pill">v3.3.0</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v3.2.3 變更紀錄" data-en="v3.2.3 Changelog">v3.2.3 變更紀錄</h3>
+        <h3 data-zh="v3.3.0 變更紀錄" data-en="v3.3.0 Changelog">v3.3.0 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="Switch 分叉介面新增分頁與路線搜尋（v3.2.3）：道岔路由介面（Switch Router）補上上一頁／下一頁（Slot 45 / 53）、頁碼指示（Slot 51）與搜尋路線按鈕（Slot 47，支援編號、代碼、公司、方向與目的地關鍵字）；已有自訂規則的變體會自動排在最前。Node Inspector 與 Brush Picker 亦加入 Slot 49 路線搜尋。" data-en="Switch Router pagination and search (v3.2.3): added Previous/Next Page (Slots 45/53), page indicator (Slot 51), and route search (Slot 47) by number, ID, company, direction, or destination, sorting variants with custom rules first. Node Inspector and Brush Picker also gained Slot 49 route search.">Switch 分叉介面新增分頁與路線搜尋（v3.2.3）：道岔路由介面（Switch Router）補上上一頁／下一頁（Slot 45 / 53）、頁碼指示（Slot 51）與搜尋路線按鈕（Slot 47，支援編號、代碼、公司、方向與目的地關鍵字）；已有自訂規則的變體會自動排在最前。Node Inspector 與 Brush Picker 亦加入 Slot 49 路線搜尋。</li>
-          <li data-zh="全程雙向（TWO-WAY）連貫操作（v3.2.2）：切換至 TWO-WAY 模式後，Slot 1 建造棒放置新節點會自動雙向相連；Slot 2 連接棒點擊不相鄰的起終點（且兩點間已有單向路徑）時會將整段路徑一次轉為雙向（支援復原）；Slot 3 插入節點在 TWO-WAY 模式或既有雙向路段中會自動維持雙向連接。" data-en="Persistent TWO-WAY workflow (v3.2.2): in TWO-WAY mode, Slot 1 Builder Rod auto-links new nodes bidirectionally, Slot 2 Linker Stick converts an existing one-way path between non-adjacent endpoints in one click (undoable), and Slot 3 Node Inserter preserves/enforces two-way links.">全程雙向（TWO-WAY）連貫操作（v3.2.2）：切換至 TWO-WAY 模式後，Slot 1 建造棒放置新節點會自動雙向相連；Slot 2 連接棒點擊不相鄰的起終點（且兩點間已有單向路徑）時會將整段路徑一次轉為雙向（支援復原）；Slot 3 插入節點在 TWO-WAY 模式或既有雙向路段中會自動維持雙向連接。</li>
-          <li data-zh="工具物品欄提示與按鍵完整對齊（v3.2.1）：全面校對 9 件編輯工具、司機工具與 GUI 按鈕說明（繁中／English），補上 F、Shift + F 輪換模式、Shift + 右鍵開選單與 Shift + 左鍵還原等遺漏指示，並透過 studio_tool_rev 自動刷新舊版快捷欄工具文字。" data-en="Accurate tool lore and shortcut audit (v3.2.1): audited all 9 Studio tools, Driver tools, and GUI button tooltips in both zh and en, added missing F, Shift+F, Shift+Right-Click, and undo notes, and added studio_tool_rev auto-refresh for active editors.">工具物品欄提示與按鍵完整對齊（v3.2.1）：全面校對 9 件編輯工具、司機工具與 GUI 按鈕說明（繁中／English），補上 F、Shift + F 輪換模式、Shift + 右鍵開選單與 Shift + 左鍵還原等遺漏指示，並透過 studio_tool_rev 自動刷新舊版快捷欄工具文字。</li>
-          <li data-zh="編隊完整性看門狗、鬼車清理與總站續程等待（v3.2.0）：非持久 PDC 礦車標籤、生成前檢查車尾區塊、偏離超過 6 格自動安全移除；總站續程完整等待倒數並等候前車開出。" data-en="Formation watchdog, orphan sweeper, and terminal wait (v3.2.0): non-persistent PDC-tagged carts, tail-chunk spawn check, 6-block drift despawn, and full terminal countdown wait on continuation.">編隊完整性看門狗、鬼車清理與總站續程等待（v3.2.0）：非持久 PDC 礦車標籤、生成前檢查車尾區塊、偏離超過 6 格自動安全移除；總站續程完整等待倒數並等候前車開出。</li>
+          <li data-zh="離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播下一站與轉乘路線；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息（Route Workstation Slot 49 / /chlbus route msg）；加入車頭車尾動態 Chunk Ticket、空車卡自動補回、LAG 時硬同步，以及散架移除時原地自動調派支援車開門接客。" data-en="Departure announcements, rotating bilingual nametags, and anti-split support buses (v3.3.0): stop broadcasts now fire after departure; nametags keep company + route number fixed while cycling bilingual destinations and custom messages (Slot 49 / /chlbus route msg); dynamic head/tail chunk tickets, empty-cart self-heal, hard resync recovery, and automatic replacement support bus arrival at the nearest node.">離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播下一站與轉乘路線；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息（Route Workstation Slot 49 / /chlbus route msg）；加入車頭車尾動態 Chunk Ticket、空車卡自動補回、LAG 時硬同步，以及散架移除時原地自動調派支援車開門接客。</li>
+          <li data-zh="即時到站時間牌（ETA 牌）與自動刷新（v3.3.0 / E）：新增獨立 ETA 實體木牌（Node Inspector Slot 4 右鍵或 /chlbus sign addeta），按最快到站排序並每 3 秒中英文輪替、超過 3 班自動翻頁；乘客巴士站面板開住期間每 2 秒自動刷新倒數；浮動全息牌加入玩家距離過濾與文字變動快取。" data-en="Live rotating ETA signs and auto-refresh (v3.3.0 / E): new dedicated ETA physical sign (Node Inspector Slot 4 right-click or /chlbus sign addeta) sorted by soonest arrival, alternating zh/en every 3s and paginating beyond 3 routes; open stop panels refresh every 2s; holograms now skip distant stops and unchanged text.">即時到站時間牌（ETA 牌）與自動刷新（v3.3.0 / E）：新增獨立 ETA 實體木牌（Node Inspector Slot 4 右鍵或 /chlbus sign addeta），按最快到站排序並每 3 秒中英文輪替、超過 3 班自動翻頁；乘客巴士站面板開住期間每 2 秒自動刷新倒數；浮動全息牌加入玩家距離過濾與文字變動快取。</li>
+          <li data-zh="備份還原、手動報站、路線篩選、行程規劃與健檢視角（v3.3.0 / G, H, I, L, N）：新增 /chlbus backup list 與 restore（兩步確認＋還原前自動備份）；司機模式 Slot 8 手動報站按鈕；Master Studio 搜尋（Slot 3）與公司篩選（Slot 5）；/transit plan 點對點直達與轉乘查詢；編輯模式路網健檢視角（/chlbus edit health 或 Studio Slot 6 右鍵）標示孤立點與死路。" data-en="Backup restore, manual announce, studio filtering, journey planner, and health vision (v3.3.0 / G, H, I, L, N): /chlbus backup list/restore with 2-step confirm and pre-restore snapshot; Driver Slot 8 announce button; Master Studio search (Slot 3) and company filter (Slot 5); /transit plan direct/1-transfer planner; Edit Mode Health Vision highlighting isolated and dead-end nodes.">備份還原、手動報站、路線篩選、行程規劃與健檢視角（v3.3.0 / G, H, I, L, N）：新增 /chlbus backup list 與 restore（兩步確認＋還原前自動備份）；司機模式 Slot 8 手動報站按鈕；Master Studio 搜尋（Slot 3）與公司篩選（Slot 5）；/transit plan 點對點直達與轉乘查詢；編輯模式路網健檢視角（/chlbus edit health 或 Studio Slot 6 右鍵）標示孤立點與死路。</li>
+          <li data-zh="伺服器低延遲優化（v3.3.0）：編輯模式 refreshDisplayMarkers 改為原地更新文字不再整批重建實體；防撞系統於單車或周圍無他車時直接跳過路徑採樣，並以原生 double 陣列減少 GC；車卡物理屬性改為有變化才寫入。" data-en="Performance optimizations (v3.3.0): Edit Mode marker refresh now updates TextDisplays in place; collision checks skip path sampling when no other bus is nearby and avoid inner-loop Vector allocations; cart physics properties are written only when changed.">伺服器低延遲優化（v3.3.0）：編輯模式 refreshDisplayMarkers 改為原地更新文字不再整批重建實體；防撞系統於單車或周圍無他車時直接跳過路徑採樣，並以原生 double 陣列減少 GC；車卡物理屬性改為有變化才寫入。</li>
         </ul>
       </div>
     </section>
@@ -541,7 +541,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v3.2.3 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v3.3.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
