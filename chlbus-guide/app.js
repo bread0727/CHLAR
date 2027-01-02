@@ -331,7 +331,7 @@
     { cat: "stop", perm: "admin", cmd: "/chlbus sign toggleeta", ex: "/chlbus sign toggleeta", zh: "對準 6 格內已綁定站牌，一鍵切換一般站牌（STOP）與即時 ETA 到站牌。", en: "Toggle the targeted bound sign between Bus Stop Sign and Live ETA Sign.", args: [] },
     { cat: "stop", perm: "admin", cmd: "/chlbus sign bind <stopId> [stop|eta]", ex: "/chlbus sign bind 705 eta", zh: "對準 6 格內木牌直接綁定至該站，可指定 stop 或 eta 類型。", en: "Bind the targeted sign to a stop as stop (default) or eta.", args: [] },
     { cat: "stop", perm: "admin", cmd: "/chlbus sign addextra <stopId>", ex: "/chlbus sign addextra 705", zh: "開啟延續站牌（續 Cont.）放置模式，解決第 4 行路線數量過多問題。", en: "Arm continuation sign placement when line 4 overflows.", args: [] },
-    { cat: "stop", perm: "admin", cmd: "/chlbus sign find <stopId>", ex: "/chlbus sign find 705", zh: "列出該站所有已綁定站牌（主牌／延續／ETA 到站牌）與可點擊 TP 按鈕。", en: "List all bound signs for a stop (Primary, Cont., ETA) with TP buttons.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign find <stopId>", ex: "/chlbus sign find 705", zh: "列出該站所有已綁定站牌（主牌／延續／ETA 主牌與延續牌）與可點擊 TP 按鈕。", en: "List all bound signs for a stop (Primary, Cont., ETA Primary/Cont.) with TP buttons.", args: [] },
     { cat: "stop", perm: "admin", cmd: "/chlbus sign audit", ex: "/chlbus sign audit", zh: "檢查並移除已損壞的站牌綁定，重繪已載入區塊內所有站牌。", en: "Audit, remove broken sign bindings, and refresh loaded signs.", args: [] },
     { cat: "stop", perm: "admin", cmd: "/chlbus sign refreshall", ex: "/chlbus sign refreshall", zh: "重繪所有已載入區塊內的站牌文字。", en: "Refresh text on all bound signs in loaded chunks.", args: [] },
     { cat: "edit", perm: "admin", cmd: "/chlbus edit health", ex: "/chlbus edit health", zh: "進入或切換編輯模式路網健檢視角（紅柱＝孤立節點、橙環＝死路）。", en: "Toggle Edit Mode Network Health Vision (red isolated, orange dead-end).", args: [] },
@@ -380,6 +380,8 @@
   const CFG = [
     ["eta-sign-header-zh", '"到站預報"', { zh: "ETA 到站時間牌中文標題（每 3 秒與英文輪替）", en: "Chinese header for Live ETA signs" }],
     ["eta-sign-header-en", '"Arrival ETA"', { zh: "ETA 到站時間牌英文標題", en: "English header for Live ETA signs" }],
+    ["eta-sign-continuation-zh", '"續 ETA"', { zh: "第 2 塊及以上延續 ETA 牌的中文標題", en: "Chinese header for continuation ETA signs (#2+)" }],
+    ["eta-sign-continuation-en", '"Cont."', { zh: "第 2 塊及以上延續 ETA 牌的英文標題", en: "English header for continuation ETA signs (#2+)" }],
     ["nametag-cycle-seconds", "3.0", { zh: "巴士車身 Nametag 雙語輪播秒數", en: "Seconds per rotating bus nametag slide" }],
     ["formation-max-drift-blocks", "6.0", { zh: "車卡編隊最大允許偏離距離（格）", en: "Max allowed car formation drift before despawn" }],
     ["manual-spawn-clearance-meters", "12.0", { zh: "手動叫車防疊車間距（公尺）", en: "Manual spawn anti-stacking clearance (m)" }],

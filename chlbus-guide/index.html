@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v3.3.1 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v3.3.1 巴士插件完整技術文件、ETA 到站時間牌、雙語輪播名牌、行程規劃與指令參考。" />
+  <title>CHLBus v3.3.2 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v3.3.2 巴士插件完整技術文件、多牌 ETA 到站時間牌、雙語輪播名牌、行程規劃與指令參考。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v3.3.1</span>
+        <span class="ver-pill">v3.3.2</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,8 +52,9 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v3.3.1 變更紀錄" data-en="v3.3.1 Changelog">v3.3.1 變更紀錄</h3>
+        <h3 data-zh="v3.3.2 變更紀錄" data-en="v3.3.2 Changelog">v3.3.2 變更紀錄</h3>
         <ul class="clean-bullets">
+          <li data-zh="多塊 ETA 到站時間牌延續分片與不重複顯示（v3.3.2）：同一站綁定 2 塊以上 ETA 牌時，會按固定自然路線編號順序分片顯示（牌 1 為 1–3、牌 2 為 4–6），標題區分「到站預報 (1/2)」與「續 ETA (2/2)」，超額路線時所有 ETA 牌同步每 6 秒翻頁；自動去重並過濾純落客終點（同站雙向可上車自動標記去／回），容量不足時彈出 [放置延續 ETA 牌] 提示。" data-en="Multi-sign non-repeating ETA continuation (v3.3.2): when a stop has 2 or more ETA signs, routes are distributed strictly across signs in fixed natural route-number order with zero overlap (Sign 1: 1-3, Sign 2: 4-6), distinct headers (Arrival ETA (1/2) / Cont. (2/2)), synchronized 6s paging when overflowing, deduplication with compact direction tags for dual-direction stops, and an automatic [Place Extra ETA Sign] overflow prompt.">多塊 ETA 到站時間牌延續分片與不重複顯示（v3.3.2）：同一站綁定 2 塊以上 ETA 牌時，會按固定自然路線編號順序分片顯示（牌 1 為 1–3、牌 2 為 4–6），標題區分「到站預報 (1/2)」與「續 ETA (2/2)」，超額路線時所有 ETA 牌同步每 6 秒翻頁；自動去重並過濾純落客終點（同站雙向可上車自動標記去／回），容量不足時彈出 [放置延續 ETA 牌] 提示。</li>
           <li data-zh="ETA 到站時間牌修復與一鍵切換（v3.3.1）：修正開啟 ETA 模式後右鍵既有木牌仍被綁成普通延續牌（續 Cont.）的缺陷；新增紫水晶 Shift + 左鍵站牌一鍵切換 STOP ↔ ETA、揀木頭材質介面頂部 Slot 4 類型切換掣，以及 /chlbus sign toggleeta 與 /chlbus sign bind <stopId> eta。" data-en="ETA sign fix and one-click toggle (v3.3.1): fixed right-clicking existing signs in ETA mode binding them as STOP continuation signs; added Amethyst Shift+Left-Click toggle, Slot 4 type toggle inside the wood picker GUI, /chlbus sign toggleeta, and /chlbus sign bind <stopId> eta.">ETA 到站時間牌修復與一鍵切換（v3.3.1）：修正開啟 ETA 模式後右鍵既有木牌仍被綁成普通延續牌（續 Cont.）的缺陷；新增紫水晶 Shift + 左鍵站牌一鍵切換 STOP ↔ ETA、揀木頭材質介面頂部 Slot 4 類型切換掣，以及 /chlbus sign toggleeta 與 /chlbus sign bind <stopId> eta。</li>
           <li data-zh="離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息；動態 Chunk Ticket、空卡自動補生與散架原地調派支援車。" data-en="Departure announcements, rotating bilingual nametags, and anti-split support buses (v3.3.0): stop broadcasts fire after departure; nametags keep company + route number fixed while cycling bilingual destinations and custom messages; head/tail chunk tickets, empty-cart self-heal, and replacement support bus arrival.">離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息；動態 Chunk Ticket、空卡自動補生與散架原地調派支援車。</li>
           <li data-zh="即時到站時間牌（E）、備份還原（G）、司機報站（H）、管理中心篩選（I）、行程規劃（L）與健檢視角（N）（v3.3.0）：各章節已補充完整圖文與步驟教學。" data-en="Live ETA signs (E), backup restore (G), driver announce button (H), Studio search/company filter (I), journey planner (L), and Health Vision (N) (v3.3.0): full step-by-step guides added in each tab.">即時到站時間牌（E）、備份還原（G）、司機報站（H）、管理中心篩選（I）、行程規劃（L）與健檢視角（N）（v3.3.0）：各章節已補充完整圖文與步驟教學。</li>
@@ -380,7 +381,8 @@
       <!-- NEW: DETAILED FEATURE TUTORIALS -->
       <div class="box highlight-blue">
         <h2 data-zh="獨立即時到站時間牌（ETA 牌）完整教學" data-en="Live Arrival ETA Sign Guide">獨立即時到站時間牌（ETA 牌）完整教學</h2>
-        <p data-zh="除了顯示站名與路線編號的一般巴士站牌（STOP）外，每個車站均可綁定一或多塊「即時到站時間牌（ETA 牌）」，按最快到達順序即時更新倒數，每 3 秒自動輪替中文（到站預報）與英文（Arrival ETA），單牌超過 3 班路線時每 6 秒自動翻頁；右鍵 ETA 牌一樣可開啟乘客叫車選單。" data-en="In addition to standard Bus Stop signs, each stop can hold one or more Live ETA signs that sort routes by soonest arrival, alternate Chinese and English every 3 seconds, and paginate beyond 3 routes every 6 seconds. Right-clicking an ETA sign still opens the passenger menu.">除了顯示站名與路線編號的一般巴士站牌（STOP）外，每個車站均可綁定一或多塊「即時到站時間牌（ETA 牌）」，按最快到達順序即時更新倒數，每 3 秒自動輪替中文（到站預報）與英文（Arrival ETA），單牌超過 3 班路線時每 6 秒自動翻頁；右鍵 ETA 牌一樣可開啟乘客叫車選單。</p>
+        <p data-zh="除了顯示站名與路線編號的一般巴士站牌（STOP）外，每個車站均可綁定一或多塊「即時到站時間牌（ETA 牌）」。系統會按固定自然路線編號順序（例如 2、10、104、213X）排列並自動去重，每 3 秒自動輪替中文與英文標題，右鍵 ETA 牌一樣可開啟乘客叫車選單。綁定多塊 ETA 牌時，各牌嚴格分片不重複顯示，若路線總數超過總格數則同步每 6 秒翻頁。" data-en="In addition to standard Bus Stop signs, each stop can hold one or more Live ETA signs. Routes appear in fixed natural route-number order (for example, 2, 10, 104, 213X) with deduplication, alternating Chinese and English headers every 3 seconds. Right-clicking an ETA sign opens the passenger menu. Multiple ETA signs strictly partition routes without overlap and page synchronously every 6 seconds when overflowing.">除了顯示站名與路線編號的一般巴士站牌（STOP）外，每個車站均可綁定一或多塊「即時到站時間牌（ETA 牌）」。系統會按固定自然路線編號順序（例如 2、10、104、213X）排列並自動去重，每 3 秒自動輪替中文與英文標題，右鍵 ETA 牌一樣可開啟乘客叫車選單。綁定多塊 ETA 牌時，各牌嚴格分片不重複顯示，若路線總數超過總格數則同步每 6 秒翻頁。</p>
+        <p class="small-note" data-zh="多牌延續規則：2 塊 ETA 牌的標題會自動顯示為「到站預報 (1/2)」與「續 ETA (2/2)」（英文為 ETA (1/2) 與 Cont. (2/2)）。牌 1 顯示第 1–3 條路線，牌 2 顯示第 4–6 條路線；若有第 7–8 條路線，第 2 頁時牌 1 顯示 7–8、牌 2 留空，不會重複顯示第 1–3 條。同一站同一條路線若同時有兩個可上車方向，會自動加上方向短標記（如 104去 / 104回 或 104O / 104I）。當容量不足時，系統會於聊天欄提示並附帶可點擊的 [放置延續 ETA 牌] 按鈕。" data-en="Multi-sign continuation rules: 2 ETA signs show headers ETA (1/2) and Cont. (2/2). Sign 1 displays routes 1-3 and Sign 2 displays routes 4-6; if routes 7-8 exist, page 2 shows 7-8 on Sign 1 and leaves Sign 2 blank without repeating earlier routes. Dual-direction departable routes at the same stop show compact direction tags (for example, 104O / 104I). When capacity is exceeded, chat shows a clickable [Place Extra ETA Sign] button.">多牌延續規則：2 塊 ETA 牌的標題會自動顯示為「到站預報 (1/2)」與「續 ETA (2/2)」（英文為 ETA (1/2) 與 Cont. (2/2)）。牌 1 顯示第 1–3 條路線，牌 2 顯示第 4–6 條路線；若有第 7–8 條路線，第 2 頁時牌 1 顯示 7–8、牌 2 留空，不會重複顯示第 1–3 條。同一站同一條路線若同時有兩個可上車方向，會自動加上方向短標記（如 104去 / 104回 或 104O / 104I）。當容量不足時，系統會於聊天欄提示並附帶可點擊的 [放置延續 ETA 牌] 按鈕。</p>
         <div class="three-cards">
           <div class="mini-card">
             <div class="mini-title" data-zh="方法 1：一鍵轉換現有站牌" data-en="Method 1: Convert an Existing Sign">方法 1：一鍵轉換現有站牌</div>
@@ -638,7 +640,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v3.3.1 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v3.3.2 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
