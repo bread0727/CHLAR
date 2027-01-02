@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v3.3.3 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v3.3.3 巴士插件完整技術文件、多牌 ETA 到站時間牌、自動清除幽靈站牌、雙語輪播名牌與指令參考。" />
+  <title>CHLBus v3.3.4 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v3.3.4 巴士插件完整技術文件、1 秒 ETA 到站時間牌、高對比黑字配色、自動清除幽靈站牌與指令參考。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v3.3.3</span>
+        <span class="ver-pill">v3.3.4</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,8 +52,9 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v3.3.3 變更紀錄" data-en="v3.3.3 Changelog">v3.3.3 變更紀錄</h3>
+        <h3 data-zh="v3.3.4 變更紀錄" data-en="v3.3.4 Changelog">v3.3.4 變更紀錄</h3>
         <ul class="clean-bullets">
+          <li data-zh="ETA 每秒實時更新與高對比配色（v3.3.4）：實體 ETA 牌與開啟中的巴士站選車面板預設改為每 1 秒自動刷新（新增 settings.eta-refresh-interval-seconds，預設 1）；ETA 牌移除所有灰色文字，改為路線編號與暫無來車黑色（BLACK）、靠站倒數綠色（GREEN）、接近時間深青色（DARK_AQUA）。" data-en="1-second ETA refresh and high-contrast palette (v3.3.4): Live ETA signs and open Stop Sign panels now refresh every 1 second by default (settings.eta-refresh-interval-seconds); removed all gray text on ETA signs in favor of black route numbers and standby labels, green boarding countdowns, and dark-aqua approach ETAs.">ETA 每秒實時更新與高對比配色（v3.3.4）：實體 ETA 牌與開啟中的巴士站選車面板預設改為每 1 秒自動刷新（新增 settings.eta-refresh-interval-seconds，預設 1）；ETA 牌移除所有灰色文字，改為路線編號與暫無來車黑色（BLACK）、靠站倒數綠色（GREEN）、接近時間深青色（DARK_AQUA）。</li>
           <li data-zh="自動清除幽靈站牌紀錄（v3.3.3）：以零配置消耗方式自動偵測已載入區塊中因 WorldEdit（//set）或拆走依附方塊而消失的舊站牌紀錄，即時移除並重新編號剩餘主牌與 ETA 牌（絕不誤刪未載入區塊）；同時於 /chlbus sign audit 後同步重繪 ETA 牌，並修正 PLUGIN_VERSION 顯示為 3.3.3。" data-en="Automatic ghost-sign pruning (v3.3.3): detects signs removed by WorldEdit (//set) or support-block breaks in loaded chunks using zero-allocation checks, automatically removes stale records and re-numbers remaining Stop/ETA signs without touching unloaded chunks; /chlbus sign audit now refreshes ETA signs immediately, and PLUGIN_VERSION is synced to 3.3.3.">自動清除幽靈站牌紀錄（v3.3.3）：以零配置消耗方式自動偵測已載入區塊中因 WorldEdit（//set）或拆走依附方塊而消失的舊站牌紀錄，即時移除並重新編號剩餘主牌與 ETA 牌（絕不誤刪未載入區塊）；同時於 /chlbus sign audit 後同步重繪 ETA 牌，並修正 PLUGIN_VERSION 顯示為 3.3.3。</li>
           <li data-zh="多塊 ETA 到站時間牌延續分片與不重複顯示（v3.3.2）：同一站綁定 2 塊以上 ETA 牌時，會按固定自然路線編號順序分片顯示（牌 1 為 1–3、牌 2 為 4–6），標題區分「到站預報 (1/2)」與「續 ETA (2/2)」，超額路線時所有 ETA 牌同步每 6 秒翻頁；自動去重並過濾純落客終點（同站雙向可上車自動標記去／回），容量不足時彈出 [放置延續 ETA 牌] 提示。" data-en="Multi-sign non-repeating ETA continuation (v3.3.2): when a stop has 2 or more ETA signs, routes are distributed strictly across signs in fixed natural route-number order with zero overlap (Sign 1: 1-3, Sign 2: 4-6), distinct headers (Arrival ETA (1/2) / Cont. (2/2)), synchronized 6s paging when overflowing, deduplication with compact direction tags for dual-direction stops, and an automatic [Place Extra ETA Sign] overflow prompt.">多塊 ETA 到站時間牌延續分片與不重複顯示（v3.3.2）：同一站綁定 2 塊以上 ETA 牌時，會按固定自然路線編號順序分片顯示（牌 1 為 1–3、牌 2 為 4–6），標題區分「到站預報 (1/2)」與「續 ETA (2/2)」，超額路線時所有 ETA 牌同步每 6 秒翻頁；自動去重並過濾純落客終點（同站雙向可上車自動標記去／回），容量不足時彈出 [放置延續 ETA 牌] 提示。</li>
           <li data-zh="ETA 到站時間牌修復與一鍵切換（v3.3.1）：修正開啟 ETA 模式後右鍵既有木牌仍被綁成普通延續牌（續 Cont.）的缺陷；新增紫水晶 Shift + 左鍵站牌一鍵切換 STOP ↔ ETA、揀木頭材質介面頂部 Slot 4 類型切換掣，以及 /chlbus sign toggleeta 與 /chlbus sign bind <stopId> eta。" data-en="ETA sign fix and one-click toggle (v3.3.1): fixed right-clicking existing signs in ETA mode binding them as STOP continuation signs; added Amethyst Shift+Left-Click toggle, Slot 4 type toggle inside the wood picker GUI, /chlbus sign toggleeta, and /chlbus sign bind <stopId> eta.">ETA 到站時間牌修復與一鍵切換（v3.3.1）：修正開啟 ETA 模式後右鍵既有木牌仍被綁成普通延續牌（續 Cont.）的缺陷；新增紫水晶 Shift + 左鍵站牌一鍵切換 STOP ↔ ETA、揀木頭材質介面頂部 Slot 4 類型切換掣，以及 /chlbus sign toggleeta 與 /chlbus sign bind <stopId> eta。</li>
@@ -338,7 +339,7 @@
             <code class="copy-pill" data-copy="/transit lang zh">/transit lang zh</code>
           </div>
         </div>
-        <p class="small-note" data-zh="說明：巴士站 GUI 面板（右鍵站牌開啟）在開啟期間會每 2 秒自動刷新即時 ETA 倒數與距離，無須關閉重開。" data-en="Note: the Stop Sign passenger menu refreshes route ETAs and distances automatically every 2 seconds while open.">說明：巴士站 GUI 面板（右鍵站牌開啟）在開啟期間會每 2 秒自動刷新即時 ETA 倒數與距離，無須關閉重開。</p>
+        <p class="small-note" data-zh="說明：巴士站 GUI 面板（右鍵站牌開啟）與實體 ETA 牌在預設設定下會每 1 秒自動刷新即時 ETA 倒數與距離，無須關閉重開。" data-en="Note: the Stop Sign passenger menu and Live ETA signs refresh route ETAs and distances automatically every 1 second by default.">說明：巴士站 GUI 面板（右鍵站牌開啟）與實體 ETA 牌在預設設定下會每 1 秒自動刷新即時 ETA 倒數與距離，無須關閉重開。</p>
       </div>
     </section>
 
@@ -641,7 +642,7 @@
     </section>
 
     <footer class="footer">
-      CHLBus v3.3.3 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v3.3.4 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 

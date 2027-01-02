@@ -382,6 +382,7 @@
     ["eta-sign-header-en", '"Arrival ETA"', { zh: "ETA 到站時間牌英文標題", en: "English header for Live ETA signs" }],
     ["eta-sign-continuation-zh", '"續 ETA"', { zh: "第 2 塊及以上延續 ETA 牌的中文標題", en: "Chinese header for continuation ETA signs (#2+)" }],
     ["eta-sign-continuation-en", '"Cont."', { zh: "第 2 塊及以上延續 ETA 牌的英文標題", en: "English header for continuation ETA signs (#2+)" }],
+    ["eta-refresh-interval-seconds", "1", { zh: "實體 ETA 牌與巴士站面板自動刷新間隔（秒）", en: "Refresh interval for Live ETA signs and open stop panels (seconds)" }],
     ["nametag-cycle-seconds", "3.0", { zh: "巴士車身 Nametag 雙語輪播秒數", en: "Seconds per rotating bus nametag slide" }],
     ["formation-max-drift-blocks", "6.0", { zh: "車卡編隊最大允許偏離距離（格）", en: "Max allowed car formation drift before despawn" }],
     ["manual-spawn-clearance-meters", "12.0", { zh: "手動叫車防疊車間距（公尺）", en: "Manual spawn anti-stacking clearance (m)" }],
