@@ -59,12 +59,13 @@
       ]
     },
     {
-      slot: 3, icon: "4", mat: "AMETHYST_SHARD",
-      name: { zh: "Stop and Sign Tool（站點與站牌工具）", en: "Stop and Sign Tool" },
+      slot: 3, icon: "4", mat: "AMETHYST_SHARD", badge: "v3.3.1",
+      name: { zh: "Stop and Sign Tool（站點、站牌與 ETA 牌）", en: "Stop, Sign & ETA Tool" },
       rows: [
         { k: "右鍵節點", zh: "切換該節點的巴士站狀態（ON / OFF）並選取", en: "Toggle Bus Stop status ON/OFF and select" },
-        { k: "右鍵站牌", zh: "將現有告示牌綁定至目前選取的巴士站節點", en: "Bind an existing sign to the selected stop node" },
-        { k: "右鍵方塊表面", zh: "已選站點或啟用放牌模式時，選擇 12 款木頭材質並生成站牌", en: "When armed or stop selected, pick from 12 wood textures to generate a sign" },
+        { k: "右鍵站牌", zh: "將現有告示牌綁定至已選站點（若已啟用 ETA 模式則直接綁成 ETA 牌）", en: "Bind existing sign to selected stop (binds as ETA if ETA mode is armed)" },
+        { k: "右鍵方塊表面", zh: "開啟木頭材質選單，頂部 Slot 4 可直接切換一般站牌 / 即時 ETA 到站牌", en: "Open wood picker; top Slot 4 toggles Bus Stop Sign / Live ETA Sign" },
+        { k: "Shift + 左鍵站牌", zh: "一鍵切換已綁定站牌類型：一般站牌（STOP）↔ 即時到站牌（ETA）", en: "Toggle bound sign between Bus Stop Sign (STOP) and Live ETA Sign (ETA)" },
         { k: "左鍵節點 / 站牌 或 Shift + 右鍵站牌", zh: "開啟該站的 Node and Switch Inspector", en: "Open Node and Switch Inspector" }
       ]
     },
@@ -72,8 +73,9 @@
       slot: 4, icon: "5", mat: "RECOVERY_COMPASS",
       name: { zh: "Master Studio（管理中心面板）", en: "Studio Master Panel" },
       rows: [
-        { k: "左鍵 / 右鍵", zh: "開啟總控介面（路線總覽、全部站點、運行中巴士）", en: "Open Master Studio GUI (Routes, All Stops, Live Buses)" },
-        { k: "Shift + 右鍵", zh: "執行全服路線健康檢查", en: "Run the route path health validator" }
+        { k: "左鍵 / 右鍵", zh: "開啟總控介面（含路線搜尋 Slot 3、公司篩選 Slot 5、全部站點、運行中巴士）", en: "Open Master Studio GUI (Route search, company filter, stops, live buses)" },
+        { k: "Shift + 右鍵", zh: "執行全服路線健康檢查", en: "Run the route path health validator" },
+        { k: "GUI 頂欄 Slot 6 右鍵", zh: "切換編輯模式路網健檢視角（紅柱孤立點 / 橙環死路）", en: "Toggle Edit Mode Health Vision (red isolated / orange dead-end)" }
       ]
     },
     {
@@ -90,7 +92,7 @@
       ]
     },
     {
-      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v3.3.0",
+      slot: 6, icon: "7", mat: "POWERED_RAIL", badge: "v3.3.1",
       name: { zh: "Speed and Test Tool（速限與測試工具）", en: "Speed & Test Tool" },
       rows: [
         { k: "右鍵空氣", zh: "開啟速度刷選擇介面（預設值、自訂 km/h、切換兩點或單點模式）", en: "Open Speed Brush Picker (presets, custom km/h, range/single toggle)" },
@@ -134,6 +136,14 @@
     { cat: "player", perm: "use", cmd: "/chlbus bell", ex: "/chlbus bell", zh: "乘車時觸發落車鐘，頂部 BossBar 轉為紅色並播放提示音。", en: "Ring the stop request bell while riding (BossBar turns red with a chime).", args: [] },
     { cat: "player", perm: "use", cmd: "/chlbus continue", ex: "/chlbus continue", zh: "巴士抵達總站等待換向或循環下一圈時，立即出發前往下一程。", en: "Immediately depart on the next leg while waiting at a terminal (Outbound/Inbound or Circular).", args: [] },
     { cat: "player", perm: "use", cmd: "/chlbus alight", ex: "/chlbus alight", zh: "從目前搭乘的巴士下車並隱藏頂部 BossBar。", en: "Exit the current bus and clear the passenger BossBar.", args: [] },
+    { cat: "player", perm: "use", cmd: "/transit plan <起點站> <終點站>", ex: "/transit plan 鹿穗河灘 -> 原點鐵路站", zh: "點對點行程規劃，支援中英文站名關鍵字與節點 ID（站名含空格可用 -> 分隔），列出直達與 1 次轉乘方案及 [路線圖] 按鈕。", en: "Point-to-point journey planner finding direct or 1-transfer options (use -> if names contain spaces).", args: [
+      { p: "<起點站>", zh: "起點站名關鍵字或節點 ID", en: "Origin stop keyword or node ID" },
+      { p: "<終點站>", zh: "終點站名關鍵字或節點 ID", en: "Destination stop keyword or node ID" }
+    ]},
+    { cat: "player", perm: "use", cmd: "/transit map <line> [variant]", ex: "/transit map isb106", zh: "開啟唯讀互動路線圖，顯示沿途站點距離、預計車程與即時巴士位置。", en: "Open read-only interactive route map with distances, ETAs, and live bus positions.", args: [] },
+    { cat: "player", perm: "use", cmd: "/transit near [radius]", ex: "/transit near 150", zh: "搜尋玩家附近 5 個巴士站與最快到站時間。", en: "Show the 5 nearest bus stops and live arrival ETAs.", args: [] },
+    { cat: "player", perm: "use", cmd: "/transit stats", ex: "/transit stats", zh: "查詢個人總乘車里程、乘車次數與最常搭路線。", en: "View personal riding distance, trips, and favorite route.", args: [] },
+    { cat: "player", perm: "use", cmd: "/transit lang <zh|en>", ex: "/transit lang zh", zh: "切換個人介面語言為繁體中文或 English（站名與目的地保留全部語言）。", en: "Switch personal UI language to Traditional Chinese or English.", args: [] },
     { cat: "player", perm: "use", cmd: "/transit info [internalId] [variantId] [direction]", ex: "/transit info isb106 inbound inbound", zh: "查詢路線公司、編號、方向、目的地與沿途巴士站清單。", en: "Display route company, number, direction, destination, and stop list.", args: [
       { p: "[internalId]", zh: "路線內部 ID（例如 isb106）", en: "Route internal ID" },
       { p: "[variantId]", zh: "變體 ID（例如 main、inbound）", en: "Variant ID" },
@@ -315,6 +325,23 @@
       { p: "<routeId>", zh: "路線內部 ID", en: "Route internal ID" },
       { p: "[variantId]", zh: "選填：僅解除該方向", en: "Optional variant ID" }
     ]},
+    { cat: "route", perm: "admin", cmd: "/chlbus route msg <add|list|del|clear> <routeId> [內容|編號]", ex: "/chlbus route msg add isb213x zh:特快經高速公路 | en:Express via Highway", zh: "管理車身 Nametag 動態輪播訊息（固定保留公司名與路線編號）。", en: "Manage rotating bilingual bus nametag messages (keeps company + route number fixed).", args: [] },
+    { cat: "route", perm: "admin", cmd: "/chlbus route clone <srcId> <newId> <newDisplayNumber>", ex: "/chlbus route clone isb106 isb106x 106X", zh: "複製現有路線全部設定與輪播訊息以建立新路線。", en: "Clone an existing route's settings and rotating messages.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign addeta <stopId>", ex: "/chlbus sign addeta 705", zh: "開啟指定站點的 ETA 到站時間牌放置模式（可右鍵牆面生成或右鍵既有木牌綁定）。", en: "Arm Live ETA sign placement mode for a stop.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign toggleeta", ex: "/chlbus sign toggleeta", zh: "對準 6 格內已綁定站牌，一鍵切換一般站牌（STOP）與即時 ETA 到站牌。", en: "Toggle the targeted bound sign between Bus Stop Sign and Live ETA Sign.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign bind <stopId> [stop|eta]", ex: "/chlbus sign bind 705 eta", zh: "對準 6 格內木牌直接綁定至該站，可指定 stop 或 eta 類型。", en: "Bind the targeted sign to a stop as stop (default) or eta.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign addextra <stopId>", ex: "/chlbus sign addextra 705", zh: "開啟延續站牌（續 Cont.）放置模式，解決第 4 行路線數量過多問題。", en: "Arm continuation sign placement when line 4 overflows.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign find <stopId>", ex: "/chlbus sign find 705", zh: "列出該站所有已綁定站牌（主牌／延續／ETA 到站牌）與可點擊 TP 按鈕。", en: "List all bound signs for a stop (Primary, Cont., ETA) with TP buttons.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign audit", ex: "/chlbus sign audit", zh: "檢查並移除已損壞的站牌綁定，重繪已載入區塊內所有站牌。", en: "Audit, remove broken sign bindings, and refresh loaded signs.", args: [] },
+    { cat: "stop", perm: "admin", cmd: "/chlbus sign refreshall", ex: "/chlbus sign refreshall", zh: "重繪所有已載入區塊內的站牌文字。", en: "Refresh text on all bound signs in loaded chunks.", args: [] },
+    { cat: "edit", perm: "admin", cmd: "/chlbus edit health", ex: "/chlbus edit health", zh: "進入或切換編輯模式路網健檢視角（紅柱＝孤立節點、橙環＝死路）。", en: "Toggle Edit Mode Network Health Vision (red isolated, orange dead-end).", args: [] },
+    { cat: "edit", perm: "admin", cmd: "/chlbus backup [list|restore <name> [confirm]]", ex: "/chlbus backup list", zh: "建立備份、列出全部備份（附還原按鈕），或兩步確認安全還原備份。", en: "Create, list, or safely restore backups with 10s confirmation and pre-restore snapshot.", args: [] },
+    { cat: "edit", perm: "admin", cmd: "/chlbus highlight <routeId|off> [variantId]", ex: "/chlbus highlight isb106", zh: "在編輯模式下用亮紫色粒子高亮指定路線軌跡與道岔。", en: "Highlight a route path and switches in Edit Mode.", args: [] },
+    { cat: "edit", perm: "admin", cmd: "/chlbus network <audit|cleanup>", ex: "/chlbus network audit", zh: "檢查或清理無效連結與懸空綁定。", en: "Audit or clean up dangling links and bindings.", args: [] },
+    { cat: "edit", perm: "admin", cmd: "/chlbus stats", ex: "/chlbus stats", zh: "顯示路網節點、站點、道岔、站牌、總長與運行中巴士統計。", en: "Display network statistics and active bus counts.", args: [] },
+    { cat: "switch", perm: "admin", cmd: "/chlbus node <link2way|set2way> <fromId> <toId>", ex: "/chlbus node set2way 100 120", zh: "link2way 切換單段雙向連接；set2way 將兩點間整段路徑轉為雙向。", en: "Toggle a single two-way link or convert an entire path to two-way.", args: [] },
+    { cat: "switch", perm: "admin", cmd: "/chlbus node reverse <fromId> <toId>", ex: "/chlbus node reverse 100 120", zh: "反轉一段單向道路的連接方向。", en: "Reverse direction of a one-way segment.", args: [] },
+    { cat: "switch", perm: "admin", cmd: "/chlbus node shifty <fromId> <toId> <deltaY>", ex: "/chlbus node shifty 100 120 0.5", zh: "批量調整一段道路節點的 Y 高度。", en: "Batch-adjust Y elevation across a path segment.", args: [] },
     { cat: "stop", perm: "admin", cmd: "/chlbus stop hologram <nodeId> <on|off>", ex: "/chlbus stop hologram 360 on", zh: "開關巴士站上方的即時 ETA 全息牌。", en: "Toggle the floating live ETA hologram above a stop.", args: [
       { p: "<nodeId>", zh: "巴士站節點 ID", en: "Stop node ID" },
       { p: "<on|off>", zh: "on 開啟；off 關閉", en: "on or off" }
@@ -351,6 +378,11 @@
   ];
 
   const CFG = [
+    ["eta-sign-header-zh", '"到站預報"', { zh: "ETA 到站時間牌中文標題（每 3 秒與英文輪替）", en: "Chinese header for Live ETA signs" }],
+    ["eta-sign-header-en", '"Arrival ETA"', { zh: "ETA 到站時間牌英文標題", en: "English header for Live ETA signs" }],
+    ["nametag-cycle-seconds", "3.0", { zh: "巴士車身 Nametag 雙語輪播秒數", en: "Seconds per rotating bus nametag slide" }],
+    ["formation-max-drift-blocks", "6.0", { zh: "車卡編隊最大允許偏離距離（格）", en: "Max allowed car formation drift before despawn" }],
+    ["manual-spawn-clearance-meters", "12.0", { zh: "手動叫車防疊車間距（公尺）", en: "Manual spawn anti-stacking clearance (m)" }],
     ["default-road-speed-kmh", "50.0", { zh: "未設限速節點的共用路段預設速度（km/h）", en: "Default speed for unset shared road nodes (km/h)" }],
     ["default-bus-length-cars", "10", { zh: "預設每層車卡數量（2 至 20；雙層總座位為兩倍）", en: "Default cars per deck (2-20; doubled for double-deckers)" }],
     ["allow-terminal-continue", "true", { zh: "允許乘客於總站免下車續搭回程或循環下一圈", en: "Allow seamless terminal continuation for seated passengers" }],

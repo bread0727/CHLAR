@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHLBus v3.3.0 操作手冊與指令參考</title>
-  <meta name="description" content="CHLBus v3.3.0 巴士插件技術文件、開線教學與指令參考（繁體中文 / English）。" />
+  <title>CHLBus v3.3.1 操作手冊與指令參考</title>
+  <meta name="description" content="CHLBus v3.3.1 巴士插件完整技術文件、ETA 到站時間牌、雙語輪播名牌、行程規劃與指令參考。" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand">
         <span class="brand-emoji">🚌</span>
         <span class="brand-name">CHLBus</span>
-        <span class="ver-pill">v3.3.0</span>
+        <span class="ver-pill">v3.3.1</span>
       </div>
       <div class="topbar-actions">
         <button id="themeToggle" class="top-btn" type="button" title="Toggle theme">深色模式</button>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="box soft-green">
-        <h3 data-zh="v3.3.0 變更紀錄" data-en="v3.3.0 Changelog">v3.3.0 變更紀錄</h3>
+        <h3 data-zh="v3.3.1 變更紀錄" data-en="v3.3.1 Changelog">v3.3.1 變更紀錄</h3>
         <ul class="clean-bullets">
-          <li data-zh="離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播下一站與轉乘路線；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息（Route Workstation Slot 49 / /chlbus route msg）；加入車頭車尾動態 Chunk Ticket、空車卡自動補回、LAG 時硬同步，以及散架移除時原地自動調派支援車開門接客。" data-en="Departure announcements, rotating bilingual nametags, and anti-split support buses (v3.3.0): stop broadcasts now fire after departure; nametags keep company + route number fixed while cycling bilingual destinations and custom messages (Slot 49 / /chlbus route msg); dynamic head/tail chunk tickets, empty-cart self-heal, hard resync recovery, and automatic replacement support bus arrival at the nearest node.">離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播下一站與轉乘路線；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息（Route Workstation Slot 49 / /chlbus route msg）；加入車頭車尾動態 Chunk Ticket、空車卡自動補回、LAG 時硬同步，以及散架移除時原地自動調派支援車開門接客。</li>
-          <li data-zh="即時到站時間牌（ETA 牌）與自動刷新（v3.3.0 / E）：新增獨立 ETA 實體木牌（Node Inspector Slot 4 右鍵或 /chlbus sign addeta），按最快到站排序並每 3 秒中英文輪替、超過 3 班自動翻頁；乘客巴士站面板開住期間每 2 秒自動刷新倒數；浮動全息牌加入玩家距離過濾與文字變動快取。" data-en="Live rotating ETA signs and auto-refresh (v3.3.0 / E): new dedicated ETA physical sign (Node Inspector Slot 4 right-click or /chlbus sign addeta) sorted by soonest arrival, alternating zh/en every 3s and paginating beyond 3 routes; open stop panels refresh every 2s; holograms now skip distant stops and unchanged text.">即時到站時間牌（ETA 牌）與自動刷新（v3.3.0 / E）：新增獨立 ETA 實體木牌（Node Inspector Slot 4 右鍵或 /chlbus sign addeta），按最快到站排序並每 3 秒中英文輪替、超過 3 班自動翻頁；乘客巴士站面板開住期間每 2 秒自動刷新倒數；浮動全息牌加入玩家距離過濾與文字變動快取。</li>
-          <li data-zh="備份還原、手動報站、路線篩選、行程規劃與健檢視角（v3.3.0 / G, H, I, L, N）：新增 /chlbus backup list 與 restore（兩步確認＋還原前自動備份）；司機模式 Slot 8 手動報站按鈕；Master Studio 搜尋（Slot 3）與公司篩選（Slot 5）；/transit plan 點對點直達與轉乘查詢；編輯模式路網健檢視角（/chlbus edit health 或 Studio Slot 6 右鍵）標示孤立點與死路。" data-en="Backup restore, manual announce, studio filtering, journey planner, and health vision (v3.3.0 / G, H, I, L, N): /chlbus backup list/restore with 2-step confirm and pre-restore snapshot; Driver Slot 8 announce button; Master Studio search (Slot 3) and company filter (Slot 5); /transit plan direct/1-transfer planner; Edit Mode Health Vision highlighting isolated and dead-end nodes.">備份還原、手動報站、路線篩選、行程規劃與健檢視角（v3.3.0 / G, H, I, L, N）：新增 /chlbus backup list 與 restore（兩步確認＋還原前自動備份）；司機模式 Slot 8 手動報站按鈕；Master Studio 搜尋（Slot 3）與公司篩選（Slot 5）；/transit plan 點對點直達與轉乘查詢；編輯模式路網健檢視角（/chlbus edit health 或 Studio Slot 6 右鍵）標示孤立點與死路。</li>
-          <li data-zh="伺服器低延遲優化（v3.3.0）：編輯模式 refreshDisplayMarkers 改為原地更新文字不再整批重建實體；防撞系統於單車或周圍無他車時直接跳過路徑採樣，並以原生 double 陣列減少 GC；車卡物理屬性改為有變化才寫入。" data-en="Performance optimizations (v3.3.0): Edit Mode marker refresh now updates TextDisplays in place; collision checks skip path sampling when no other bus is nearby and avoid inner-loop Vector allocations; cart physics properties are written only when changed.">伺服器低延遲優化（v3.3.0）：編輯模式 refreshDisplayMarkers 改為原地更新文字不再整批重建實體；防撞系統於單車或周圍無他車時直接跳過路徑採樣，並以原生 double 陣列減少 GC；車卡物理屬性改為有變化才寫入。</li>
+          <li data-zh="ETA 到站時間牌修復與一鍵切換（v3.3.1）：修正開啟 ETA 模式後右鍵既有木牌仍被綁成普通延續牌（續 Cont.）的缺陷；新增紫水晶 Shift + 左鍵站牌一鍵切換 STOP ↔ ETA、揀木頭材質介面頂部 Slot 4 類型切換掣，以及 /chlbus sign toggleeta 與 /chlbus sign bind <stopId> eta。" data-en="ETA sign fix and one-click toggle (v3.3.1): fixed right-clicking existing signs in ETA mode binding them as STOP continuation signs; added Amethyst Shift+Left-Click toggle, Slot 4 type toggle inside the wood picker GUI, /chlbus sign toggleeta, and /chlbus sign bind <stopId> eta.">ETA 到站時間牌修復與一鍵切換（v3.3.1）：修正開啟 ETA 模式後右鍵既有木牌仍被綁成普通延續牌（續 Cont.）的缺陷；新增紫水晶 Shift + 左鍵站牌一鍵切換 STOP ↔ ETA、揀木頭材質介面頂部 Slot 4 類型切換掣，以及 /chlbus sign toggleeta 與 /chlbus sign bind <stopId> eta。</li>
+          <li data-zh="離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息；動態 Chunk Ticket、空卡自動補生與散架原地調派支援車。" data-en="Departure announcements, rotating bilingual nametags, and anti-split support buses (v3.3.0): stop broadcasts fire after departure; nametags keep company + route number fixed while cycling bilingual destinations and custom messages; head/tail chunk tickets, empty-cart self-heal, and replacement support bus arrival.">離站後報站、雙語輪播車身名牌與防散架支援車（v3.3.0）：中途站改為關門開車後才廣播；車頭牌固定公司名＋路線編號並自動輪播中英文目的地及自訂訊息；動態 Chunk Ticket、空卡自動補生與散架原地調派支援車。</li>
+          <li data-zh="即時到站時間牌（E）、備份還原（G）、司機報站（H）、管理中心篩選（I）、行程規劃（L）與健檢視角（N）（v3.3.0）：各章節已補充完整圖文與步驟教學。" data-en="Live ETA signs (E), backup restore (G), driver announce button (H), Studio search/company filter (I), journey planner (L), and Health Vision (N) (v3.3.0): full step-by-step guides added in each tab.">即時到站時間牌（E）、備份還原（G）、司機報站（H）、管理中心篩選（I）、行程規劃（L）與健檢視角（N）（v3.3.0）：各章節已補充完整圖文與步驟教學。</li>
+          <li data-zh="Switch 分頁搜尋（v3.2.3）與全程雙向 TWO-WAY 工作流（v3.2.2）：Switch Router 支援翻頁與關鍵字搜尋；切換 TWO-WAY 後建造棒、連接棒與插入器全程維持雙向。" data-en="Switch pagination/search (v3.2.3) and persistent TWO-WAY workflow (v3.2.2): Switch Router supports pagination and route search; Builder Rod, Linker Stick, and Inserter maintain two-way links.">Switch 分頁搜尋（v3.2.3）與全程雙向 TWO-WAY 工作流（v3.2.2）：Switch Router 支援翻頁與關鍵字搜尋；切換 TWO-WAY 後建造棒、連接棒與插入器全程維持雙向。</li>
         </ul>
       </div>
     </section>
@@ -313,6 +313,31 @@
           <div class="boss-track"><div id="bossBar" class="boss-fill blue" style="width: 60%"></div></div>
         </div>
       </div>
+
+      <div class="box highlight-blue">
+        <h2 data-zh="離站後報站與即時到站查詢工具" data-en="Departure Broadcasts and Passenger Lookup Tools">離站後報站與即時到站查詢工具</h2>
+        <p data-zh="巴士到達中途站時僅開門並播放提示音；關門開車後才向車上乘客廣播剛離開的車站、即將停靠 3 站、下一站轉乘路線與 [按鐘下車] 按鈕。乘客亦無須點擊站牌即可透過以下工具查詢班次與規劃行程：" data-en="At intermediate stops, buses open doors with a bell chime and broadcast upcoming stops, next-stop interchanges, and the Request Stop button right after doors close for departure. Passengers can also use these lookup tools:">巴士到達中途站時僅開門並播放提示音；關門開車後才向車上乘客廣播剛離開的車站、即將停靠 3 站、下一站轉乘路線與 [按鐘下車] 按鈕。乘客亦無須點擊站牌即可透過以下工具查詢班次與規劃行程：</p>
+        <div class="three-cards">
+          <div class="mini-card">
+            <div class="mini-title" data-zh="點對點行程規劃" data-en="Journey Planner">點對點行程規劃</div>
+            <p data-zh="輸入起點與終點關鍵字（站名含空格可用 -> 分隔），列出直達或 1 次轉乘方案、行車距離、預計車程與可點擊 [路線圖]。" data-en="Enter origin and destination keywords (use -> if names contain spaces) for direct or 1-transfer options with distance, ETA, and clickable map link.">輸入起點與終點關鍵字（站名含空格可用 -> 分隔），列出直達或 1 次轉乘方案、行車距離、預計車程與可點擊 [路線圖]。</p>
+            <code class="copy-pill" data-copy="/transit plan 鹿穗河灘 -> 原點鐵路站">/transit plan 鹿穗河灘 -&gt; 原點鐵路站</code>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title" data-zh="即時路線圖與附近車站" data-en="Live Route Map & Nearby Stops">即時路線圖與附近車站</div>
+            <p data-zh="在巴士站面板對路線按中鍵或 Q，或使用指令開啟唯讀路線圖檢視即時巴士位置；/transit near 可列出附近 5 個巴士站與到站時間。" data-en="Middle-click or press Q on a route in the Stop Panel (or use /transit map) to view live bus positions; /transit near lists the closest 5 stops and ETAs.">在巴士站面板對路線按中鍵或 Q，或使用指令開啟唯讀路線圖檢視即時巴士位置；/transit near 可列出附近 5 個巴士站與到站時間。</p>
+            <code class="copy-pill" data-copy="/transit map isb106">/transit map isb106</code>
+            <code class="copy-pill" data-copy="/transit near 150">/transit near 150</code>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title" data-zh="個人統計與介面語言" data-en="Personal Stats & UI Language">個人統計與介面語言</div>
+            <p data-zh="/transit stats 查看總乘車里程、次數與最常搭路線；/transit lang 可隨時切換繁體中文或 English 介面（車站名稱保留全部語言）。" data-en="/transit stats shows total distance, trips, and favorite route; /transit lang switches personal UI language while keeping bilingual stop names.">/transit stats 查看總乘車里程、次數與最常搭路線；/transit lang 可隨時切換繁體中文或 English 介面（車站名稱保留全部語言）。</p>
+            <code class="copy-pill" data-copy="/transit stats">/transit stats</code>
+            <code class="copy-pill" data-copy="/transit lang zh">/transit lang zh</code>
+          </div>
+        </div>
+        <p class="small-note" data-zh="說明：巴士站 GUI 面板（右鍵站牌開啟）在開啟期間會每 2 秒自動刷新即時 ETA 倒數與距離，無須關閉重開。" data-en="Note: the Stop Sign passenger menu refreshes route ETAs and distances automatically every 2 seconds while open.">說明：巴士站 GUI 面板（右鍵站牌開啟）在開啟期間會每 2 秒自動刷新即時 ETA 倒數與距離，無須關閉重開。</p>
+      </div>
     </section>
 
     <!-- TAB 4: STUDIO TOOLS -->
@@ -350,6 +375,71 @@
       <div class="box">
         <h2 data-zh="司機駕駛模式控制（Driver Mode）" data-en="Driver Mode Controls">司機駕駛模式控制（Driver Mode）</h2>
         <div class="driver-grid" id="driverGrid"></div>
+      </div>
+
+      <!-- NEW: DETAILED FEATURE TUTORIALS -->
+      <div class="box highlight-blue">
+        <h2 data-zh="獨立即時到站時間牌（ETA 牌）完整教學" data-en="Live Arrival ETA Sign Guide">獨立即時到站時間牌（ETA 牌）完整教學</h2>
+        <p data-zh="除了顯示站名與路線編號的一般巴士站牌（STOP）外，每個車站均可綁定一或多塊「即時到站時間牌（ETA 牌）」，按最快到達順序即時更新倒數，每 3 秒自動輪替中文（到站預報）與英文（Arrival ETA），單牌超過 3 班路線時每 6 秒自動翻頁；右鍵 ETA 牌一樣可開啟乘客叫車選單。" data-en="In addition to standard Bus Stop signs, each stop can hold one or more Live ETA signs that sort routes by soonest arrival, alternate Chinese and English every 3 seconds, and paginate beyond 3 routes every 6 seconds. Right-clicking an ETA sign still opens the passenger menu.">除了顯示站名與路線編號的一般巴士站牌（STOP）外，每個車站均可綁定一或多塊「即時到站時間牌（ETA 牌）」，按最快到達順序即時更新倒數，每 3 秒自動輪替中文（到站預報）與英文（Arrival ETA），單牌超過 3 班路線時每 6 秒自動翻頁；右鍵 ETA 牌一樣可開啟乘客叫車選單。</p>
+        <div class="three-cards">
+          <div class="mini-card">
+            <div class="mini-title" data-zh="方法 1：一鍵轉換現有站牌" data-en="Method 1: Convert an Existing Sign">方法 1：一鍵轉換現有站牌</div>
+            <p data-zh="進入 /chlbus edit 後，手持第 4 格紫水晶按 Shift + 左鍵點擊任何已綁定站牌（例如空白的續 Cont. 牌），即可直接切換一般站牌 ↔ ETA 到站牌，無須拆牌重擺。" data-en="In /chlbus edit, Shift + Left-Click any bound sign with Slot 4 (Amethyst Shard) to toggle between Bus Stop Sign and Live ETA Sign without breaking it.">進入 /chlbus edit 後，手持第 4 格紫水晶按 Shift + 左鍵點擊任何已綁定站牌（例如空白的續 Cont. 牌），即可直接切換一般站牌 ↔ ETA 到站牌，無須拆牌重擺。</p>
+            <code class="copy-pill" data-copy="/chlbus sign toggleeta">/chlbus sign toggleeta</code>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title" data-zh="方法 2：放置新牌時切換類型" data-en="Method 2: Pick Type in Wood Picker">方法 2：放置新牌時切換類型</div>
+            <p data-zh="先選取站點節點，再用第 4 格紫水晶右鍵牆面／地面／天花開啟木頭選單。點擊頂部 Slot 4 將類型切換為「即時 ETA 到站牌」（邊框變青藍色），再揀 12 款木頭之一生成。" data-en="Select a stop node, then right-click a surface with Slot 4 (Amethyst Shard) to open the wood picker. Click Slot 4 at the top to switch to Live ETA Sign (cyan border), then choose a wood texture.">先選取站點節點，再用第 4 格紫水晶右鍵牆面／地面／天花開啟木頭選單。點擊頂部 Slot 4 將類型切換為「即時 ETA 到站牌」（邊框變青藍色），再揀 12 款木頭之一生成。</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title" data-zh="方法 3：指令建立或綁定" data-en="Method 3: Command Setup">方法 3：指令建立或綁定</div>
+            <p data-zh="亦可在 Node Inspector 頂部 Slot 4 右鍵開啟 ETA 放牌模式，或執行以下指令直接綁定現有木牌為 ETA 牌（加到 /chlbus sign find 亦會清楚標示 [ETA]）。" data-en="Right-click Slot 4 in Node Inspector to arm ETA placement, or run the commands below to arm or bind directly as an ETA sign.">亦可在 Node Inspector 頂部 Slot 4 右鍵開啟 ETA 放牌模式，或執行以下指令直接綁定現有木牌為 ETA 牌（加到 /chlbus sign find 亦會清楚標示 [ETA]）。</p>
+            <code class="copy-pill" data-copy="/chlbus sign addeta 705">/chlbus sign addeta 705</code>
+            <code class="copy-pill" data-copy="/chlbus sign bind 705 eta">/chlbus sign bind 705 eta</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2 data-zh="巴士 Nametag 雙語輪播教學" data-en="Rotating Bilingual Bus Nametag Guide">巴士 Nametag 雙語輪播教學</h2>
+        <p data-zh="每輛巴士車頭的名稱牌會固定保留「公司名 路線編號」前綴（例如 ISB 213X），後方自動每 3 秒輪播中英文目的地及自訂雙語宣傳／路線訊息（無車隊編號）。若目的地單一欄位同時含中文與英文，系統會自動拆分輪播。" data-en="Each bus nametag keeps the Company + Route Number prefix fixed (for example, ISB 213X) while cycling Chinese/English destination frames and custom bilingual messages every 3 seconds.">每輛巴士車頭的名稱牌會固定保留「公司名 路線編號」前綴（例如 ISB 213X），後方自動每 3 秒輪播中英文目的地及自訂雙語宣傳／路線訊息（無車隊編號）。若目的地單一欄位同時含中文與英文，系統會自動拆分輪播。</p>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-badge">1</div>
+            <div>
+              <h3 data-zh="透過 GUI 管理（Route Workstation Slot 49）" data-en="Manage via GUI (Route Workstation Slot 49)">透過 GUI 管理（Route Workstation Slot 49）</h3>
+              <p data-zh="開啟路線工作台後點擊底部 Slot 49「車身輪播訊息」：左鍵新增訊息（支援一次輸入 zh:中文 | en:English）、右鍵依編號刪除單則訊息、Shift + 右鍵清除全部訊息。" data-en="In Route Workstation, click Slot 49 (Nametag Messages): Left-Click to add zh:... | en:..., Right-Click to delete by index, or Shift+Right-Click to clear all.">開啟路線工作台後點擊底部 Slot 49「車身輪播訊息」：左鍵新增訊息（支援一次輸入 zh:中文 | en:English）、右鍵依編號刪除單則訊息、Shift + 右鍵清除全部訊息。</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-badge">2</div>
+            <div>
+              <h3 data-zh="透過指令管理" data-en="Manage via Commands">透過指令管理</h3>
+              <code class="copy-pill" data-copy="/chlbus route msg add isb213x zh:特快經高速公路 | en:Express via Highway">/chlbus route msg add isb213x zh:特快經高速公路 | en:Express via Highway</code>
+              <code class="copy-pill" data-copy="/chlbus route msg list isb213x">/chlbus route msg list isb213x</code>
+              <code class="copy-pill" data-copy="/chlbus route msg del isb213x 1">/chlbus route msg del isb213x 1</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="box highlight-purple">
+        <h2 data-zh="全程雙向（TWO-WAY）建路與健檢視角（Health Vision）" data-en="Persistent TWO-WAY Workflow and Health Vision">全程雙向（TWO-WAY）建路與健檢視角（Health Vision）</h2>
+        <div class="three-cards">
+          <div class="mini-card">
+            <div class="mini-title" data-zh="TWO-WAY 建造與轉換" data-en="TWO-WAY Building & Conversion">TWO-WAY 建造與轉換</div>
+            <p data-zh="按 F / Shift + F 切換至 TWO-WAY 後，Slot 1 連續放點自動雙向相連；Slot 2 右鍵不相鄰起終點（且兩點間已有單向路徑）會將整段路一次轉為雙向；Slot 3 Shift + 右鍵插入節點會自動維持雙向。" data-en="After switching to TWO-WAY (F / Shift+F), Slot 1 auto-links bidirectionally, Slot 2 converts an entire 1-way path between non-adjacent endpoints in one click, and Slot 3 preserves two-way links when inserting nodes.">按 F / Shift + F 切換至 TWO-WAY 後，Slot 1 連續放點自動雙向相連；Slot 2 右鍵不相鄰起終點（且兩點間已有單向路徑）會將整段路一次轉為雙向；Slot 3 Shift + 右鍵插入節點會自動維持雙向。</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title" data-zh="路網健檢視角（Health Vision）" data-en="Network Health Vision">路網健檢視角（Health Vision）</div>
+            <p data-zh="在編輯模式執行 /chlbus edit health 或於 Master Studio 頂欄 Slot 6 按右鍵開關。紅色垂直粒子柱代表完全未連線的孤立節點；橙色粒子環代表有入口無出口且非任何路線終點的死路。" data-en="Run /chlbus edit health or right-click Studio Slot 6 to toggle. Bright red vertical columns mark isolated nodes; orange rings mark non-terminal dead-end nodes.">在編輯模式執行 /chlbus edit health 或於 Master Studio 頂欄 Slot 6 按右鍵開關。紅色垂直粒子柱代表完全未連線的孤立節點；橙色粒子環代表有入口無出口且非任何路線終點的死路。</p>
+            <code class="copy-pill" data-copy="/chlbus edit health">/chlbus edit health</code>
+          </div>
+          <div class="mini-card">
+            <div class="mini-title" data-zh="管理中心搜尋與公司篩選" data-en="Studio Search & Company Filter">管理中心搜尋與公司篩選</div>
+            <p data-zh="路線數量較多時，在 Master Studio（/chlbus studio）使用頂部 Slot 3 依編號／代碼／公司／目的地搜尋路線，Slot 5 依公司分類篩選（右鍵重置）。" data-en="In Master Studio (/chlbus studio), use Slot 3 to search by route number, ID, company, or destination, and Slot 5 to cycle company filters (right-click resets).">路線數量較多時，在 Master Studio（/chlbus studio）使用頂部 Slot 3 依編號／代碼／公司／目的地搜尋路線，Slot 5 依公司分類篩選（右鍵重置）。</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -538,10 +628,17 @@
           </div>
         </div>
       </details>
+
+      <div class="box soft-green">
+        <h2 data-zh="備份還原與防散架支援車機制" data-en="Backup Restore and Anti-Split Support Buses">備份還原與防散架支援車機制</h2>
+        <p data-zh="系統每 60 分鐘自動備份至 plugins/CHLBus/backups/。執行 /chlbus backup list 可檢視所有備份並點擊 [還原]；還原需 10 秒內二次確認，系統會先自動另存一份 pre-restore 備份再覆寫並重新載入路網與站牌。" data-en="Automatic backups run every 60 minutes under plugins/CHLBus/backups/. Run /chlbus backup list to view and click [Restore]; restoring requires confirmation within 10 seconds, creates a pre-restore safety snapshot first, then reloads the network and signs.">系統每 60 分鐘自動備份至 plugins/CHLBus/backups/。執行 /chlbus backup list 可檢視所有備份並點擊 [還原]；還原需 10 秒內二次確認，系統會先自動另存一份 pre-restore 備份再覆寫並重新載入路網與站牌。</p>
+        <code class="copy-pill" data-copy="/chlbus backup list">/chlbus backup list</code>
+        <p class="small-note" data-zh="運行穩定保護：現役巴士動態持有車頭與車尾 Chunk Ticket；空車卡意外失效會原地自動補生；若伺服器嚴重停頓導致無法修復並安全移除，系統會立即於最近節點調派支援巴士開門等候原乘客上車（30 秒內最多 2 次防死循環）。" data-en="Stability protection: active buses hold head/tail chunk tickets, empty vanished carts self-heal in place, and unrecoverable splits automatically dispatch a replacement support bus opening doors at the nearest node (capped at 2 per 30s).">運行穩定保護：現役巴士動態持有車頭與車尾 Chunk Ticket；空車卡意外失效會原地自動補生；若伺服器嚴重停頓導致無法修復並安全移除，系統會立即於最近節點調派支援巴士開門等候原乘客上車（30 秒內最多 2 次防死循環）。</p>
+      </div>
     </section>
 
     <footer class="footer">
-      CHLBus v3.3.0 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
+      CHLBus v3.3.1 · East Asian Metro / CHLAR · <a href="https://github.com/bread0727/CHLAR" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
